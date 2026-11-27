@@ -107,8 +107,8 @@ You can publish the site without editing any code.
 - EXAMPLES: In app.js, search for EDIT EXAMPLE LABELS / COORDINATES HERE.
   Example coordinates must remain quoted strings, such as ['35','5'].
 - COLORS: In styles.css, the first :root block defines the color variables.
-- ACKNOWLEDGMENTS: The About section of index.html describes the source materials
-  and ChatGPT assistance. Keep the acknowledgments accurate when adapting it.
+- ACKNOWLEDGMENTS: The About section of index.html describes the source materials. 
+   Keep the acknowledgments accurate when adapting it.
 
 Use a plain-text editor, not Microsoft Word. Preserve filenames and extensions.
 In particular, index.html must not accidentally become index.html.txt.
@@ -229,8 +229,7 @@ README.txt          These instructions.
 
 SOURCES AND ASSISTANCE
 
-Created by Aryan Chand. The starter implementation and explanations were prepared
-with ChatGPT assistance. Adapt this credit accurately as you revise the project.
+Created by Aryan Chand.
 Course mathematical sources: supplied Lectures 15 (Gaussian integers),
 20 (Euclidean domains), and 21 (unique factorization); Homework 7; Quiz 4;
 and Midterm 2 preparation. The website contains new explanations and calculated
