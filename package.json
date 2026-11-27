@@ -1,0 +1,9 @@
+{
+  "name": "gaussian-integer-tutor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test gaussian.test.mjs practice.test.mjs"
+  }
+}

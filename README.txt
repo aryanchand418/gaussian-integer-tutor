@@ -1,0 +1,244 @@
+GAUSSIAN INTEGER TUTOR
+Ready-to-upload static website — version 1.0.0
+Created by Aryan Chand
+
+VISUAL REVISION
+
+This version uses a simple student-project layout: Arial text, a white page,
+blue links, ordinary gray buttons, thin borders, and stacked sections. The
+arithmetic, practice questions, worker, and export code are unchanged.
+The accompanying beginner PDF still applies; the button labels are unchanged.
+If you already published the earlier version, replace styles.css and index.html
+with these versions, commit the change, wait for deployment, and refresh the site.
+
+WHAT YOU HAVE
+
+This folder is a complete website. You do not need to write code to publish it.
+It calculates Gaussian integer prime factorizations and extended GCDs, explains
+its exact steps, verifies results, and includes practice exercises.
+
+A Gaussian integer has the form a + bi, where a and b are whole numbers and
+negative whole numbers, and i^2 = -1. Enter the two coordinates in separate boxes.
+
+All calculation happens in the visitor's browser. There is no calculation server,
+API key, paid API, login, package installation, or database. The hosting service
+serves the static files. A modern browser with JavaScript and BigInt is required.
+
+FASTEST FIRST TRY
+
+After opening the published website, the four GCD coordinates are already filled
+with 35, 5, 12, and -12. Click "Find GCD". You should see d = 1 + i, a Bezout
+certificate, the first division, and the quotient lattice. Click "Reveal next
+step" or "Show all" to continue.
+
+To try factorization, choose "Factor with a unit: -9 + 2i" from "Or explore an
+example", click "Load example", then click "Factor this number". The exact result
+has leading unit i and factors 1 + 2i and 4 + i (ordering is not important).
+
+PUBLISH IT FOR FREE ON GITHUB PAGES
+
+These steps use GitHub's currently free public-repository Pages hosting.
+A GitHub account is needed by you, the publisher. Visitors do not need an account.
+The files are ordinary static files and can also be moved to another static host.
+
+1. Keep a complete backup of this folder on your computer. Extract the ZIP if you
+   received this folder inside one. Upload the extracted files, not the ZIP.
+
+2. Sign in to https://github.com/ and create a new repository. Choose the name
+   gaussian-integer-tutor. Set its visibility to Public. You may initialize it
+   with a README so that the main branch exists. Create the repository.
+
+3. Open the repository's Code tab. Choose Add file > Upload files (on a new empty
+   repository, use the "uploading an existing file" link if shown). Upload the
+   CONTENTS of this site folder. index.html must be visible at the repository's
+   top level, beside app.js, styles.css, worker.js, and gaussian.js. Do not put all
+   the files inside an extra site/ or gaussian_website/ folder in the repository.
+   Commit the uploaded files to main. A message such as "Add Gaussian tutor"
+   is sufficient. Include practice.js; the application imports it.
+
+4. Make sure an empty file named .nojekyll exists at the same level as index.html.
+   It is already included in this folder, but your file picker may hide it. If it
+   did not upload, choose Add file > Create new file in GitHub, enter .nojekyll
+   as the filename, leave its content empty, and commit. It tells Pages to serve
+   these static files without Jekyll processing.
+
+5. Open the repository's Settings, then Pages in the left sidebar. Under
+   Build and deployment, choose Source: Deploy from a branch. Choose the branch
+   main and the folder /(root). Click Save. You do not need to write a workflow
+   or enter a build command for this project.
+
+6. Wait for deployment. GitHub says publication can take up to 10 minutes. Return
+   to Settings > Pages and use the displayed Visit site link. You can inspect
+   the repository's Actions tab if a deployment fails.
+
+7. Your usual project address is:
+   https://YOUR-USERNAME.github.io/gaussian-integer-tutor/
+   Replace YOUR-USERNAME with your actual account name. Use the actual Visit site
+   address shown by GitHub. This is different from the repository's github.com
+   address. Keep HTTPS enabled; a custom domain is optional and unnecessary.
+
+8. Open the live address in a fresh browser tab. Run the initial GCD and the
+   factorization example above. Try Practice, a wrong input such as 1.5, Copy
+   transcript, Download .txt, and Print. While a larger factorization is running,
+   Cancel stops it; then run another calculation. The final hosted copy must be
+   checked even if your local copy worked.
+
+9. Share the live address. To update the site later, upload or edit files in the
+   same repository and commit to main. Wait for deployment and refresh the page.
+   Keep the account, repository name, publishing folder, and backup stable.
+   No hosting service can be promised to remain free or available forever.
+
+Official GitHub instructions (checked November 27, 2026):
+https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
+
+CUSTOMIZE ONLY WHAT YOU WANT TO CHANGE
+
+You can publish the site without editing any code.
+
+- AUTHOR CREDIT: Open index.html in a plain-text code editor. Search for the
+  comment EDIT AUTHOR CREDIT HERE. Change "Created by Aryan Chand" if needed.
+  The same credit is at the top of this README.
+- SITE NAME: In index.html, the browser title follows EDIT SITE TITLE HERE.
+  Search for "Gaussian Integer Tutor" to update the visible header and footer
+  too. Change the transcript heading in app.js if you rename the project.
+- EXAMPLES: In app.js, search for EDIT EXAMPLE LABELS / COORDINATES HERE.
+  Example coordinates must remain quoted strings, such as ['35','5'].
+- COLORS: In styles.css, the first :root block defines the color variables.
+- ACKNOWLEDGMENTS: The About section of index.html describes the source materials
+  and ChatGPT assistance. Keep the acknowledgments accurate when adapting it.
+
+Use a plain-text editor, not Microsoft Word. Preserve filenames and extensions.
+In particular, index.html must not accidentally become index.html.txt.
+
+OPTIONAL LOCAL PREVIEW BEFORE UPLOADING
+
+A local preview does not publish your website. It runs only on your computer.
+Do not double-click index.html: JavaScript modules and workers need an HTTP or
+HTTPS address. If Python 3 is installed:
+
+1. Open a terminal in this site folder (the folder containing index.html).
+2. On macOS/Linux, run:
+   python3 -m http.server 8000 --bind 127.0.0.1
+   On Windows, if the Python launcher is installed, run:
+   py -m http.server 8000 --bind 127.0.0.1
+   On systems where Python 3 is named python, use python instead of python3.
+3. Open http://127.0.0.1:8000/ in your browser.
+4. Leave the terminal running while previewing. Press Ctrl+C in that terminal
+   when finished. Do not share the 127.0.0.1 address as your public website.
+
+No Python is needed by the final hosted website. Python is only an optional local
+preview server; Node.js is only needed if you want to run the automated tests.
+
+RUN THE TESTS (OPTIONAL FOR PUBLISHING, RECOMMENDED AFTER CODE CHANGES)
+
+With a supported Node.js installed, open a terminal in this folder and run:
+
+node --test gaussian.test.mjs practice.test.mjs
+
+Or run npm test. There are no packages to install. package.json sets type=module
+for the .js files. The website itself does not read package.json.
+
+The unchanged engine suite has 10 tests, including 8,112 division pairs, 6,561
+GCD pairs, and 624 nonzero factorization inputs, plus edge cases. The additional
+practice suite has 4 focused tests. Passing engine tests do not replace checking
+the interface in a browser after publication.
+
+WHAT IS IMPLEMENTED
+
+- Exact BigInt arithmetic; no floating-point arithmetic in mathematical results.
+- Extended Euclidean algorithm, canonical GCD, Bezout coefficients, every division
+  identity, remainder norm decrease, and common-divisibility certificate.
+- Prime factorization with the leading unit, rational norm factorization, split/
+  inert/ramified cases, successful exact divisions, and exact reconstruction.
+- Reveal next step, Show all, Hide steps, and a quotient lattice for any revealed
+  GCD division. The picture alone is approximate; its coordinate labels are exact.
+- Course examples, unit and zero behavior, and a larger bounded example.
+- Dedicated background worker, responsive cancellation, fresh worker after cancel,
+  and request IDs that keep stale answers from overwriting current work.
+- Norm, Euclidean-division, and GCD/Bezout practice: 5 fixed questions per skill,
+  targeted feedback, two-stage hints, and worked solutions. Alternative valid
+  quotients, associate GCDs, and different valid coefficients are accepted.
+- Copy a complete plain-text transcript, download TXT or JSON, and print the full
+  trace even if some steps were hidden on screen.
+- Persistent labels, error focus, status announcements, keyboard controls,
+  responsive layout, reduced-motion styling, and printable calculation views.
+
+A general factorization-answer practice checker is not included. The factorization
+calculator and its full explanation are included. There is no saved progress,
+account system, automatic question generator, or service-worker/offline install.
+
+LIMITS AND MATHEMATICAL CONVENTIONS
+
+Input: signed decimal integers only, with at most 100 digits per coordinate.
+GCD: both inputs may be zero; the display convention is gcd(0,0)=0.
+Factorization: each coordinate has absolute value at most 1,000,000. This bound
+keeps the transparent trial-division and sum-of-two-squares searches practical.
+Zero has no Gaussian-prime factorization. A unit has an empty prime product.
+
+Canonical associate: positive real part, nonnegative imaginary part. The positive
+real axis is included, and the positive imaginary axis is excluded.
+Worked rounding: exact half-integer ties go toward positive infinity; for example,
+1/2 rounds to 1, -1/2 to 0, and -3/2 to -1. Practice accepts any quotient whose
+remainder satisfies the exact division identity and the strict norm bound.
+
+Step s,t values certify that step's REMAINDER, not its dividend or its quotient.
+Final normalized s,t values certify the normalized GCD. The plot converts only
+bounded local offsets to Number; those approximations never enter the arithmetic.
+Worker messages preserve BigInt by structured clone. JSON exports convert exact
+integers to decimal strings and identify that encoding in the exported object.
+
+TROUBLESHOOTING
+
+- Loading message stays visible: do not use file://. Check that app.js, practice.js,
+  worker.js, and gaussian.js were uploaded beside index.html with exact case.
+- The public address shows 404: check Settings > Pages, main and /(root), and make
+  sure index.html is at the top level rather than inside a nested site folder.
+- Page appears without its style: verify styles.css and its exact filename.
+- Worker cannot load: verify worker.js and gaussian.js. Do not remove type=module
+  from the script tag or worker constructor. Use the public HTTPS site address.
+- Errors mention a JavaScript MIME type: in browser developer tools, inspect the
+  failed file request. A wrong filename often returns an HTML 404 page instead
+  of JavaScript. Renaming only one file without updating its imports causes this.
+- GitHub project paths: keep ./ relative paths. Replacing ./app.js with /app.js
+  would look at the account domain root rather than the project subdirectory.
+- Copy does not work: the site exposes a selected transcript below the buttons
+  so you can copy it manually. Download .txt is another option.
+- Changes do not appear: wait for the Pages deployment, refresh the site, then
+  check the Actions tab for a deployment error. A hard refresh may clear an older
+  cached copy. The current project has no service worker to manage.
+- A larger factorization takes time: choose Cancel, then try a smaller input.
+  Keep the existing factorization bound. A worker keeps the page usable; it does
+  not turn trial division into an unlimited high-performance factorizer.
+
+FILES
+
+index.html          Page structure, readable teaching text, author credit.
+styles.css          Local styling, responsive layout, print rules.
+app.js              Interface, examples, result rendering, SVG, export controls.
+worker.js           Background calculation; sends raw BigInt results.
+gaussian.js         Unchanged exact arithmetic engine, copied from gaussian.mjs.
+practice.js         Practice questions, validation orchestration, hints, solutions.
+gaussian.test.mjs   Original engine tests; only the import filename was changed.
+practice.test.mjs   Focused tests of the new practice interface's pure logic.
+package.json        Enables ES modules in Node and provides the npm test command.
+.nojekyll           Empty file disabling Jekyll processing for static publication.
+README.txt          These instructions.
+
+SOURCES AND ASSISTANCE
+
+Created by Aryan Chand. The starter implementation and explanations were prepared
+with ChatGPT assistance. Adapt this credit accurately as you revise the project.
+Course mathematical sources: supplied Lectures 15 (Gaussian integers),
+20 (Euclidean domains), and 21 (unique factorization); Homework 7; Quiz 4;
+and Midterm 2 preparation. The website contains new explanations and calculated
+examples, not uploaded copies of the course handouts or exam submissions.
+
+Browser implementation references:
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules/Modules_on_the_web
+https://developer.mozilla.org/en-US/docs/Web/API/Worker/Worker
+https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm
+https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate

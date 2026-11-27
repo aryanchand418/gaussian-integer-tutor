@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn Gaussian integer factorization and the Euclidean algorithm with exact calculations, worked steps, Bézout certificates, and practice.">
+  <meta name="theme-color" content="#ffffff">
+  <!-- EDIT SITE TITLE HERE. -->
+  <title>Gaussian Integer Tutor</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+  <header class="site-header no-print">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Gaussian Integer Tutor, top of page">
+        <span class="brand-mark" aria-hidden="true">a<span>+</span>bi</span>
+        <span>Gaussian Integer Tutor</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#calculator">Calculate</a>
+        <a href="#learn">Learn</a>
+        <a href="#practice">Practice</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero no-print" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">EXPLORE THE INTEGERS a + bi</p>
+        <h1 id="hero-title">See why every<br class="wide-only"> step works.</h1>
+        <p class="hero-copy">Factor a Gaussian integer, find a GCD, and follow the exact arithmetic. Then try the steps yourself.</p>
+        <div class="hero-facts" aria-label="Site features"><span>Exact integer arithmetic</span><span>Worked explanations</span><span>No account needed</span></div>
+      </div>
+      <div class="hero-note" aria-label="A Gaussian integer example">
+        <div class="hero-equation">5 + 14i</div>
+        <div class="hero-rule"></div>
+        <p class="hero-factors">(2 + 3i)(4 + i)</p>
+        <p>One number. Two prime factors.<br>A calculation you can verify.</p>
+      </div>
+    </section>
+
+    <noscript><div class="callout error">This tutor needs JavaScript. Enable it to run the calculators and practice exercises.</div></noscript>
+    <div id="boot-message" class="callout no-print" role="status">Loading the tutor… If this message stays here, open the site through its public web address or the local server described in <a href="./README.txt">README.txt</a>. Opening the HTML file directly may prevent modules from loading.</div>
+
+    <section id="calculator" class="section-block" aria-labelledby="calculator-heading">
+      <div class="section-heading no-print"><div><p class="eyebrow">01 / CALCULATE</p><h2 id="calculator-heading">Start with a number.</h2></div><p>Choose an algorithm. Keep the explanation.</p></div>
+      <div class="workspace">
+        <aside class="input-panel card no-print" aria-label="Calculator inputs">
+          <div class="mode-switch" role="group" aria-label="Calculation mode">
+            <button id="mode-gcd" type="button" class="mode-button active" aria-pressed="true" data-mode="gcd">GCD &amp; Bézout</button>
+            <button id="mode-factor" type="button" class="mode-button" aria-pressed="false" data-mode="factor">Factorization</button>
+          </div>
+          <form id="calculator-form" novalidate>
+            <p id="mode-description" class="help">Enter two Gaussian integers. Find a greatest common divisor and coefficients that certify it.</p>
+            <p id="coordinate-hint" class="input-hint">Signed whole numbers only, such as 35 or −12. Type a normal minus sign (-); no decimals or expressions.</p>
+            <fieldset id="alpha-fieldset">
+              <legend id="alpha-legend">First number · α = a + bi</legend>
+              <div class="input-pair">
+                <div class="field"><label for="alpha-re">Real part a</label><input id="alpha-re" name="alpha-re" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="35" aria-describedby="coordinate-hint alpha-re-error"><span id="alpha-re-error" class="field-error" hidden></span></div>
+                <div class="field"><label for="alpha-im">Imaginary part b</label><input id="alpha-im" name="alpha-im" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="5" aria-describedby="coordinate-hint alpha-im-error"><span id="alpha-im-error" class="field-error" hidden></span></div>
+              </div>
+            </fieldset>
+            <fieldset id="beta-fieldset">
+              <legend>Second number · β = c + di</legend>
+              <div class="input-pair">
+                <div class="field"><label for="beta-re">Real part c</label><input id="beta-re" name="beta-re" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="12" aria-describedby="coordinate-hint beta-re-error"><span id="beta-re-error" class="field-error" hidden></span></div>
+                <div class="field"><label for="beta-im">Imaginary part d</label><input id="beta-im" name="beta-im" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="-12" aria-describedby="coordinate-hint beta-im-error"><span id="beta-im-error" class="field-error" hidden></span></div>
+              </div>
+            </fieldset>
+            <div id="input-preview" class="input-preview" aria-label="Interpreted input"></div>
+            <p id="input-limit" class="help">GCD: at most 100 decimal digits in each coordinate.</p>
+            <div class="button-row">
+              <button id="calculate-button" type="submit" class="btn btn-primary" disabled>Find GCD</button>
+              <button id="cancel-button" type="button" class="btn btn-secondary" hidden>Cancel</button>
+            </div>
+            <p id="calculation-status" class="status-line" role="status" aria-live="polite" aria-atomic="true">Ready when you are.</p>
+            <div id="calculation-error" class="callout error" tabindex="-1" hidden></div>
+          </form>
+          <div class="example-picker">
+            <label for="example-select">Or explore an example</label>
+            <select id="example-select"></select>
+            <button id="load-example" type="button" class="btn btn-secondary btn-small">Load example</button>
+            <p id="example-note" class="help">Choose an example, then calculate to see its explanation.</p>
+          </div>
+        </aside>
+
+        <div id="result-panel" class="result-panel card" aria-label="Worked calculation">
+          <div id="empty-result" class="empty-result">
+            <span class="empty-symbol" aria-hidden="true">ℤ[i]</span>
+            <h3>Your worked solution will appear here.</h3>
+            <p>Enter coordinates above, or load a course example. The tutor checks its answer using exact arithmetic.</p>
+            <p class="help">A Gaussian integer is a + bi, where a and b are integers and i² = −1.</p>
+          </div>
+          <div id="result-content" hidden>
+            <div class="result-heading"><div><p class="eyebrow" id="result-kicker">VERIFIED CALCULATION</p><h2 id="result-title" tabindex="-1">Result</h2></div><span id="verified-badge" class="verified-badge">Verified exactly</span></div>
+            <div id="result-summary"></div>
+            <div id="certificate-panel" class="certificate-panel"></div>
+            <div id="prime-panel"></div>
+            <div class="trace-heading"><div><h3 id="trace-title">Follow the steps</h3><p id="trace-progress" class="help" role="status" aria-live="polite"></p></div><div class="button-row no-print"><button id="next-step" type="button" class="btn btn-secondary btn-small">Reveal next step</button><button id="all-steps" type="button" class="btn btn-secondary btn-small">Show all</button><button id="restart-steps" type="button" class="btn btn-quiet btn-small">Hide steps</button></div></div>
+            <div id="trace-list" class="trace-list"></div>
+            <section id="lattice-panel" class="lattice-panel" aria-labelledby="lattice-title" hidden>
+              <h3 id="lattice-title" tabindex="-1">Why this quotient?</h3>
+              <p id="lattice-equation" class="equation"></p>
+              <div id="lattice-drawing" class="lattice-drawing"></div>
+              <p id="lattice-explanation" class="help"></p>
+            </section>
+            <div class="export-panel no-print">
+              <h3>Keep this calculation</h3>
+              <div class="button-row"><button id="copy-transcript" type="button" class="btn btn-secondary btn-small">Copy transcript</button><button id="download-transcript" type="button" class="btn btn-secondary btn-small">Download .txt</button><button id="download-json" type="button" class="btn btn-quiet btn-small">Download JSON</button><button id="print-calculation" type="button" class="btn btn-quiet btn-small">Print</button></div>
+              <p id="export-status" class="help" role="status" aria-live="polite"></p>
+              <div id="copy-fallback" hidden><label for="copy-text">Copy this complete transcript</label><textarea id="copy-text" rows="8" readonly></textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="learn" class="section-block no-print" aria-labelledby="learn-heading">
+      <div class="section-heading"><div><p class="eyebrow">02 / UNDERSTAND</p><h2 id="learn-heading">The ideas behind the arithmetic.</h2></div></div>
+      <div class="learning-grid">
+        <article class="learning-card"><span class="concept-number">01</span><h3>The norm measures size.</h3><p>For z = a + bi, the norm is N(z) = a² + b². It is a nonnegative integer and satisfies N(zw) = N(z)N(w).</p><p>The only units are 1, −1, i, and −i: exactly the Gaussian integers with norm 1.</p></article>
+        <article class="learning-card"><span class="concept-number">02</span><h3>A smaller remainder keeps us moving.</h3><p>Divide z by a nonzero w in the complex plane. Round both coordinates to get a Gaussian integer q, then set r = z − qw.</p><p>Each rounding error is at most ½, so N(r) ≤ N(w)/2 &lt; N(w). Repeating this division must eventually stop.</p></article>
+        <article class="learning-card"><span class="concept-number">03</span><h3>A certificate explains the GCD.</h3><p>The last nonzero remainder is a GCD, up to a unit. The extended algorithm also finds s and t with sα + tβ = d.</p><p>To certify d, check this identity <em>and</em> that d divides both inputs. This tutor checks all three facts.</p></article>
+      </div>
+      <div class="details-grid">
+        <details class="card"><summary>How rational primes behave in ℤ[i]</summary><div class="details-content"><p><strong>2 ramifies:</strong> 2 = −i(1 + i)².</p><p><strong>p ≡ 1 (mod 4) splits:</strong> write p = u² + v², then p = (u + vi)(u − vi). Both conjugate factors must be tested.</p><p><strong>p ≡ 3 (mod 4) stays prime:</strong> for example, 3 is Gaussian prime even though N(3) = 9.</p><p>With both coordinates nonzero, a Gaussian integer is prime exactly when its norm is an ordinary rational prime. On an axis, its nonzero coordinate must have prime absolute value congruent to 3 modulo 4.</p></div></details>
+        <details class="card"><summary>Why equally correct answers can look different</summary><div class="details-content"><p>Multiplying by a unit gives an associate. This tutor displays the unique associate whose real part is positive and whose imaginary part is nonnegative. The positive real axis is included.</p><p>When a GCD is multiplied by a unit, both Bézout coefficients must be multiplied by that same unit. When prime factors are normalized, the leading unit records the change.</p><p>Different valid Euclidean quotients and Bézout coefficients are accepted in practice. At an exact half-integer, the worked algorithm rounds toward positive infinity; practice accepts any quotient with a correct identity and a strictly smaller remainder norm.</p></div></details>
+      </div>
+    </section>
+
+    <section id="practice" class="section-block no-print" aria-labelledby="practice-heading">
+      <div class="section-heading"><div><p class="eyebrow">03 / TRY IT YOURSELF</p><h2 id="practice-heading">Make the next step yours.</h2></div><p>Hints when you need them. Exact feedback when you check.</p></div>
+      <div id="practice-root" class="card practice-shell"><p>Practice loads with the calculator.</p></div>
+    </section>
+
+    <section id="about" class="section-block about-panel no-print" aria-labelledby="about-heading">
+      <div><p class="eyebrow">04 / ABOUT THIS PROJECT</p><h2 id="about-heading">A small tool for learning carefully.</h2>
+        <!-- EDIT AUTHOR CREDIT HERE. -->
+        <p class="author-credit">Created by Aryan Chand</p>
+        <p>This starter website and its explanations were prepared with ChatGPT assistance. Course examples follow the supplied abstract algebra materials: Lectures 15, 20, and 21, Homework 7, Quiz 4, and the Midterm 2 preparation sheet. The exact arithmetic engine has a separate automated test suite.</p>
+        <p>The calculator sends no entered numbers to a calculation service. Its JavaScript runs in your browser. The host still serves the page files.</p>
+        <p><a href="./gaussian.js">Read the arithmetic engine</a><span class="link-divider" aria-hidden="true"> / </span><a href="./README.txt">Setup, testing, and hosting instructions</a></p>
+      </div>
+      <div class="about-conventions"><h3>Conventions &amp; limits</h3><ul><li>Signed decimal integer coordinates; at most 100 digits for GCD.</li><li>Factorization: each coordinate has absolute value at most 1,000,000.</li><li>gcd(0, 0) = 0 is an explicit display convention.</li><li>Zero has no factorization into Gaussian primes.</li><li>A unit has an empty prime product, with the unit retained.</li><li>Practice covers norms, division, and Bézout certificates.</li></ul></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="page-shell"><span>Gaussian Integer Tutor</span><span>Understand the step. Check the result.</span></div></footer>
+</body>
+</html>
