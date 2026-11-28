@@ -47,6 +47,16 @@ function proofLink(host, anchor, text) {
   link.href = `./proofs.html#${anchor}`; line.append(link); host.append(line);
 }
 
+function explainCandidatePrimality(host, candidate) {
+  if (candidate.re !== 0n && candidate.im !== 0n) {
+    p(host, `Prime check for ${math(texGaussian(candidate))}: both coordinates are nonzero, so use the off-axis case. Its norm is ${math(texNormLine(candidate))}, an ordinary prime. The classification theorem therefore proves that this candidate is Gaussian prime.`);
+  } else {
+    const coordinate = candidate.re === 0n ? candidate.im : candidate.re;
+    const absolute = coordinate < 0n ? -coordinate : coordinate;
+    p(host, `Prime check for ${math(texGaussian(candidate))}: exactly one coordinate is zero, so use the axis case. The absolute value of the nonzero coordinate is the ordinary prime ${math(String(absolute))}, and ${math(String.raw`${absolute}\equiv3\pmod4`)}. Thus this candidate is Gaussian prime, although its norm ${math(`${absolute}^{2}=${norm(candidate)}`)} is composite.`);
+  }
+}
+
 export function roundingSentences(part, detail) {
   if (detail.exact) return [
     `${part} coordinate: ${detail.value.text}. This is already an integer, so keep ${detail.chosen}.`
@@ -197,6 +207,15 @@ export function renderFactorOverview(panel, result) {
   panel.append(el('h3', 'Choose the candidate Gaussian primes'));
   p(panel, `Here ${math(String.raw`\alpha`)} is the original number to factor. The norm is an ordinary nonnegative integer: square its two integer coordinates and add.`);
   p(panel, display(String.raw`N(\alpha)=${texNormLine(result.input)}`), 'equation');
+  const classification = disclosure(panel, 'Which numbers are Gaussian primes? The complete classification');
+  p(classification, `For ${math(String.raw`a,b\in\mathbb{Z}`)}, the number ${math('a+bi')} is Gaussian prime if and only if one of these two cases holds:`);
+  const cases = el('ol');
+  cases.append(el('li', `Off the axes: ${math(String.raw`a\ne0`)} and ${math(String.raw`b\ne0`)}, and ${math('a^{2}+b^{2}')} is an ordinary prime.`));
+  cases.append(el('li', `On an axis: exactly one coordinate is zero, and the absolute value of the other is an ordinary prime ${math('p')} with ${math(String.raw`p\equiv3\pmod4`)}.`));
+  classification.append(cases);
+  p(classification, `Zero and the units ${math(String.raw`1,-1,\mathrm{i},-\mathrm{i}`)} are excluded. For example, ${math('3')} is Gaussian prime by the axis case even though ${math('N(3)=9')}.`);
+  p(classification, 'This theorem tells us which candidates are prime. We must still divide the current unfactored part by each candidate exactly to find which candidates occur and how often. The prime checks below apply the appropriate case to each candidate.');
+  proofLink(classification, 'proof-coordinate-classification', 'Full theorem and rigorous proof of both directions');
   if (!result.normFactors.length) { p(panel,`The norm is ${math('1')}, so ${math(String.raw`\alpha`)} is a unit. There is no Gaussian prime to divide out.`); return; }
   const factors = result.normFactors.map(f=>`${f.prime}${f.exponent===1n?'':`^{${f.exponent}}`}`).join(String.raw`\cdot`);
   p(panel, `Ordinary integer factorization: ${display(`${result.norm}=${factors}`)}`, 'equation');
@@ -232,6 +251,7 @@ export function renderFactorOverview(panel, result) {
       proofLink(search,'proof-sum-search','Proof that the sum-of-two-squares search cannot skip a solution');section.append(search);
     }
     for (const candidate of part.candidates) {
+      explainCandidatePrimality(section, candidate);
       const found=result.factors.find(f=>eq(f.prime,candidate));
       p(section,`Candidate ${math(texGaussian(candidate))}: the exact-division tests find exponent ${math(String(found ? found.exponent : 0n))}.`, 'equation');
     }
@@ -380,8 +400,24 @@ export function teachingTranscript({operation,result}) {
     const expression=result.factors.map(f=>`${b(f.prime)}^${f.exponent}`).join(' * ')||'1';
     lines.push(`Original alpha = ${format(result.input)}`,`N(alpha) = ${normLine(result.input)}.`,
       `Integer norm factorization: ${result.normFactors.map(f=>`${f.prime}^${f.exponent}`).join(' * ')||'1'}.`,
-      'Test Gaussian primes above each rational prime of the norm. Factorization uses exact quotients, never rounded quotients.','');
-    for(const part of result.primeCases)lines.push(`p=${part.rationalPrime}; case ${part.kind}; candidates ${part.candidates.map(format).join(', ')}.`);
+      'Test Gaussian primes above each rational prime of the norm. Factorization uses exact quotients, never rounded quotients.',
+      'COMPLETE CLASSIFICATION OF GAUSSIAN PRIMES',
+      'For a+bi with both coordinates nonzero: it is Gaussian prime if and only if a^2+b^2 is an ordinary prime.',
+      'For a+bi with exactly one coordinate zero: it is Gaussian prime if and only if the absolute value of the other coordinate is an ordinary prime p congruent to 3 modulo 4.',
+      'Zero and the four units are not prime. Primality and divisibility into the input are separate checks.',
+      'Full proof: proofs.html#proof-coordinate-classification','');
+    for(const part of result.primeCases) {
+      lines.push(`p=${part.rationalPrime}; case ${part.kind}; candidates ${part.candidates.map(format).join(', ')}.`);
+      for (const candidate of part.candidates) {
+        if (candidate.re !== 0n && candidate.im !== 0n) {
+          lines.push(`Prime check for ${format(candidate)}: both coordinates are nonzero and its norm ${normLine(candidate)} is an ordinary prime. Apply the off-axis case.`);
+        } else {
+          const coordinate=candidate.re===0n?candidate.im:candidate.re;
+          const absolute=coordinate<0n?-coordinate:coordinate;
+          lines.push(`Prime check for ${format(candidate)}: exactly one coordinate is zero; the absolute value of the other is the ordinary prime ${absolute}, congruent to 3 modulo 4. Apply the axis case; its norm is ${norm(candidate)}.`);
+        }
+      }
+    }
     result.steps.forEach((step,i)=>{
       const {A,B,D}=divisionNumerators(step.dividend,step.prime);
       lines.push('',`FACTOR DIVISION ${i+1}`,`Current unfactored part ${format(step.dividend)}; candidate ${format(step.prime)}.`,

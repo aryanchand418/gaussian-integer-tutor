@@ -78,7 +78,9 @@
         <li><a href="#proof-normalization">Why the canonical associate is unique</a></li>
         <li><a href="#proof-prime-property">Prime factors from the Euclidean algorithm</a></li>
         <li><a href="#proof-integer-factors">Ordinary prime factors of the norm</a></li>
-        <li><a href="#proof-prime-classification">Classification of Gaussian primes</a></li>
+        <li><a href="#proof-prime-classification">Classification of Gaussian primes</a>
+          <ul><li><a href="#proof-coordinate-classification">Complete classification by coordinates</a></li></ul>
+        </li>
         <li><a href="#proof-sum-search">Why the sum-of-two-squares search succeeds</a></li>
         <li><a href="#proof-factorization">Why the factorization algorithm finds every factor</a></li>
         <li><a href="#proof-uniqueness">Uniqueness of prime factorization</a></li>
@@ -382,7 +384,97 @@ t-i=Ap(t-i)+B(t^2+1).
           <p>Every rational prime is \(2\) or is odd and congruent to \(1\) or \(3\) modulo \(4\). The factorizations proved above express \(p\) as a unit times Gaussian primes of the listed types. Applying the prime property again, \(\pi\) divides one listed factor. That factor is irreducible; since \(\pi\) is a nonunit, the cofactor must be a unit. Thus \(\pi\) is an associate of a listed candidate.</p>
         </div>
       </details>
-      <p><strong>The coordinate test.</strong> When both coordinates are nonzero, a Gaussian integer is prime exactly when its norm is an ordinary prime. The forward direction follows from the complete list: the axis primes remain on an axis under multiplication by a unit, while the other listed types have norm \(2\) or norm \(p\). The reverse direction is the norm-prime lemma above. On an axis, the nonzero coordinate must have prime absolute value congruent to \(3\) modulo \(4\). For example, \(3\) is Gaussian prime even though \(N(3) = 9\).</p>
+      <section id="proof-coordinate-classification" aria-labelledby="coordinate-classification-heading">
+        <h3 id="coordinate-classification-heading">Complete classification of Gaussian primes</h3>
+        <div class="proof-statement">
+          <p><strong>Theorem.</strong> Let \(a,b\in\mathbb{Z}\), and let \(\pi=a+bi\). Here \(\pi\) names the number being tested; we have not yet assumed it is prime. Then \(\pi\) is a Gaussian prime if and only if exactly one of the following conditions holds.</p>
+          <ol>
+            <li><strong>Both coordinates are nonzero:</strong> \(a\ne0\), \(b\ne0\), and \(a^2+b^2\) is an ordinary positive prime.</li>
+            <li><strong>Exactly one coordinate is zero:</strong> the absolute value of the nonzero coordinate is an ordinary positive prime \(p\) satisfying \(p\equiv3\pmod4\). More explicitly, use \(p=\lvert a\rvert\) when \(b=0\), and use \(p=\lvert b\rvert\) when \(a=0\).</li>
+          </ol>
+          <p>The number \(0\) and the four units \(1,-1,i,-i\) are not Gaussian primes. In the axis cases, both requirements matter: the absolute value must be an ordinary prime <em>and</em> must be congruent to \(3\) modulo \(4\).</p>
+        </div>
+
+        <p><strong>Why split into these cases?</strong> Away from the axes, the norm itself will detect primality. On an axis, the norm is the square of the nonzero coordinate, so a Gaussian prime there has a composite norm. Separating the geometric cases tells us which ordinary integer to test. The difficult direction away from the axes is to force the norm of a Gaussian prime to be an ordinary prime; the proof does this by first finding an ordinary prime that the Gaussian prime divides.</p>
+
+        <h4>Definitions and facts used in the proof</h4>
+        <p>By the <a href="#definition-primes">definitions of prime and irreducible</a>, both kinds of element must be nonzero and not a unit. An irreducible has a unit factor in every factorization; a prime satisfies the divisor-of-a-product property. <a href="#proof-prime-property">Section 7: the prime-factor property</a> proves that these conditions are equivalent in \(\mathbb{Z}[i]\), using the Euclidean algorithm and Bézout's identity. Consequently, we may prove primality by proving irreducibility, and may use the product-divisor property when primality is assumed.</p>
+        <p>We also use <a href="#proof-norm">multiplicativity of the norm</a>, <a href="#proof-units">the fact that norm \(1\) is equivalent to being a unit</a>, and <a href="#proof-integer-factors">ordinary prime factorization and the integer prime property</a>. In particular, for an ordinary prime \(p\), the only positive integer divisors of \(p^2\) are \(1,p,p^2\). The splitting proof for \(p\equiv1\pmod4\) is already established in <a href="#proof-sum-squares">the Wilson/GCD argument above</a>. That argument and the prime-factor property were proved before this coordinate theorem, so they do not assume its conclusion.</p>
+
+        <h4 id="coordinate-associates">Why signs and unit multiples preserve primality</h4>
+        <p>Let \(\varepsilon\) be a unit and \(u\) a nonzero nonunit. The numbers \(u\) and \(\varepsilon u\) have the same norm, so \(\varepsilon u\) is also a nonzero nonunit. They divide exactly the same Gaussian integers: if \(x=uh\), then \(x=(\varepsilon u)(\varepsilon^{-1}h)\); the reverse implication follows by multiplying the cofactor by \(\varepsilon\). Therefore, if \(u\) is prime and \(\varepsilon u\mid xy\), then \(u\mid xy\), so \(u\mid x\) or \(u\mid y\), and hence \(\varepsilon u\mid x\) or \(\varepsilon u\mid y\). The converse uses the same argument with \(\varepsilon^{-1}\). Thus associates are prime together.</p>
+        <p>The only units are \(1,-1,i,-i\). Their multiplication changes \((a,b)\) into \((a,b),(-a,-b),(-b,a),(b,-a)\). It preserves the norm and preserves the property of lying on an axis. Every nonzero axis element is therefore an associate of the positive integer equal to the absolute value of its nonzero coordinate.</p>
+
+        <details id="coordinate-off-axis-proof" open>
+          <summary>Proof when both coordinates are nonzero: both directions</summary>
+          <div class="proof-body">
+            <h4>Necessity: a Gaussian prime away from the axes has ordinary prime norm</h4>
+            <p>Assume \(\pi=a+bi\) is a Gaussian prime and \(a,b\ne0\). Since \(\pi\) is nonzero and not a unit, its norm \(m=N(\pi)\) is an integer greater than \(1\). Conjugation gives \(m=\pi\overline{\pi}\), so \(\pi\mid m\) in \(\mathbb{Z}[i]\). Factor the ordinary integer \(m\) as \(m=p_1\cdots p_k\), where \(k\ge1\) and each \(p_j\) is an ordinary positive prime; repetitions are allowed.</p>
+            <p>Apply the Gaussian prime property to this finite product. If \(\pi\) does not divide \(p_1\), it divides the product of the remaining factors; repeat. Thus \(\pi\mid p_j\) for at least one index \(j\). Call that ordinary prime \(p\). By the definition of Gaussian divisibility, there is a Gaussian integer \(\rho\) such that \(p=\pi\rho\).</p>
+            <p>This step proves the Gaussian divisibility statement \(\pi\mid p\). It does not follow merely from the ordinary divisibility \(p\mid N(\pi)\); the Gaussian prime property applied to the product is essential.</p>
+            <p>Taking norms in \(p=\pi\rho\) gives</p>
+            <p class="proof-equation">\[p^2=N(p)=N(\pi)N(\rho).\]</p>
+            <p>Both factors on the right are positive integers, and \(N(\pi)>1\). Since \(p\) is an ordinary prime, the divisor list for \(p^2\) leaves only \(N(\pi)=p\) or \(N(\pi)=p^2\). In the second case \(N(\rho)=1\), so \(\rho\) is a unit. It would follow that \(\pi=p\rho^{-1}\) is one of \(p,-p,ip,-ip\), each of which has a zero coordinate. This contradicts \(a,b\ne0\). Hence \(N(\pi)=p\), an ordinary prime, as required.</p>
+
+            <h4>Sufficiency: ordinary prime norm forces Gaussian primality</h4>
+            <p>Now assume \(a,b\ne0\) and \(N(\pi)=a^2+b^2=p\), where \(p\) is an ordinary prime. Since \(p>1\), \(\pi\) is nonzero and not a unit. Consider any factorization \(\pi=uv\) in \(\mathbb{Z}[i]\). Its factors are nonzero, and \(p=N(u)N(v)\). The positive integer factors of \(p\) can only be \(1\) and \(p\), so one of \(N(u),N(v)\) is \(1\). That factor is a unit. This proves that \(\pi\) is irreducible, and therefore prime by Section 7.</p>
+          </div>
+        </details>
+
+        <details id="coordinate-axis-proof" open>
+          <summary>Proof on either axis: both directions</summary>
+          <div class="proof-body">
+            <p>Let \(\pi\ne0\) lie on either axis, and let \(n\) be the absolute value of its nonzero coordinate. Then \(n\) is a positive integer and \(\pi=\varepsilon n\) for one of the four units. The associate argument above reduces the problem to deciding when \(n\) is a Gaussian prime.</p>
+
+            <h4>Necessity: the coordinate must be an ordinary prime congruent to 3 modulo 4</h4>
+            <p>Suppose \(n\) is a Gaussian prime. Then \(n>1\), since \(n=1\) would be a unit. If \(n\) were composite as an ordinary integer, we could write \(n=rs\) with integers \(r,s>1\). Viewed as Gaussian integers, these have norms \(r^2,s^2>1\), so neither is a unit. This contradicts irreducibility. Therefore \(n\) is an ordinary prime.</p>
+            <p>It cannot be \(2\), because \(2=(1+i)(1-i)\), and both factors have norm \(2>1\). Nor can it satisfy \(n\equiv1\pmod4\): the <a href="#proof-sum-squares">already proved sum-of-two-squares result</a> gives \(n=u^2+v^2\) with nonzero integers \(u,v\), and therefore \(n=(u+vi)(u-vi)\). Each factor has norm \(n>1\), so this is again a factorization into two nonunits. Every ordinary prime is either \(2\) or is odd and congruent to \(1\) or \(3\) modulo \(4\). The only possibility left is \(n\equiv3\pmod4\).</p>
+
+            <h4>Sufficiency: an ordinary prime congruent to 3 modulo 4 stays Gaussian prime</h4>
+            <p>Suppose \(n\) is an ordinary positive prime and \(n\equiv3\pmod4\). It is nonzero and not a unit because \(N(n)=n^2>1\). If \(n=uv\) with two Gaussian nonunits, the factors are nonzero and their norms are positive integers greater than \(1\) whose product is \(n^2\). The divisor list for a prime square then forces \(N(u)=N(v)=n\).</p>
+            <p>Write \(u=x+yi\) with integers \(x,y\). We would have \(x^2+y^2=n\equiv3\pmod4\). But an even integer has square congruent to \(0\) modulo \(4\), and an odd integer has square congruent to \(1\). A sum of two such squares can only be congruent to \(0,1,\) or \(2\), never \(3\). This contradiction rules out two nonunit factors. Thus \(n\) is irreducible, hence Gaussian prime. Its associate \(\pi=\varepsilon n\) is also prime.</p>
+          </div>
+        </details>
+
+        <p><strong>Zero and the units complete the cases.</strong> Zero is excluded by the definition of a Gaussian prime. The norm-\(1\) calculation identifies precisely \(1,-1,i,-i\), and units are excluded by that same definition. Every other Gaussian integer either has two nonzero coordinates or lies on exactly one axis. The two proofs therefore establish every direction of the stated classification.</p>
+
+        <h4 id="coordinate-examples">Worked examples using the complete classification</h4>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Gaussian prime classification examples; scroll horizontally if necessary">
+          <table>
+            <caption>Choose the coordinate case before applying its test</caption>
+            <thead><tr><th scope="col">Number</th><th scope="col">Test and conclusion</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">\(1+i\)</th><td>Both coordinates are nonzero and \(N(1+i)=1^2+1^2=2\), an ordinary prime. It is Gaussian prime.</td></tr>
+              <tr><th scope="row">\(3+2i\)</th><td>The norm is \(3^2+2^2=13\), an ordinary prime. It is Gaussian prime.</td></tr>
+              <tr><th scope="row">\(3\)</th><td>On the real axis, \(\lvert3\rvert=3\) is an ordinary prime with \(3\equiv3\pmod4\). It is Gaussian prime, even though \(N(3)=9\) is composite.</td></tr>
+              <tr><th scope="row">\(-7i\)</th><td>On the imaginary axis, \(\lvert-7\rvert=7\) is an ordinary prime and \(7\equiv3\pmod4\). It is Gaussian prime; explicitly, \(-7i=(-i)7\) is a unit multiple of \(7\).</td></tr>
+              <tr><th scope="row">\(2\)</th><td>The axis coordinate is an ordinary prime but fails the congruence condition. It is not Gaussian prime: \(2=(1+i)(1-i)\), with both factor norms equal to \(2\).</td></tr>
+              <tr><th scope="row">\(5\)</th><td>The axis coordinate satisfies \(5\equiv1\pmod4\). It is not Gaussian prime: \(5=(2+i)(2-i)\), with both factor norms equal to \(5\).</td></tr>
+              <tr><th scope="row">\(1+3i\)</th><td>Both coordinates are nonzero, but \(N(1+3i)=10\) is composite. It is not Gaussian prime; an explicit factorization is \(1+3i=(1+i)(2+i)\), with factor norms \(2\) and \(5\).</td></tr>
+              <tr><th scope="row">\(15i\)</th><td>The axis coordinate has \(\lvert15\rvert\equiv3\pmod4\), but \(15\) is not an ordinary prime. The congruence alone is insufficient: \(15i=3(5i)\), and both factors are nonunits.</td></tr>
+              <tr><th scope="row">\(0\)</th><td>It is not Gaussian prime because the definition requires a nonzero element.</td></tr>
+              <tr><th scope="row">\(1,-1,i,-i\)</th><td>Each has norm \(1\), so each is a unit and is not Gaussian prime.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4 id="coordinate-factor-check">How this verifies a final factor list</h4>
+        <p>For every listed factor \(a+bi\), first choose its coordinate case and apply the theorem. This checks that the factor is Gaussian prime. Separately check that the leading factor is one of \(1,-1,i,-i\), that the recorded exponents are positive integers, and that exact multiplication reproduces the original input. Together these checks establish a prime factorization. For example, \(5+14i=(2+3i)(4+i)\); the factor norms are \(13\) and \(17\), both ordinary primes, so both factors are Gaussian primes and the leading unit is \(1\). The <a href="#proof-factorization">factorization algorithm proof</a> explains why the tutor finds all such factors.</p>
+
+        <h4 id="coordinate-norm-warning">Norm divisibility alone does not prove Gaussian divisibility</h4>
+        <p>If \(u\mid v\), then \(v=uh\) for a Gaussian integer \(h\), and multiplicativity gives \(N(v)=N(u)N(h)\). Thus \(N(u)\mid N(v)\) is a necessary condition. It is not sufficient: \(1+2i\) and \(2+i\) both have norm \(5\), so either norm divides the other, but</p>
+        <p class="proof-equation">
+\[
+\begin{aligned}
+ \frac{2+i}{1+2i} &amp;= \frac45-\frac35i, \\
+ \frac{1+2i}{2+i} &amp;= \frac45+\frac35i.
+\end{aligned}
+\]
+</p>
+        <p>Neither quotient has integer coordinates, so neither Gaussian integer divides the other. Both are nevertheless Gaussian primes by the off-axis criterion. Knowing that a candidate is prime, or that its norm divides the input's norm, does not establish that it occurs in that input. This is why the tutor uses the <a href="#proof-exact-division">exact divisibility test</a> and checks the reconstructed product.</p>
+
+        <p class="source-note">Further reference: Keith Conrad, <a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf">The Gaussian Integers</a>, §9, Theorems 9.7 and 9.9 (pp. 32–33); the coordinate criterion is discussed immediately after Theorem 9.9. The expanded argument here makes both directions explicit using the norm and prime-factor foundations established on this page.</p>
+      </section>
     </section>
 
     <section id="proof-sum-search" aria-labelledby="sum-search-heading">
@@ -472,7 +564,7 @@ t-i=Ap(t-i)+B(t^2+1).
       <h2 id="sources-heading">Sources and connection to the code</h2>
       <p>These explanations are organized for the algorithms in <a href="./gaussian.js">the tutor's arithmetic engine, gaussian.js</a>. The rounding convention, canonical representative, exact integer-factor loop, and sum-of-squares search above match that code.</p>
       <ul>
-        <li>Keith Conrad, <a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf">The Gaussian Integers (PDF)</a>, is a further reference for the norm, division, Euclidean algorithm, unique factorization, and Gaussian primes.</li>
+        <li>Keith Conrad, <a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf">The Gaussian Integers (PDF)</a>, is a further reference for the norm, division, Euclidean algorithm, unique factorization, and Gaussian primes. For the <a href="#proof-coordinate-classification">complete coordinate classification</a>, see §9, especially Theorems 9.7 and 9.9 (pp. 32–33) and the discussion following Theorem 9.9.</li>
         <li>The project also follows the supplied abstract algebra materials named in <a href="./index.html#about">the calculator's About section</a>: Lectures 15 (Gaussian integers), 20 (Euclidean domains), and 21 (unique factorization), together with Homework 7, Quiz 4, and the Midterm 2 preparation sheet. Those materials provide the course context and examples; the expanded proofs here explain the tutor's chosen procedures.</li>
       </ul>
       <p class="source-note">The examples used inside these proofs illustrate the stated arguments. No additional course exercise numbers or page references are asserted here.</p>
