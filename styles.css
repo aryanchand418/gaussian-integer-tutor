@@ -139,7 +139,51 @@ textarea { resize: vertical; }
 .summary-label { color: var(--muted); font-size: .9375rem; margin-bottom: 5px; }
 .summary-answer { font-size: 1.4rem; font-weight: bold; line-height: 1.45; overflow-wrap: anywhere; margin: 0; }
 .summary-answer sup { font-size: .7em; }
-.equation { font-family: "Courier New", Courier, monospace; font-size: .9375rem; line-height: 1.65; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.equation { font-family: inherit; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* Keep each formula within its own scroll area. KaTeX controls its nested
+   fraction, radical, baseline, and accessible MathML layout. No fixed heights. */
+.math-inline, .math-display {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-style: normal;
+  font-weight: normal;
+}
+.math-inline {
+  display: inline-block;
+  padding: .24em .16em .3em;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.math-display {
+  display: block;
+  margin: .35em 0 .5em;
+  padding: .4em .12em .55em;
+  text-align: left;
+}
+.math-inline > .katex,
+.math-display > .katex-display > .katex {
+  font-size: 1.05em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.math-display > .katex-display {
+  min-width: max-content;
+  margin: 0;
+  text-align: left;
+}
+.math-display > .katex-display > .katex { text-align: left; }
+.math-inline:focus-visible, .math-display:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+td .math-inline, th .math-inline { vertical-align: middle; }
+td .math-display, th .math-display { margin: 0; }
 .certificate-panel { padding: 14px; background: #f7faf7; border-left: 3px solid var(--success); margin-bottom: 20px; }
 .certificate-panel h3 { color: var(--success); font-size: 1rem; }
 .certificate-panel p:last-child { margin-bottom: 0; }
@@ -249,7 +293,7 @@ details[open] summary { border-bottom: 1px solid var(--line); }
 .proof-detail { min-width: 0; margin: 14px 0; }
 .proof-step { min-width: 0; margin: 14px 0; }
 .proof-step h3, .proof-step h4 { margin-bottom: 8px; }
-.math-line { min-width: 0; margin: 10px 0; font-family: "Courier New", Courier, monospace; font-size: 1rem; line-height: 1.75; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.math-line { min-width: 0; margin: 10px 0; font-family: inherit; font-size: 1rem; line-height: 1.75; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .source-note { margin: 14px 0; color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere; }
 
 @media (max-width: 700px) {

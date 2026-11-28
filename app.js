@@ -1,10 +1,11 @@
 /* Browser interface. All calculations use the unchanged exact-arithmetic engine. */
 import {
-  G, parseInteger, format, norm, eq, abs, isZero, divExact,
+  G, parseInteger, norm, eq, abs, divExact,
   checkDivision, checkBezout, reconstruct, toJSON, MAX_FACTOR_COMPONENT
 } from './gaussian.js';
 import { mountPractice } from './practice.js';
 import { gcdTeaching } from './teaching.js';
+import { setRichText, inlineMath as M, displayMath as D, texGaussian as T, texParen as P } from './math.js';
 import { renderGcdNormalization, renderBezoutOverview, renderGcdStep, renderFactorOverview,
   renderFactorStep, renderQuotientDiagram, teachingTranscript } from './teaching-ui.js';
 
@@ -14,9 +15,9 @@ const state = { mode: 'gcd', worker: null, pending: null, sequence: 0, last: nul
 // EDIT EXAMPLE LABELS / COORDINATES HERE. Coordinates remain strings, not Numbers.
 const examples = [
   { label: 'Course GCD: 35 + 5i and 12 − 12i', mode: 'gcd', a: ['35','5'], b: ['12','-12'], note: 'Midterm 2 preparation: several divisions and a final normalization.' },
-  { label: 'Course GCD: 10 − 20i and 22 + i', mode: 'gcd', a: ['10','-20'], b: ['22','1'], note: 'Homework 7: a GCD of 2 + i, with an exact Bézout certificate.' },
+  { label: 'Course GCD: 10 − 20i and 22 + i', mode: 'gcd', a: ['10','-20'], b: ['22','1'], note: `Homework 7: a GCD of ${M('2+\\mathrm{i}')}, with an exact Bézout certificate.` },
   { label: 'GCD with zero: 0 and 3 + 4i', mode: 'gcd', a: ['0','0'], b: ['3','4'], note: 'A zero input is allowed. The other input determines the GCD up to a unit.' },
-  { label: 'GCD convention: 0 and 0', mode: 'gcd', a: ['0','0'], b: ['0','0'], note: 'See the explicit gcd(0, 0) = 0 convention and its certificate.' },
+  { label: 'GCD convention: 0 and 0', mode: 'gcd', a: ['0','0'], b: ['0','0'], note: `See the explicit ${M('\\gcd(0,0)=0')} convention and its certificate.` },
   { label: 'A rounding tie: 1 and 1 + i', mode: 'gcd', a: ['1','0'], b: ['1','1'], note: 'The first division lands at half-integer coordinates. Other valid quotients are possible.' },
   { label: 'Factor: −12 + 14i', mode: 'factor', a: ['-12','14'], note: 'Homework 7: repeated factors above 2, then factors above 5 and 17.' },
   { label: 'Factor with a unit: −9 + 2i', mode: 'factor', a: ['-9','2'], note: 'Quiz 4: the leading unit is essential to reconstruct the original number.' },
@@ -29,12 +30,11 @@ const examples = [
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
-  if (text !== undefined) element.textContent = text;
+  if (text !== undefined) setRichText(element, text);
   if (className) element.className = className;
   return element;
 }
 function paragraph(parent, text, className) { const p = node('p', text, className); parent.append(p); return p; }
-function bracket(z) { return `(${format(z)})`; }
 function setStatus(message, busy = false) {
   $('calculation-status').textContent = message;
   $('calculation-status').classList.toggle('busy', busy);
@@ -63,8 +63,8 @@ function updatePreview() {
     const a = G(parseInteger($('alpha-re').value), parseInteger($('alpha-im').value));
     if (state.mode === 'gcd') {
       const b = G(parseInteger($('beta-re').value), parseInteger($('beta-im').value));
-      $('input-preview').textContent = `α = ${format(a)}; β = ${format(b)}`;
-    } else $('input-preview').textContent = `α = ${format(a)}`;
+      setRichText($('input-preview'), `${M(`\\alpha = ${T(a)}`)}; ${M(`\\beta = ${T(b)}`)}`);
+    } else setRichText($('input-preview'), M(`\\alpha = ${T(a)}`));
   } catch { $('input-preview').textContent = 'Enter valid integer coordinates to preview your input.'; }
 }
 function setBusy(busy) {
@@ -99,13 +99,13 @@ function setMode(mode) {
   $('beta-fieldset').hidden = mode === 'factor';
   $('gcd-notation').hidden = mode !== 'gcd';
   $('factor-notation').hidden = mode !== 'factor';
-  $('alpha-legend').textContent = mode === 'gcd' ? 'First number · α = a + bi' : 'Number to factor · α = a + bi';
+  setRichText($('alpha-legend'), `${mode === 'gcd' ? 'First number' : 'Number to factor'} · ${M('\\alpha = a + b\\mathrm{i}')}`);
   $('mode-description').textContent = mode === 'gcd'
     ? 'Enter two Gaussian integers. Find a greatest common divisor and coefficients that certify it.'
     : 'Enter one nonzero Gaussian integer. Find its prime factors, leading unit, and exact division steps.';
-  $('input-limit').textContent = mode === 'gcd'
+  setRichText($('input-limit'), mode === 'gcd'
     ? 'GCD: at most 100 decimal digits in each coordinate.'
-    : 'Factorization: |a| and |b| must each be at most 1,000,000.';
+    : `Factorization: ${M('|a|')} and ${M('|b|')} must each be at most 1,000,000.`);
   $('calculate-button').textContent = mode === 'gcd' ? 'Find GCD' : 'Factor this number';
   clearErrors(); resetResult(); setBusy(false); updatePreview(); setStatus('Ready when you are.');
 }
@@ -203,26 +203,15 @@ function verifyResult(operation, result) {
     }
   } else if (!eq(reconstruct(result), result.input)) throw new Error('The prime powers did not reconstruct the input.');
 }
-function factorExpression(result) {
-  if (!result.factors.length) return `${format(result.unit)} (a unit; empty prime product)`;
+function factorExpressionTex(result) {
+  if (!result.factors.length) return T(result.unit);
   const terms = [];
-  if (!eq(result.unit, G(1n))) terms.push(bracket(result.unit));
-  for (const { prime, exponent } of result.factors) terms.push(`${bracket(prime)}${exponent === 1n ? '' : `^${exponent}`}`);
-  return terms.join(' × ');
+  if (!eq(result.unit, G(1n))) terms.push(P(result.unit));
+  for (const { prime, exponent } of result.factors) terms.push(`${P(prime)}${exponent === 1n ? '' : `^{${exponent}}`}`);
+  return terms.join(' \\cdot ');
 }
 function renderFactorExpression(parent, result) {
-  if (!result.factors.length) { parent.textContent = `${format(result.unit)} (a unit)`; return; }
-  let added = false;
-  if (!eq(result.unit, G(1n))) { parent.append(document.createTextNode(bracket(result.unit))); added = true; }
-  for (const { prime, exponent } of result.factors) {
-    if (added) parent.append(document.createTextNode(' × '));
-    parent.append(document.createTextNode(bracket(prime)));
-    if (exponent !== 1n) parent.append(node('sup', exponent.toString()));
-    added = true;
-  }
-}
-function normFactorExpression(factors) {
-  return factors.length ? factors.map(({prime, exponent}) => `${prime}${exponent === 1n ? '' : `^${exponent}`}`).join(' × ') : '1';
+  setRichText(parent, D(factorExpressionTex(result)) + (result.factors.length ? '' : 'A unit; no prime factors.'));
 }
 function renderResult() {
   const { operation, result } = state.last;
@@ -237,37 +226,37 @@ function renderResult() {
   const summary = node('div', undefined, 'summary-box');
   if (operation === 'gcd') {
     state.teaching = gcdTeaching(result);
-    paragraph($('result-summary'), `Inputs: α = ${format(result.alpha)}; β = ${format(result.beta)}`, 'help equation');
+    paragraph($('result-summary'), `Inputs: ${M(`\\alpha = ${T(result.alpha)}`)}; ${M(`\\beta = ${T(result.beta)}`)}`, 'help equation');
     paragraph(summary, result.bothZero ? 'Explicit both-zero convention' : 'Canonical greatest common divisor', 'summary-label');
-    paragraph(summary, `d = ${format(result.gcd)}`, 'summary-answer');
+    paragraph(summary, D(`d = ${T(result.gcd)}`), 'summary-answer');
     $('result-summary').append(summary);
     const cert = $('certificate-panel');
     cert.append(node('h3', 'Bézout identity: the final answer'));
-    paragraph(cert, 'The coefficients s and t below multiply the fixed original inputs α and β. The coefficient table and each division step explain how they were obtained.');
-    paragraph(cert, `s = ${format(result.s)}; t = ${format(result.t)}`, 'equation');
-    paragraph(cert, `${bracket(result.s)}${bracket(result.alpha)} + ${bracket(result.t)}${bracket(result.beta)} = ${format(result.gcd)}`, 'equation');
-    paragraph(cert, 'The linear combination equals d exactly.', 'check-line');
+    paragraph(cert, `The coefficients ${M('s')} and ${M('t')} below multiply the fixed original inputs ${M('\\alpha')} and ${M('\\beta')}. The coefficient table and each division step explain how they were obtained.`);
+    paragraph(cert, `${M(`s = ${T(result.s)}`)}; ${M(`t = ${T(result.t)}`)}`, 'equation');
+    paragraph(cert, D(`\\begin{aligned}s\\alpha+t\\beta &= ${P(result.s)}${P(result.alpha)}\\\\&\\quad + ${P(result.t)}${P(result.beta)}\\\\&= ${T(result.gcd)}.\\end{aligned}`), 'equation');
+    paragraph(cert, `The linear combination equals ${M('d')} exactly.`, 'check-line');
     if (result.bothZero) {
-      paragraph(cert, 'Both inputs are zero. We display gcd(0, 0) = 0, with 1·0 + 0·0 = 0. No division by zero is performed.', 'help');
+      paragraph(cert, `Both inputs are zero. We display ${M('\\gcd(0,0)=0')}, with ${M('1\\cdot0+0\\cdot0=0')}. No division by zero is performed.`, 'help');
     } else {
-      paragraph(cert, `α/d = ${format(divExact(result.alpha, result.gcd))}; β/d = ${format(divExact(result.beta, result.gcd))}. Both quotients lie in ℤ[i].`, 'check-line');
+      paragraph(cert, `${M(`\\frac{\\alpha}{d} = ${T(divExact(result.alpha, result.gcd))}`)}; ${M(`\\frac{\\beta}{d} = ${T(divExact(result.beta, result.gcd))}`)}. Both quotients lie in ${M('\\mathbb{Z}[\\mathrm{i}]')}.`, 'check-line');
 
     }
     renderGcdNormalization(cert, result);
     renderBezoutOverview($('prime-panel'), result);
   } else {
-    paragraph($('result-summary'), `Original input: α = ${format(result.input)}`, 'help equation');
+    paragraph($('result-summary'), `Original input: ${M(`\\alpha = ${T(result.input)}`)}`, 'help equation');
     paragraph(summary, 'Exact prime factorization', 'summary-label');
     const answer = node('p', undefined, 'summary-answer'); renderFactorExpression(answer, result); summary.append(answer);
     $('result-summary').append(summary);
     const cert = $('certificate-panel');
     cert.append(node('h3', 'Reconstruction certificate'));
-    paragraph(cert, `${factorExpression(result)} = ${format(reconstruct(result))}`, 'equation');
-    paragraph(cert, `Exact multiplication reconstructs ${format(result.input)}.`, 'check-line');
-    paragraph(cert, `Leading unit: ${format(result.unit)}. Its norm is ${norm(result.unit)}.`, 'check-line');
+    paragraph(cert, D(`${factorExpressionTex(result)} = ${T(reconstruct(result))}`), 'equation');
+    paragraph(cert, `Exact multiplication reconstructs ${M(T(result.input))}.`, 'check-line');
+    paragraph(cert, `Leading unit: ${M(T(result.unit))}. Its norm is ${M(String(norm(result.unit)))}.`, 'check-line');
     const productOfNorms = result.factors.reduce((v, {prime, exponent}) => v * norm(prime) ** exponent, norm(result.unit));
     if (productOfNorms !== result.norm) throw new Error('The norm product failed.');
-    paragraph(cert, `Product of factor norms = ${productOfNorms} = N(α). Norm agreement supports the exact product check above.`, 'check-line');
+    paragraph(cert, `The product of factor norms is ${M(`${productOfNorms} = N(\\alpha)`)}. Norm agreement supports the exact product check above.`, 'check-line');
     if (!result.factors.length) paragraph(cert, 'The input is a unit, so there are no prime factors to remove. An empty product is 1; the leading unit retains the input.', 'help');
     renderPrimeCases(result);
   }
@@ -309,7 +298,7 @@ function renderTrace(remember = true) {
   const list = $('trace-list'); list.replaceChildren();
   if (!total) {
     paragraph(list, operation === 'gcd'
-      ? (result.bothZero ? 'There is no nonzero divisor. The both-zero convention is stated above.' : 'The second input β is zero, so the first input α is already a GCD, with raw coefficients s = 1 and t = 0. The normalization explanation above shows how its chosen unit changes the displayed GCD and coefficients.')
+      ? (result.bothZero ? 'There is no nonzero divisor. The both-zero convention is stated above.' : `The second input ${M('\\beta')} is zero, so the first input ${M('\\alpha')} is already a GCD, with raw coefficients ${M('s = 1')} and ${M('t = 0')}. The normalization explanation above shows how its chosen unit changes the displayed GCD and coefficients.`)
       : 'There are no prime factors to divide out of a unit.', 'help');
   } else if (!state.shown) paragraph(list, 'Choose “Next step” to start, or “Show all” to read the complete trace.', 'help');
   const visibleIndices = !state.shown ? [] : state.showAll ? result.steps.map((_,i)=>i) : [state.selected];
@@ -404,7 +393,7 @@ $('load-example').addEventListener('click', () => {
   setMode(example.mode);
   $('alpha-re').value = example.a[0]; $('alpha-im').value = example.a[1];
   if (example.b) { $('beta-re').value = example.b[0]; $('beta-im').value = example.b[1]; }
-  $('example-note').textContent = example.note;
+  setRichText($('example-note'), example.note);
   updatePreview();
   setStatus(`Example loaded. Choose “${$('calculate-button').textContent}” to run it.`);
   $('calculate-button').focus();

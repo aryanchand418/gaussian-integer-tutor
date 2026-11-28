@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Proofs of Gaussian integer division, the extended Euclidean algorithm, canonical normalization, and the tutor's exact prime factorization algorithm.">
   <title>Why the algorithms work · Gaussian Integer Tutor</title>
+  <link rel="stylesheet" href="./katex.css">
   <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./math-bootstrap.js"></script>
   <style>
     .proof-page { max-width: 860px; margin: 0 auto; padding: 28px 20px 48px; }
     .proof-page > section { margin-top: 30px; padding-top: 24px; border-top: 1px solid #bdbdbd; }
@@ -14,8 +16,9 @@
     .proof-page p, .proof-page li { line-height: 1.65; }
     .proof-page li { margin-bottom: 9px; }
     .proof-page ul, .proof-page ol { padding-left: 25px; }
-    .proof-page .math, .proof-equation { font-family: Georgia, "Times New Roman", serif; font-size: 1.05em; }
-    .proof-equation { margin: 14px 0; padding: 9px 12px; border-left: 2px solid #999; background: #f6f6f6; overflow-wrap: anywhere; }
+    .proof-equation { margin: 14px 0; padding: 9px 12px; border-left: 2px solid #999; background: #f6f6f6; overflow-x: auto; overflow-y: hidden; }
+    .proof-equation .katex-display { margin: 0; text-align: left; }
+    .proof-equation .katex-display > .katex { text-align: left; }
     .proof-page details { border: 1px solid #bdbdbd; margin: 14px 0; }
     .proof-page details > summary { padding: 11px 13px; }
     .proof-page .proof-body { padding: 14px; }
@@ -60,8 +63,8 @@
 
   <main id="proofs" class="proof-page">
     <h1>Why the algorithms work</h1>
-    <p>These proofs follow the actual arithmetic in the tutor. The original GCD inputs are called <span class="math">α</span> and <span class="math">β</span>; the original factorization input is called <span class="math">α</span>. They stay fixed while the algorithms update their intermediate values. Variables used for a single division are introduced separately.</p>
-    <p>A <strong>Gaussian integer</strong> is <span class="math">a + bi</span> with integers <span class="math">a,b</span> and <span class="math">i<sup>2</sup> = −1</span>. The set of all Gaussian integers is <span class="math">ℤ[i]</span>. We use ordinary integer arithmetic, the fact that a nonempty set of nonnegative integers has a least member, and elementary complex multiplication. Longer arguments can be expanded below. Open the arguments you want to include before printing this page.</p>
+    <p>These proofs follow the actual arithmetic in the tutor. The original GCD inputs are called \(\alpha\) and \(\beta\); the original factorization input is called \(\alpha\). They stay fixed while the algorithms update their intermediate values. Variables used for a single division are introduced separately.</p>
+    <p>A <strong>Gaussian integer</strong> is \(a + bi\) with integers \(a,b\) and \(i^{2} = -1\). The set of all Gaussian integers is \(\mathbb{Z}[i]\). We use ordinary integer arithmetic, the fact that a nonempty set of nonnegative integers has a least member, and elementary complex multiplication. Longer arguments can be expanded below. Open the arguments you want to include before printing this page.</p>
 
     <nav class="proof-toc" aria-label="Contents of the proofs page">
       <h2>Contents</h2>
@@ -91,12 +94,20 @@
       <details id="proof-operations" open>
         <summary>Numbers, ring operations, conjugation, and the norm</summary>
         <div class="proof-body">
-          <p><span class="math">ℤ</span> denotes the integers, <span class="math">ℚ</span> the rational numbers, and <span class="math">ℂ</span> the complex numbers. A complex number has the form <span class="math">a + bi</span> with real coordinates and <span class="math">i<sup>2</sup> = −1</span>. It is a Gaussian integer when both coordinates are integers. Two such numbers are equal exactly when their real coordinates agree and their imaginary coordinates agree.</p>
-          <p>For <span class="math">u = a + bi</span> and <span class="math">v = c + di</span>, the operations are</p>
-          <p class="proof-equation">u + v = (a + c) + (b + d)i,<br>u − v = (a − c) + (b − d)i,<br>uv = (ac − bd) + (ad + bc)i.</p>
-          <p>The coordinates on the right are integers, so these operations stay in <span class="math">ℤ[i]</span>. A <strong>commutative ring with identity</strong> is a set with addition and multiplication satisfying these laws: addition is associative and commutative, has an identity 0, and every element has an additive inverse; multiplication is associative and commutative and has an identity 1; and multiplication distributes over addition. The formulas above inherit these laws from complex arithmetic. Here the identities are <span class="math">0 + 0i</span> and <span class="math">1 + 0i</span>, and the additive inverse of <span class="math">a + bi</span> is <span class="math">−a − bi</span>. Thus <span class="math">ℤ[i]</span> is a commutative ring with identity.</p>
-          <p>An <strong>integral domain</strong> is a commutative ring with identity in which <span class="math">1 ≠ 0</span> and a product of nonzero elements is nonzero. <a href="#proof-norm">Section 1</a> proves this property, and hence cancellation, for <span class="math">ℤ[i]</span>.</p>
-          <p>The <strong>conjugate</strong> of <span class="math">u = a + bi</span> is <span class="math">ū = a − bi</span>; the bar means “change the sign of the imaginary coordinate.” Write <span class="math">Re(u) = a</span> and <span class="math">Im(u) = b</span>. The <strong>magnitude</strong> <span class="math">|u| = √(a<sup>2</sup> + b<sup>2</sup>)</span> is its distance from the origin, whereas its <strong>norm</strong> is <span class="math">N(u) = a<sup>2</sup> + b<sup>2</sup> = |u|<sup>2</sup></span>. For example, <span class="math">3 + 4i</span> has magnitude 5 and norm 25. The norm gives an integer measure that can decrease from one algorithm step to the next.</p>
+          <p>\(\mathbb{Z}\) denotes the integers, \(\mathbb{Q}\) the rational numbers, and \(\mathbb{C}\) the complex numbers. A complex number has the form \(a + bi\) with real coordinates and \(i^{2} = -1\). It is a Gaussian integer when both coordinates are integers. Two such numbers are equal exactly when their real coordinates agree and their imaginary coordinates agree.</p>
+          <p>For \(u = a + bi\) and \(v = c + di\), the operations are</p>
+          <p class="proof-equation">
+\[
+\begin{aligned}
+ u+v &amp;= (a+c)+(b+d)i, \\
+ u-v &amp;= (a-c)+(b-d)i, \\
+ uv &amp;= (ac-bd)+(ad+bc)i.
+\end{aligned}
+\]
+</p>
+          <p>The coordinates on the right are integers, so these operations stay in \(\mathbb{Z}[i]\). A <strong>commutative ring with identity</strong> is a set with addition and multiplication satisfying these laws: addition is associative and commutative, has an identity \(0\), and every element has an additive inverse; multiplication is associative and commutative and has an identity \(1\); and multiplication distributes over addition. The formulas above inherit these laws from complex arithmetic. Here the identities are \(0 + 0i\) and \(1 + 0i\), and the additive inverse of \(a + bi\) is \(-a - bi\). Thus \(\mathbb{Z}[i]\) is a commutative ring with identity.</p>
+          <p>An <strong>integral domain</strong> is a commutative ring with identity in which \(1 \ne 0\) and a product of nonzero elements is nonzero. <a href="#proof-norm">Section 1</a> proves this property, and hence cancellation, for \(\mathbb{Z}[i]\).</p>
+          <p>The <strong>conjugate</strong> of \(u = a + bi\) is \(\overline{u} = a - bi\); the bar means “change the sign of the imaginary coordinate.” Write \(\operatorname{Re}(u) = a\) and \(\operatorname{Im}(u) = b\). The <strong>magnitude</strong> \(\lvert u\rvert = \sqrt{a^{2} + b^{2}}\) is its distance from the origin, whereas its <strong>norm</strong> is \(N(u) = a^{2} + b^{2} = \lvert u\rvert^{2}\). For example, \(3 + 4i\) has magnitude \(5\) and norm \(25\). The norm gives an integer measure that can decrease from one algorithm step to the next.</p>
         </div>
       </details>
 
@@ -105,17 +116,17 @@
         <div class="proof-body">
           <dl>
             <dt id="definition-divisibility">Divides; factor; common divisor</dt>
-            <dd>For <span class="math">c,u ∈ ℤ[i]</span>, the notation <span class="math">c | u</span> means that there is an <span class="math">h ∈ ℤ[i]</span> with <span class="math">u = ch</span>. Then <span class="math">c</span> is a divisor or factor of <span class="math">u</span>. The notation <span class="math">c ∤ u</span> means that no such Gaussian integer exists. When <span class="math">c ≠ 0</span>, the complex quotient <span class="math">u/c</span> always exists, but divisibility requires that quotient to have <em>integer</em> coordinates. Every Gaussian integer divides zero; zero divides only zero. A common divisor of <span class="math">α,β</span> divides each of them.</dd>
+            <dd>For \(c,u \in \mathbb{Z}[i]\), the notation \(c \mid u\) means that there is an \(h \in \mathbb{Z}[i]\) with \(u = ch\). Then \(c\) is a divisor or factor of \(u\). The notation \(c \nmid u\) means that no such Gaussian integer exists. When \(c \ne 0\), the complex quotient \(\frac{u}{c}\) always exists, but divisibility requires that quotient to have <em>integer</em> coordinates. Every Gaussian integer divides zero; zero divides only zero. A common divisor of \(\alpha ,\beta\) divides each of them.</dd>
             <dt id="definition-units">Unit and associate</dt>
-            <dd>A unit <span class="math">ε</span> has an inverse in the same ring: there is an <span class="math">h ∈ ℤ[i]</span> with <span class="math">εh = 1</span>. The notation <span class="math">ε<sup>−1</sup></span> means that inverse. Numbers <span class="math">u,v</span> are associates when <span class="math">u = εv</span> for a unit <span class="math">ε</span>. This relation is reflexive because 1 is a unit, symmetric because a unit can be inverted, and transitive because a product of units is a unit. Its equivalence classes are called associate classes. <a href="#proof-units">Section 2</a> determines the four units.</dd>
+            <dd>A unit \(\varepsilon\) has an inverse in the same ring: there is an \(h \in \mathbb{Z}[i]\) with \(\varepsilon h = 1\). The notation \(\varepsilon ^{-1}\) means that inverse. Numbers \(u,v\) are associates when \(u = \varepsilon v\) for a unit \(\varepsilon\). This relation is reflexive because \(1\) is a unit, symmetric because a unit can be inverted, and transitive because a product of units is a unit. Its equivalence classes are called associate classes. <a href="#proof-units">Section 2</a> determines the four units.</dd>
             <dt id="definition-gcd">Greatest common divisor: the universal divisibility property</dt>
-            <dd>A GCD of <span class="math">α,β</span> is a Gaussian integer <span class="math">d</span> satisfying both conditions: <span class="math">d | α</span> and <span class="math">d | β</span>; and, for <em>every</em> Gaussian integer <span class="math">c</span>, if <span class="math">c | α</span> and <span class="math">c | β</span>, then <span class="math">c | d</span>. This definition does not require an ordering of complex numbers. The algorithm must prove both conditions. Nonzero GCDs are determined only up to a unit, as proved in <a href="#proof-normalization">Section 6</a>.</dd>
+            <dd>A GCD of \(\alpha ,\beta\) is a Gaussian integer \(d\) satisfying both conditions: \(d \mid \alpha\) and \(d \mid \beta\); and, for <em>every</em> Gaussian integer \(c\), if \(c \mid \alpha\) and \(c \mid \beta\), then \(c \mid d\). This definition does not require an ordering of complex numbers. The algorithm must prove both conditions. Nonzero GCDs are determined only up to a unit, as proved in <a href="#proof-normalization">Section 6</a>.</dd>
             <dt id="definition-bezout">Bézout identity and the extended Euclidean algorithm</dt>
-            <dd>A Bézout identity for a GCD <span class="math">d</span> is an equality <span class="math">sα + tβ = d</span> with <span class="math">s,t ∈ ℤ[i]</span>; <span class="math">s,t</span> are its Bézout coefficients. The ordinary Euclidean algorithm computes a GCD by repeated division. The <em>extended</em> algorithm additionally tracks these coefficients. The original inputs <span class="math">α,β</span> stay fixed in every coefficient identity. Merely writing some number as a combination of the inputs does not prove that it is their GCD: the common-divisor condition must also be checked.</dd>
+            <dd>A Bézout identity for a GCD \(d\) is an equality \(s\alpha + t\beta = d\) with \(s,t \in \mathbb{Z}[i]\); \(s,t\) are its Bézout coefficients. The ordinary Euclidean algorithm computes a GCD by repeated division. The <em>extended</em> algorithm additionally tracks these coefficients. The original inputs \(\alpha ,\beta\) stay fixed in every coefficient identity. Merely writing some number as a combination of the inputs does not prove that it is their GCD: the common-divisor condition must also be checked.</dd>
             <dt id="definition-primes">Irreducible; Gaussian prime; ordinary prime</dt>
-            <dd>A Gaussian integer <span class="math">π</span> is irreducible if it is nonzero, is not a unit, and every equality <span class="math">π = uv</span> in <span class="math">ℤ[i]</span> has a unit factor. It is a Gaussian prime if it is nonzero, is not a unit, and for every pair <span class="math">u,v ∈ ℤ[i]</span>, <span class="math">π | uv</span> implies <span class="math">π | u</span> or <span class="math">π | v</span>. <a href="#proof-prime-property">Section 7</a> proves the equivalence of these two definitions in this ring. An ordinary or rational prime <span class="math">p</span> is a positive integer greater than 1 whose only positive <em>integer</em> divisors are 1 and itself. The distinction matters because factorization in <span class="math">ℤ[i]</span> permits more factors. The letter <span class="math">π</span> here names a Gaussian prime; it does not denote the circle constant.</dd>
+            <dd>A Gaussian integer \(\pi\) is irreducible if it is nonzero, is not a unit, and every equality \(\pi = uv\) in \(\mathbb{Z}[i]\) has a unit factor. It is a Gaussian prime if it is nonzero, is not a unit, and for every pair \(u,v \in \mathbb{Z}[i]\), \(\pi \mid uv\) implies \(\pi \mid u\) or \(\pi \mid v\). <a href="#proof-prime-property">Section 7</a> proves the equivalence of these two definitions in this ring. An ordinary or rational prime \(p\) is a positive integer greater than \(1\) whose only positive <em>integer</em> divisors are \(1\) and itself. The distinction matters because factorization in \(\mathbb{Z}[i]\) permits more factors. The letter \(\pi\) here names a Gaussian prime; it does not denote the circle constant.</dd>
             <dt id="definition-canonical">Canonical associate and prime factorization</dt>
-            <dd>A canonical representative is one specified member of each equivalence class. For a nonzero associate class, this tutor chooses the member with <span class="math">Re &gt; 0</span> and <span class="math">Im ≥ 0</span>; <a href="#proof-normalization">Section 6</a> proves that exactly one member has these properties. A prime factorization expresses a nonzero Gaussian integer as a unit times a finite product of Gaussian primes. Repeated equal primes may be written as powers; an exponent is their number of occurrences. Existence and uniqueness are proved below. A product with no prime factors is 1, leaving only the unit.</dd>
+            <dd>A canonical representative is one specified member of each equivalence class. For a nonzero associate class, this tutor chooses the member with \(\operatorname{Re} &gt; 0\) and \(\operatorname{Im} \ge 0\); <a href="#proof-normalization">Section 6</a> proves that exactly one member has these properties. A prime factorization expresses a nonzero Gaussian integer as a unit times a finite product of Gaussian primes. Repeated equal primes may be written as powers; an exponent is their number of occurrences. Existence and uniqueness are proved below. A product with no prime factors is \(1\), leaving only the unit.</dd>
           </dl>
         </div>
       </details>
@@ -124,109 +135,178 @@
         <summary>Algorithm vocabulary, logical foundations, and the remaining symbols</summary>
         <div class="proof-body">
           <p>An <strong>algorithm</strong> specifies allowed inputs, an initial state, exact instructions for each step, a stopping condition, and an output. To prove it correct here, we prove <strong>termination</strong> (the instructions reach a stopping condition after finitely many steps) and prove that the resulting output has the promised mathematical property. An <strong>invariant</strong> is a statement true initially and preserved by every update. For example, keeping the same common divisors throughout a Euclidean computation is an invariant.</p>
-          <p>In a division <span class="math">u = qv + r</span>, <span class="math">u</span> is the current dividend, <span class="math">v ≠ 0</span> the current divisor, <span class="math">q</span> the quotient, and <span class="math">r</span> the remainder. Gaussian Euclidean division also requires <span class="math">N(r) &lt; N(v)</span>. In a factorization computation, <span class="math">ρ</span> denotes the remaining unfactored part of the original <span class="math">α</span>.</p>
-          <p>The proofs use the well-ordering property of the nonnegative integers: every nonempty set of them has a least member. In particular, a strictly decreasing sequence of positive integers must stop. We also use strong induction: to prove a statement for a positive integer <span class="math">n</span>, assume it has been proved for every smaller positive integer and prove it for <span class="math">n</span>. If this argument failed anywhere, a least counterexample would contradict that implication. The induction on Gaussian factorization is on the ordinary integer <span class="math">N(α)</span>.</p>
-          <p>The symbol <span class="math">∈</span> means “belongs to”; <span class="math">≠</span> means “not equal.” The floor <span class="math">⌊x⌋</span> is the greatest integer at most the real number <span class="math">x</span>. For integers <span class="math">a,b</span> and a positive integer <span class="math">m</span>, <span class="math">a ≡ b (mod m)</span> means <span class="math">m | (a − b)</span>. The factorial <span class="math">m!</span> is <span class="math">1 · 2 · … · m</span>, with <span class="math">0! = 1</span>. Subscripts such as <span class="math">r<sub>j</sub></span> label successive entries; the indexing and initial entries are specified before the recurrence is used.</p>
-          <p>The elementary integer facts needed for ordinary primes and Wilson's congruence are proved in <a href="#proof-integer-factors">Section 8</a> and <a href="#proof-sum-squares">Section 9</a>. Neither unique factorization in <span class="math">ℤ[i]</span> nor the sum-of-two-squares theorem is assumed as a starting fact.</p>
+          <p>In a division \(u = qv + r\), \(u\) is the current dividend, \(v \ne 0\) the current divisor, \(q\) the quotient, and \(r\) the remainder. Gaussian Euclidean division also requires \(N(r) &lt; N(v)\). In a factorization computation, \(\rho\) denotes the remaining unfactored part of the original \(\alpha\).</p>
+          <p>The proofs use the well-ordering property of the nonnegative integers: every nonempty set of them has a least member. In particular, a strictly decreasing sequence of positive integers must stop. We also use strong induction: to prove a statement for a positive integer \(n\), assume it has been proved for every smaller positive integer and prove it for \(n\). If this argument failed anywhere, a least counterexample would contradict that implication. The induction on Gaussian factorization is on the ordinary integer \(N(\alpha )\).</p>
+          <p>The symbol \(\in\) means “belongs to”; \(\ne\) means “not equal.” The floor \(\left\lfloor x\right\rfloor\) is the greatest integer at most the real number \(x\). For integers \(a,b\) and a positive integer \(m\), \(a \equiv b \pmod{m}\) means \(m \mid (a - b)\). The factorial \(m!\) is \(1 \cdot 2 \cdot \cdots \cdot m\), with \(0! = 1\). Subscripts such as \(r_{j}\) label successive entries; the indexing and initial entries are specified before the recurrence is used.</p>
+          <p>The elementary integer facts needed for ordinary primes and Wilson's congruence are proved in <a href="#proof-integer-factors">Section 8</a> and <a href="#proof-sum-squares">Section 9</a>. Neither unique factorization in \(\mathbb{Z}[i]\) nor the sum-of-two-squares theorem is assumed as a starting fact.</p>
         </div>
       </details>
     </section>
 
     <section id="proof-norm" aria-labelledby="norm-heading">
       <h2 id="norm-heading">1. The norm is multiplicative</h2>
-      <p><strong>Definition.</strong> For <span class="math">u = a + bi</span>, its conjugate is <span class="math">ū = a − bi</span>, its magnitude is <span class="math">|u| = √(a<sup>2</sup> + b<sup>2</sup>)</span>, and its norm is <span class="math">N(u) = uū = a<sup>2</sup> + b<sup>2</sup></span>. The norm is the <em>square</em> of the distance from the origin. On Gaussian integers it is a nonnegative integer, and it is zero exactly when the Gaussian integer is zero.</p>
-      <p><strong>Theorem.</strong> For Gaussian integers <span class="math">u,v</span>, <span class="math">N(uv) = N(u)N(v)</span>.</p>
-      <p><strong>Proof.</strong> Write <span class="math">u = a + bi</span> and <span class="math">v = c + di</span>. Their product is <span class="math">(ac − bd) + (ad + bc)i</span>. Expanding the norm gives</p>
-      <p class="proof-equation">N(uv) = (ac − bd)<sup>2</sup> + (ad + bc)<sup>2</sup><br>= a<sup>2</sup>c<sup>2</sup> + b<sup>2</sup>d<sup>2</sup> + a<sup>2</sup>d<sup>2</sup> + b<sup>2</sup>c<sup>2</sup><br>= (a<sup>2</sup> + b<sup>2</sup>)(c<sup>2</sup> + d<sup>2</sup>) = N(u)N(v).</p>
-      <p>The two cross terms cancel. This same calculation works for real coordinates, so the formula also holds for arbitrary complex numbers when <span class="math">N(x + yi)</span> means <span class="math">x<sup>2</sup> + y<sup>2</sup></span>. We will use this extension for rational coordinates in the division proof.</p>
-      <p><strong>Consequences.</strong> A product of two nonzero Gaussian integers is nonzero, since its norm is a product of positive integers. Thus cancellation is valid: if <span class="math">u ≠ 0</span> and <span class="math">uv = uw</span>, then <span class="math">u(v − w) = 0</span> forces <span class="math">v = w</span>. Also, if <span class="math">v</span> divides <span class="math">u</span>, meaning <span class="math">u = vh</span> for some <span class="math">h ∈ ℤ[i]</span>, then <span class="math">N(u) = N(v)N(h)</span>.</p>
+      <p><strong>Definition.</strong> For \(u = a + bi\), its conjugate is \(\overline{u} = a - bi\), its magnitude is \(\lvert u\rvert = \sqrt{a^{2} + b^{2}}\), and its norm is \(N(u) = u\overline{u} = a^{2} + b^{2}\). The norm is the <em>square</em> of the distance from the origin. On Gaussian integers it is a nonnegative integer, and it is zero exactly when the Gaussian integer is zero.</p>
+      <p><strong>Theorem.</strong> For Gaussian integers \(u,v\), \(N(uv) = N(u)N(v)\).</p>
+      <p><strong>Proof.</strong> Write \(u = a + bi\) and \(v = c + di\). Their product is \((ac - bd) + (ad + bc)i\). Expanding the norm gives</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ N(uv) &amp;= (ac-bd)^2+(ad+bc)^2 \\
+ &amp;= a^2c^2+b^2d^2+a^2d^2+b^2c^2 \\
+ &amp;= (a^2+b^2)(c^2+d^2)=N(u)N(v).
+\end{aligned}
+\]
+</p>
+      <p>The two cross terms cancel. This same calculation works for real coordinates, so the formula also holds for arbitrary complex numbers when \(N(x + yi)\) means \(x^{2} + y^{2}\). We will use this extension for rational coordinates in the division proof.</p>
+      <p><strong>Consequences.</strong> A product of two nonzero Gaussian integers is nonzero, since its norm is a product of positive integers. Thus cancellation is valid: if \(u \ne 0\) and \(uv = uw\), then \(u(v - w) = 0\) forces \(v = w\). Also, if \(v\) divides \(u\), meaning \(u = vh\) for some \(h \in \mathbb{Z}[i]\), then \(N(u) = N(v)N(h)\).</p>
     </section>
 
     <section id="proof-units" aria-labelledby="units-heading">
-      <h2 id="units-heading">2. The only units are 1, −1, i, and −i</h2>
-      <p>A <strong>unit</strong> is a Gaussian integer with a multiplicative inverse in <span class="math">ℤ[i]</span>. If <span class="math">uv = 1</span>, norm multiplicativity gives <span class="math">N(u)N(v) = 1</span>. Both norms are nonnegative integers, so <span class="math">N(u) = 1</span>. The integer solutions of <span class="math">a<sup>2</sup> + b<sup>2</sup> = 1</span> are <span class="math">(±1,0)</span> and <span class="math">(0,±1)</span>.</p>
-      <p>Conversely, <span class="math">1</span> and <span class="math">−1</span> are their own inverses, and <span class="math">i(−i) = 1</span>. This proves the claim. Two Gaussian integers are <strong>associates</strong> if one is a unit times the other. Multiplying by a unit changes neither the norm nor which Gaussian integers divide the number.</p>
+      <h2 id="units-heading">2. The only units are \(1\), \(-1\), \(i\), and \(-i\)</h2>
+      <p>A <strong>unit</strong> is a Gaussian integer with a multiplicative inverse in \(\mathbb{Z}[i]\). If \(uv = 1\), norm multiplicativity gives \(N(u)N(v) = 1\). Both norms are nonnegative integers, so \(N(u) = 1\). The integer solutions of \(a^{2} + b^{2} = 1\) are \((\pm 1,0)\) and \((0,\pm 1)\).</p>
+      <p>Conversely, \(1\) and \(-1\) are their own inverses, and \(i(-i) = 1\). This proves the claim. Two Gaussian integers are <strong>associates</strong> if one is a unit times the other. Multiplying by a unit changes neither the norm nor which Gaussian integers divide the number.</p>
     </section>
 
     <section id="proof-division" aria-labelledby="division-heading">
       <h2 id="division-heading">3. Nearest rounding gives a smaller remainder</h2>
-      <p><strong>Initial assumptions.</strong> For this single division, let the current dividend be <span class="math">u = a + bi</span> and the current divisor be <span class="math">v = c + di ≠ 0</span>. Both are Gaussian integers. They may be intermediate remainders in a longer calculation.</p>
-      <p><strong>Goal.</strong> Construct Gaussian integers <span class="math">q,r</span> such that <span class="math">u = qv + r</span> and <span class="math">N(r) ≤ N(v)/2 &lt; N(v)</span>.</p>
-      <p><strong>Why this choice?</strong> We want a remainder small enough to make the next Euclidean step progress. The identity <span class="math">r = v(u/v − q)</span> converts that goal into finding a Gaussian integer <span class="math">q</span> close to the complex ratio <span class="math">u/v</span>. Rounding each coordinate to a nearest integer bounds both errors by one half. The norm then turns those two coordinate bounds into the required remainder bound. This is the reason for the rounding step.</p>
-      <p>Multiplying numerator and denominator by the conjugate of <span class="math">v</span> gives exact rational coordinates:</p>
-      <p class="proof-equation">u/v = A/D + (B/D)i,<br>A = ac + bd, &nbsp; B = bc − ad, &nbsp; D = c<sup>2</sup> + d<sup>2</sup> = N(v) &gt; 0.</p>
+      <p><strong>Initial assumptions.</strong> For this single division, let the current dividend be \(u = a + bi\) and the current divisor be \(v = c + di \ne 0\). Both are Gaussian integers. They may be intermediate remainders in a longer calculation.</p>
+      <p><strong>Goal.</strong> Construct Gaussian integers \(q,r\) such that \(u = qv + r\) and \(N(r) \le \frac{N(v)}{2} &lt; N(v)\).</p>
+      <p><strong>Why this choice?</strong> We want a remainder small enough to make the next Euclidean step progress. The identity \(r = v(\frac{u}{v} - q)\) converts that goal into finding a Gaussian integer \(q\) close to the complex ratio \(\frac{u}{v}\). Rounding each coordinate to a nearest integer bounds both errors by one half. The norm then turns those two coordinate bounds into the required remainder bound. This is the reason for the rounding step.</p>
+      <p>Multiplying numerator and denominator by the conjugate of \(v\) gives exact rational coordinates:</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ \frac{u}{v} &amp;= \frac{A}{D}+\frac{B}{D}i, \\
+ A &amp;= ac+bd, \\
+ B &amp;= bc-ad, \\
+ D &amp;= c^2+d^2=N(v)&gt;0.
+\end{aligned}
+\]
+</p>
 
       <h3 id="proof-rounding">The rounding rule, including negative values</h3>
-      <p>For any real number <span class="math">x</span>, define <span class="math">k = ⌊x + 1/2⌋</span>, where <span class="math">⌊y⌋</span> is the greatest integer at most <span class="math">y</span>. The definition of floor gives <span class="math">k ≤ x + 1/2 &lt; k + 1</span>. Rearranging gives <span class="math">−1/2 ≤ x − k &lt; 1/2</span>, so <span class="math">|x − k| ≤ 1/2</span>. Every other integer is at least as far from <span class="math">x</span>; neighboring integers are one unit apart, and this inequality puts <span class="math">x</span> in the half-unit interval around <span class="math">k</span>.</p>
-      <p>At a halfway value <span class="math">x = m + 1/2</span>, the rule chooses <span class="math">k = m + 1</span>, the larger of the two equally close integers. This is true even when <span class="math">m</span> is negative: <span class="math">−1/2</span> rounds to <span class="math">0</span> and <span class="math">−3/2</span> rounds to <span class="math">−1</span>. Away from a tie, <span class="math">−8/5</span> rounds to <span class="math">−2</span>, while <span class="math">−7/5</span> rounds to <span class="math">−1</span>.</p>
-      <p>For an integer numerator <span class="math">n</span> and positive integer denominator <span class="math">D</span>, the tutor computes the same rule entirely with integers:</p>
-      <p class="proof-equation">nearest(n,D) = ⌊(2n + D)/(2D)⌋ = ⌊n/D + 1/2⌋.</p>
+      <p>For any real number \(x\), define \(k = \left\lfloor x + \frac{1}{2}\right\rfloor\), where \(\left\lfloor y\right\rfloor\) is the greatest integer at most \(y\). The definition of floor gives \(k \le x + \frac{1}{2} &lt; k + 1\). Rearranging gives \(-\frac{1}{2} \le x - k &lt; \frac{1}{2}\), so \(\lvert x - k\rvert \le \frac{1}{2}\). Every other integer is at least as far from \(x\); neighboring integers are one unit apart, and this inequality puts \(x\) in the half-unit interval around \(k\).</p>
+      <p>At a halfway value \(x = m + \frac{1}{2}\), the rule chooses \(k = m + 1\), the larger of the two equally close integers. This is true even when \(m\) is negative: \(-\frac{1}{2}\) rounds to \(0\) and \(-\frac{3}{2}\) rounds to \(-1\). Away from a tie, \(-\frac{8}{5}\) rounds to \(-2\), while \(-\frac{7}{5}\) rounds to \(-1\).</p>
+      <p>For an integer numerator \(n\) and positive integer denominator \(D\), the tutor computes the same rule entirely with integers:</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ \operatorname{nearest}(n,D) &amp;= \left\lfloor\frac{2n+D}{2D}\right\rfloor \\
+ &amp;= \left\lfloor\frac{n}{D}+\frac12\right\rfloor.
+\end{aligned}
+\]
+</p>
       <details>
         <summary>Why the implementation's floor function also works for a negative numerator</summary>
         <div class="proof-body">
-          <p>Integer division in JavaScript's BigInt arithmetic truncates toward zero. Let that quotient be <span class="math">h</span> and its remainder be <span class="math">e</span>, so <span class="math">n = hD + e</span> and <span class="math">−D &lt; e &lt; D</span>. If <span class="math">e ≥ 0</span>, then <span class="math">h ≤ n/D &lt; h + 1</span>, so the floor is <span class="math">h</span>. If <span class="math">e &lt; 0</span>, then <span class="math">h − 1 &lt; n/D &lt; h</span>, so the floor is <span class="math">h − 1</span>. The engine's <code>floorDiv</code> makes exactly this correction before <code>nearest</code> uses it. It never rounds a floating-point approximation.</p>
+          <p>Integer division in JavaScript's BigInt arithmetic truncates toward zero. Let that quotient be \(h\) and its remainder be \(e\), so \(n = hD + e\) and \(-D &lt; e &lt; D\). If \(e \ge 0\), then \(h \le \frac{n}{D} &lt; h + 1\), so the floor is \(h\). If \(e &lt; 0\), then \(h - 1 &lt; \frac{n}{D} &lt; h\), so the floor is \(h - 1\). The engine's <code>floorDiv</code> makes exactly this correction before <code>nearest</code> uses it. It never rounds a floating-point approximation.</p>
         </div>
       </details>
 
       <h3>The norm bound</h3>
-      <p>Choose <span class="math">q = nearest(A,D) + nearest(B,D)i</span> and set <span class="math">r = u − qv</span>. The division identity holds by construction, and <span class="math">r ∈ ℤ[i]</span>. The real and imaginary coordinates of <span class="math">u/v − q</span> each have absolute value at most <span class="math">1/2</span>. Therefore</p>
-      <p class="proof-equation">N(u/v − q) ≤ (1/2)<sup>2</sup> + (1/2)<sup>2</sup> = 1/2,<br>N(r) = N(v)N(u/v − q) ≤ N(v)/2 &lt; N(v).</p>
-      <p>The last inequality uses <span class="math">v ≠ 0</span>, so <span class="math">N(v) &gt; 0</span>. Norm multiplicativity applies to the rational complex number <span class="math">u/v − q</span> by the extension proved in <a href="#proof-norm">Section 1</a>.</p>
-      <p><strong>Why practice may accept a different quotient.</strong> The tutor's tie rule selects one repeatable answer. Euclidean division only requires the exact identity and <span class="math">N(r) &lt; N(v)</span>. Another quotient satisfying those requirements is mathematically valid, even if it was not produced by this particular nearest-rounding rule.</p>
+      <p>Choose \(q = \operatorname{nearest}(A,D) + \operatorname{nearest}(B,D)i\) and set \(r = u - qv\). The division identity holds by construction, and \(r \in \mathbb{Z}[i]\). The real and imaginary coordinates of \(\frac{u}{v} - q\) each have absolute value at most \(\frac{1}{2}\). Therefore</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ N\left(\frac{u}{v}-q\right) &amp;\le \left(\frac12\right)^2+\left(\frac12\right)^2=\frac12, \\
+ N(r) &amp;= N(v)N\left(\frac{u}{v}-q\right) \\
+ &amp;\le \frac{N(v)}2&lt;N(v).
+\end{aligned}
+\]
+</p>
+      <p>The last inequality uses \(v \ne 0\), so \(N(v) &gt; 0\). Norm multiplicativity applies to the rational complex number \(\frac{u}{v} - q\) by the extension proved in <a href="#proof-norm">Section 1</a>.</p>
+      <p><strong>Why practice may accept a different quotient.</strong> The tutor's tie rule selects one repeatable answer. Euclidean division only requires the exact identity and \(N(r) &lt; N(v)\). Another quotient satisfying those requirements is mathematically valid, even if it was not produced by this particular nearest-rounding rule.</p>
     </section>
 
     <section id="proof-euclid" aria-labelledby="euclid-heading">
       <h2 id="euclid-heading">4. The Euclidean algorithm terminates and finds a GCD</h2>
-      <p><strong>Definition.</strong> A greatest common divisor <span class="math">d</span> of <span class="math">α,β</span> divides both inputs and is divisible by every common divisor of those inputs. “Greatest” describes divisibility; Gaussian integers themselves are not ordered by size.</p>
+      <p><strong>Definition.</strong> A greatest common divisor \(d\) of \(\alpha ,\beta\) divides both inputs and is divisible by every common divisor of those inputs. “Greatest” describes divisibility; Gaussian integers themselves are not ordered by size.</p>
       <p><strong>Why this choice?</strong> Replacing a pair by its divisor and remainder achieves two things together: it preserves the common divisors we are trying to find, and makes the next nonzero divisor smaller in norm. The first fact protects the answer; the second forces the computation to finish. Both are proved below.</p>
-      <p><strong>Initialization and update.</strong> Keep the original inputs <span class="math">α,β</span> fixed. Start with <span class="math">r<sub>−1</sub> = α</span> and <span class="math">r<sub>0</sub> = β</span>. Whenever <span class="math">r<sub>j</sub> ≠ 0</span>, divide to obtain</p>
-      <p class="proof-equation">r<sub>j−1</sub> = q<sub>j</sub>r<sub>j</sub> + r<sub>j+1</sub>,<br>N(r<sub>j+1</sub>) &lt; N(r<sub>j</sub>).</p>
-      <p>Replace the current pair by <span class="math">(r<sub>j</sub>,r<sub>j+1</sub>)</span>. This is the engine's update from current dividend/current divisor to current divisor/remainder.</p>
+      <p><strong>Initialization and update.</strong> Keep the original inputs \(\alpha ,\beta\) fixed. Start with \(r_{-1} = \alpha\) and \(r_{0} = \beta\). Whenever \(r_{j} \ne 0\), divide to obtain</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ r_{j-1} &amp;= q_jr_j+r_{j+1}, \\
+ N(r_{j+1}) &amp;&lt; N(r_j).
+\end{aligned}
+\]
+</p>
+      <p>Replace the current pair by \((r_{j},r_{j+1})\). This is the engine's update from current dividend/current divisor to current divisor/remainder.</p>
       <p><strong>Termination.</strong> The norms of successive nonzero current divisors form a strictly decreasing sequence of positive integers. Such a sequence cannot continue indefinitely. Therefore a remainder becomes zero and the algorithm stops.</p>
-      <p><strong>Common-divisor invariant.</strong> Whenever <span class="math">u = qv + r</span>, a Gaussian integer <span class="math">c</span> divides both <span class="math">u,v</span> exactly when it divides both <span class="math">v,r</span>. In one direction it divides <span class="math">r = u − qv</span>; in the other it divides <span class="math">u = qv + r</span>. Thus every update preserves precisely the same set of common divisors.</p>
-      <p>If the original inputs are not both zero, the final pair is <span class="math">(d<sub>raw</sub>,0)</span> with <span class="math">d<sub>raw</sub> ≠ 0</span>. Its common divisors are exactly the divisors of <span class="math">d<sub>raw</sub></span>. By the invariant, <span class="math">d<sub>raw</sub></span> divides both original inputs, and every original common divisor divides it. It is therefore a GCD. If <span class="math">β = 0</span>, the loop is already finished and <span class="math">α</span> itself is this last nonzero entry.</p>
-      <p>A nonzero common divisor has norm at most <span class="math">N(d<sub>raw</sub>)</span>, because it divides <span class="math">d<sub>raw</sub></span>. This also connects the divisibility definition to the familiar idea of a common divisor of maximal norm.</p>
+      <p><strong>Common-divisor invariant.</strong> Whenever \(u = qv + r\), a Gaussian integer \(c\) divides both \(u,v\) exactly when it divides both \(v,r\). In one direction it divides \(r = u - qv\); in the other it divides \(u = qv + r\). Thus every update preserves precisely the same set of common divisors.</p>
+      <p>If the original inputs are not both zero, the final pair is \((d_{\mathrm{raw}},0)\) with \(d_{\mathrm{raw}} \ne 0\). Its common divisors are exactly the divisors of \(d_{\mathrm{raw}}\). By the invariant, \(d_{\mathrm{raw}}\) divides both original inputs, and every original common divisor divides it. It is therefore a GCD. If \(\beta = 0\), the loop is already finished and \(\alpha\) itself is this last nonzero entry.</p>
+      <p>A nonzero common divisor has norm at most \(N(d_{\mathrm{raw}})\), because it divides \(d_{\mathrm{raw}}\). This also connects the divisibility definition to the familiar idea of a common divisor of maximal norm.</p>
     </section>
 
     <section id="proof-bezout" aria-labelledby="bezout-heading">
       <h2 id="bezout-heading">5. The coefficient updates prove Bézout's identity</h2>
-      <p><strong>Goal.</strong> Express every remainder as a Gaussian-integer combination of the same original inputs: <span class="math">r<sub>j</sub> = s<sub>j</sub>α + t<sub>j</sub>β</span>.</p>
+      <p><strong>Goal.</strong> Express every remainder as a Gaussian-integer combination of the same original inputs: \(r_{j} = s_{j}\alpha + t_{j}\beta\).</p>
       <p><strong>Why this choice?</strong> Each new remainder is already formed by subtracting a quotient times one old entry from the other. Applying that same subtraction to their coefficient pairs preserves the connection to the original inputs. Recording the pairs as we go produces a checkable identity alongside the GCD, without having to reconstruct all the substitutions afterward.</p>
       <p>Initialize the two coefficient pairs by</p>
-      <p class="proof-equation">(s<sub>−1</sub>,t<sub>−1</sub>) = (1,0), &nbsp; (s<sub>0</sub>,t<sub>0</sub>) = (0,1).</p>
-      <p>These identities hold because <span class="math">α = 1α + 0β</span> and <span class="math">β = 0α + 1β</span>. After choosing quotient <span class="math">q<sub>j</sub></span>, define</p>
-      <p class="proof-equation">s<sub>j+1</sub> = s<sub>j−1</sub> − q<sub>j</sub>s<sub>j</sub>,<br>t<sub>j+1</sub> = t<sub>j−1</sub> − q<sub>j</sub>t<sub>j</sub>.</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ (s_{-1},t_{-1}) &amp;= (1,0), \\
+ (s_0,t_0) &amp;= (0,1).
+\end{aligned}
+\]
+</p>
+      <p>These identities hold because \(\alpha = 1\alpha + 0\beta\) and \(\beta = 0\alpha + 1\beta\). After choosing quotient \(q_{j}\), define</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ s_{j+1} &amp;= s_{j-1}-q_js_j, \\
+ t_{j+1} &amp;= t_{j-1}-q_jt_j.
+\end{aligned}
+\]
+</p>
       <p><strong>Proof of the invariant.</strong> Suppose the identity holds for the two current entries. Substituting their expressions into the new remainder gives</p>
-      <p class="proof-equation">r<sub>j+1</sub> = r<sub>j−1</sub> − q<sub>j</sub>r<sub>j</sub><br>= (s<sub>j−1</sub> − q<sub>j</sub>s<sub>j</sub>)α + (t<sub>j−1</sub> − q<sub>j</sub>t<sub>j</sub>)β<br>= s<sub>j+1</sub>α + t<sub>j+1</sub>β.</p>
-      <p>Induction proves the identity at every step, including the last nonzero entry. Its coefficients give <span class="math">d<sub>raw</sub> = s<sub>raw</sub>α + t<sub>raw</sub>β</span>. The engine computes both new coefficients before replacing the old pairs, exactly as this recurrence requires.</p>
-      <p><strong>Why the certificate check is enough.</strong> Suppose some proposed <span class="math">d,s,t</span> satisfy <span class="math">d = sα + tβ</span>, and <span class="math">d</span> divides both inputs. Every common divisor of <span class="math">α,β</span> divides their combination <span class="math">d</span>, so these three checks prove that <span class="math">d</span> is a GCD. The identity alone is insufficient: for ordinary integer inputs <span class="math">2,3</span>, the combination <span class="math">2 + 3 = 5</span> does not make <span class="math">5</span> a common divisor.</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ r_{j+1} &amp;= r_{j-1}-q_jr_j \\
+ &amp;= (s_{j-1}-q_js_j)\alpha \\
+ &amp;\quad +(t_{j-1}-q_jt_j)\beta \\
+ &amp;= s_{j+1}\alpha+t_{j+1}\beta.
+\end{aligned}
+\]
+</p>
+      <p>Induction proves the identity at every step, including the last nonzero entry. Its coefficients give \(d_{\mathrm{raw}} = s_{\mathrm{raw}}\alpha + t_{\mathrm{raw}}\beta\). The engine computes both new coefficients before replacing the old pairs, exactly as this recurrence requires.</p>
+      <p><strong>Why the certificate check is enough.</strong> Suppose some proposed \(d,s,t\) satisfy \(d = s\alpha + t\beta\), and \(d\) divides both inputs. Every common divisor of \(\alpha ,\beta\) divides their combination \(d\), so these three checks prove that \(d\) is a GCD. The identity alone is insufficient: for ordinary integer inputs \(2,3\), the combination \(2 + 3 = 5\) does not make \(5\) a common divisor.</p>
     </section>
 
     <section id="proof-normalization" aria-labelledby="normalization-heading">
       <h2 id="normalization-heading">6. Canonical normalization preserves the GCD and its identity</h2>
       <p><strong>Why this choice?</strong> The algebra determines a nonzero GCD only up to a unit. A consistent quadrant convention makes repeated calculations display the same representative. Adjusting the coefficients by the same unit preserves the certificate instead of changing the underlying mathematical answer.</p>
       <p><strong>Theorem.</strong> Every nonzero Gaussian integer has exactly one associate with positive real part and nonnegative imaginary part.</p>
-      <p><strong>Proof.</strong> For <span class="math">a + bi ≠ 0</span>, the four unit multiples have coordinate pairs <span class="math">(a,b), (−b,a), (−a,−b), (b,−a)</span>. If both coordinates are nonzero, these four pairs occupy the four different open quadrants, so exactly one has both coordinates positive. If one coordinate is zero, the four associates lie on the four axes; exactly one is a positive real number. Thus precisely one satisfies <span class="math">Re &gt; 0</span> and <span class="math">Im ≥ 0</span>. The positive imaginary axis is excluded by the strict inequality on the real part.</p>
-      <p>If <span class="math">ε</span> is the selected unit, the displayed GCD is <span class="math">d = εd<sub>raw</sub></span>. A unit is invertible, so the divisibility properties of the GCD are unchanged. Multiply the entire Bézout identity by this same unit:</p>
-      <p class="proof-equation">d = εd<sub>raw</sub> = (εs<sub>raw</sub>)α + (εt<sub>raw</sub>)β.</p>
-      <p>This explains why <em>both</em> coefficients change with the GCD. If two nonzero numbers are GCDs, each divides the other. Writing <span class="math">d′ = hd</span> and <span class="math">d = kd′</span>, cancellation gives <span class="math">kh = 1</span>; hence they are associates and have the same canonical representative. Zero is handled separately in <a href="#proof-boundaries">Section 13</a>.</p>
+      <p><strong>Proof.</strong> For \(a + bi \ne 0\), the four unit multiples have coordinate pairs \((a,b), (-b,a), (-a,-b), (b,-a)\). If both coordinates are nonzero, these four pairs occupy the four different open quadrants, so exactly one has both coordinates positive. If one coordinate is zero, the four associates lie on the four axes; exactly one is a positive real number. Thus precisely one satisfies \(\operatorname{Re} &gt; 0\) and \(\operatorname{Im} \ge 0\). The positive imaginary axis is excluded by the strict inequality on the real part.</p>
+      <p>If \(\varepsilon\) is the selected unit, the displayed GCD is \(d = \varepsilon d_{\mathrm{raw}}\). A unit is invertible, so the divisibility properties of the GCD are unchanged. Multiply the entire Bézout identity by this same unit:</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ d &amp;= \varepsilon d_{\mathrm{raw}} \\
+ &amp;= (\varepsilon s_{\mathrm{raw}})\alpha+(\varepsilon t_{\mathrm{raw}})\beta.
+\end{aligned}
+\]
+</p>
+      <p>This explains why <em>both</em> coefficients change with the GCD. If two nonzero numbers are GCDs, each divides the other. Writing \(d^{\prime} = hd\) and \(d = kd^{\prime}\), cancellation gives \(kh = 1\); hence they are associates and have the same canonical representative. Zero is handled separately in <a href="#proof-boundaries">Section 13</a>.</p>
     </section>
 
     <section id="proof-prime-property" aria-labelledby="prime-property-heading">
       <h2 id="prime-property-heading">7. The Euclidean algorithm supplies the prime-factor property</h2>
-      <p>A nonzero nonunit <span class="math">π</span> is <strong>irreducible</strong> if any factorization <span class="math">π = uv</span> has a unit factor. It is <strong>prime</strong> if <span class="math">π | uv</span> always implies <span class="math">π | u</span> or <span class="math">π | v</span>. These are definitions with different requirements. In <span class="math">ℤ[i]</span>, the following argument proves that they coincide.</p>
+      <p>A nonzero nonunit \(\pi\) is <strong>irreducible</strong> if any factorization \(\pi = uv\) has a unit factor. It is <strong>prime</strong> if \(\pi \mid uv\) always implies \(\pi \mid u\) or \(\pi \mid v\). These are definitions with different requirements. In \(\mathbb{Z}[i]\), the following argument proves that they coincide.</p>
       <details open>
         <summary>Proof: irreducible elements are prime, using Bézout</summary>
         <div class="proof-body">
-          <p>Let <span class="math">π</span> be irreducible, suppose <span class="math">π | uv</span>, and assume <span class="math">π</span> does not divide <span class="math">u</span>. A GCD of <span class="math">π,u</span> divides <span class="math">π</span>, so irreducibility makes it either a unit or an associate of <span class="math">π</span>. The second possibility would make <span class="math">π | u</span>. Thus the GCD is a unit. Rescaling its Bézout identity gives <span class="math">1 = Aπ + Bu</span> for Gaussian integers <span class="math">A,B</span>.</p>
-          <p>Multiply by <span class="math">v</span>: <span class="math">v = Aπv + Buv</span>. Both terms on the right are divisible by <span class="math">π</span>, so <span class="math">π | v</span>. This proves primality.</p>
-          <p>Conversely, if a prime <span class="math">π</span> equals <span class="math">uv</span>, it divides one factor, say <span class="math">u = πh</span>. Cancellation in <span class="math">π = πhv</span> gives <span class="math">hv = 1</span>, so <span class="math">v</span> is a unit. Thus a prime is irreducible.</p>
+          <p>Let \(\pi\) be irreducible, suppose \(\pi \mid uv\), and assume \(\pi\) does not divide \(u\). A GCD of \(\pi ,u\) divides \(\pi\), so irreducibility makes it either a unit or an associate of \(\pi\). The second possibility would make \(\pi \mid u\). Thus the GCD is a unit. Rescaling its Bézout identity gives \(1 = A\pi + Bu\) for Gaussian integers \(A,B\).</p>
+          <p>Multiply by \(v\): \(v = A\pi v + Buv\). Both terms on the right are divisible by \(\pi\), so \(\pi \mid v\). This proves primality.</p>
+          <p>Conversely, if a prime \(\pi\) equals \(uv\), it divides one factor, say \(u = \pi h\). Cancellation in \(\pi = \pi hv\) gives \(hv = 1\), so \(v\) is a unit. Thus a prime is irreducible.</p>
         </div>
       </details>
       <details id="proof-factor-existence" open>
         <summary>Proof: every nonzero nonunit has an irreducible factorization</summary>
         <div class="proof-body">
-          <p>Use strong induction on the positive integer norm. If the number is irreducible, it already is a one-factor product. Otherwise it is <span class="math">uv</span> with neither factor a unit. The factors are nonzero, and their norms are each at least 2. Since <span class="math">N(uv) = N(u)N(v)</span>, both factor norms are strictly smaller than the original norm. Induction factors each of them into irreducibles, and multiplying those factorizations gives the required factorization.</p>
+          <p>Use strong induction on the positive integer norm. If the number is irreducible, it already is a one-factor product. Otherwise it is \(uv\) with neither factor a unit. The factors are nonzero, and their norms are each at least \(2\). Since \(N(uv) = N(u)N(v)\), both factor norms are strictly smaller than the original norm. Induction factors each of them into irreducibles, and multiplying those factorizations gives the required factorization.</p>
           <p>This proves existence without assuming the classification of Gaussian primes or the correctness of the tutor's factorization routine. In particular, every nonzero nonunit has a prime divisor, by the preceding proof.</p>
         </div>
       </details>
@@ -234,122 +314,137 @@
 
     <section id="proof-integer-factors" aria-labelledby="integer-factors-heading">
       <h2 id="integer-factors-heading">8. Factoring the ordinary integer norm is complete</h2>
-      <p>An <strong>ordinary prime</strong> or <strong>rational prime</strong> means a positive integer <span class="math">p &gt; 1</span> whose positive integer divisors are only <span class="math">1,p</span>. A rational prime need not remain prime when considered in <span class="math">ℤ[i]</span>.</p>
+      <p>An <strong>ordinary prime</strong> or <strong>rational prime</strong> means a positive integer \(p &gt; 1\) whose positive integer divisors are only \(1,p\). A rational prime need not remain prime when considered in \(\mathbb{Z}[i]\).</p>
       <details>
         <summary>Integer foundations used below: Bézout, inverses modulo a prime, and prime divisors</summary>
         <div class="proof-body">
-          <p>Integer division with <span class="math">0 ≤ r &lt; |v|</span> is obtained by a floor quotient for a positive divisor, with a sign adjustment for a negative divisor. Its successive nonzero remainders decrease. The common-divisor invariant and coefficient recurrence proved in <a href="#proof-euclid">Section 4</a> and <a href="#proof-bezout">Section 5</a> then apply within <span class="math">ℤ</span>, giving the ordinary integer GCD and integer Bézout identity.</p>
-          <p>If an ordinary prime <span class="math">p</span> does not divide an integer <span class="math">a</span>, their positive integer GCD is 1. Thus <span class="math">Aa + Bp = 1</span> for some integers <span class="math">A,B</span>. Modulo <span class="math">p</span>, this says that every nonzero residue <span class="math">a</span> has an inverse. Multiplying the identity by <span class="math">b</span> also proves the integer prime property: if <span class="math">p | ab</span> and <span class="math">p ∤ a</span>, then <span class="math">p | b</span>.</p>
-          <p>Every integer <span class="math">M &gt; 1</span> has a prime divisor: take its least positive divisor greater than 1; if that divisor were composite, a smaller divisor greater than 1 would divide <span class="math">M</span>. If <span class="math">M</span> is composite, it has a prime divisor at most <span class="math">√M</span>, because in a product of two factors greater than 1 the smaller factor is at most <span class="math">√M</span>, and that factor has a prime divisor.</p>
+          <p>Integer division with \(0 \le r &lt; \lvert v\rvert\) is obtained by a floor quotient for a positive divisor, with a sign adjustment for a negative divisor. Its successive nonzero remainders decrease. The common-divisor invariant and coefficient recurrence proved in <a href="#proof-euclid">Section 4</a> and <a href="#proof-bezout">Section 5</a> then apply within \(\mathbb{Z}\), giving the ordinary integer GCD and integer Bézout identity.</p>
+          <p>If an ordinary prime \(p\) does not divide an integer \(a\), their positive integer GCD is \(1\). Thus \(Aa + Bp = 1\) for some integers \(A,B\). Modulo \(p\), this says that every nonzero residue \(a\) has an inverse. Multiplying the identity by \(b\) also proves the integer prime property: if \(p \mid ab\) and \(p \nmid a\), then \(p \mid b\).</p>
+          <p>Every integer \(M &gt; 1\) has a prime divisor: take its least positive divisor greater than \(1\); if that divisor were composite, a smaller divisor greater than \(1\) would divide \(M\). If \(M\) is composite, it has a prime divisor at most \(\sqrt{M}\), because in a product of two factors greater than \(1\) the smaller factor is at most \(\sqrt{M}\), and that factor has a prime divisor.</p>
         </div>
       </details>
-      <p>The engine's <code>factorInteger</code> starts with <span class="math">M = N(α)</span>. It tries <span class="math">2</span>, then the successive odd integers, repeatedly dividing out a tested value while division is exact. Its running product identity is</p>
-      <p class="proof-equation">N(α) = (product of the recorded integer factors) × M.</p>
-      <p><strong>Why recorded factors are prime.</strong> Before a trial value is reached, all smaller prime divisors have been removed completely. A composite trial value cannot divide the remaining <span class="math">M</span>, since one of its smaller prime factors would then still divide <span class="math">M</span>. Thus every value actually recorded is prime, even though the loop also passes over odd composite trial values.</p>
-      <p><strong>Why stopping is valid.</strong> The loop stops once the square of the next trial value exceeds the current <span class="math">M</span>. If the remaining <span class="math">M &gt; 1</span> were composite, it would have a prime divisor at most <span class="math">√M</span>, smaller than that trial value and already removed. This is impossible. So the final residual is either 1 or a prime, which is recorded. The product identity then supplies a complete rational-prime factorization of <span class="math">N(α)</span>. The loops are finite because trial values increase and every successful division decreases a positive integer.</p>
+      <p>The engine's <code>factorInteger</code> starts with \(M = N(\alpha )\). It tries \(2\), then the successive odd integers, repeatedly dividing out a tested value while division is exact. Its running product identity is</p>
+      <p class="proof-equation">
+\[
+N(\alpha)=\bigl(\text{product of the recorded integer factors}\bigr)\times M.
+\]
+</p>
+      <p><strong>Why recorded factors are prime.</strong> Before a trial value is reached, all smaller prime divisors have been removed completely. A composite trial value cannot divide the remaining \(M\), since one of its smaller prime factors would then still divide \(M\). Thus every value actually recorded is prime, even though the loop also passes over odd composite trial values.</p>
+      <p><strong>Why stopping is valid.</strong> The loop stops once the square of the next trial value exceeds the current \(M\). If the remaining \(M &gt; 1\) were composite, it would have a prime divisor at most \(\sqrt{M}\), smaller than that trial value and already removed. This is impossible. So the final residual is either \(1\) or a prime, which is recorded. The product identity then supplies a complete rational-prime factorization of \(N(\alpha )\). The loops are finite because trial values increase and every successful division decreases a positive integer.</p>
     </section>
 
     <section id="proof-prime-classification" aria-labelledby="classification-heading">
-      <h2 id="classification-heading">9. Which rational primes split in ℤ[i]?</h2>
-      <p>The following three cases give all Gaussian primes up to associates. Here <span class="math">p</span> is an ordinary positive prime.</p>
+      <h2 id="classification-heading">9. Which rational primes split in \(\mathbb{Z}[i]\)?</h2>
+      <p>The following three cases give all Gaussian primes up to associates. Here \(p\) is an ordinary positive prime.</p>
       <div class="table-scroll">
         <table>
           <caption>Candidate Gaussian primes used by the tutor</caption>
-          <thead><tr><th scope="col">Rational prime</th><th scope="col">Factorization in ℤ[i]</th><th scope="col">Canonical candidates tested</th></tr></thead>
+          <thead><tr><th scope="col">Rational prime</th><th scope="col">Factorization in \(\mathbb{Z}[i]\)</th><th scope="col">Canonical candidates tested</th></tr></thead>
           <tbody>
-            <tr><td><span class="math">p = 2</span></td><td><span class="math">2 = −i(1 + i)<sup>2</sup></span></td><td><span class="math">1 + i</span></td></tr>
-            <tr><td><span class="math">p ≡ 3 (mod 4)</span></td><td><span class="math">p</span> itself is Gaussian prime</td><td>The positive real number <span class="math">p</span></td></tr>
-            <tr><td><span class="math">p ≡ 1 (mod 4)</span></td><td><span class="math">p = (u + vi)(u − vi)</span>, where <span class="math">p = u<sup>2</sup> + v<sup>2</sup></span></td><td><span class="math">u + vi</span> and <span class="math">v + ui</span>, with <span class="math">1 ≤ u &lt; v</span></td></tr>
+            <tr><td>\(p = 2\)</td><td>\(2 = -i(1 + i)^{2}\)</td><td>\(1 + i\)</td></tr>
+            <tr><td>\(p \equiv 3 \pmod{4}\)</td><td>\(p\) itself is Gaussian prime</td><td>The positive real number \(p\)</td></tr>
+            <tr><td>\(p \equiv 1 \pmod{4}\)</td><td>\(p = (u + vi)(u - vi)\), where \(p = u^{2} + v^{2}\)</td><td>\(u + vi\) and \(v + ui\), with \(1 \le u &lt; v\)</td></tr>
           </tbody>
         </table>
       </div>
-      <p><strong>First useful lemma.</strong> If a Gaussian integer has norm equal to an ordinary prime <span class="math">p</span>, then it is Gaussian prime. In any factorization its factor norms are positive integers multiplying to <span class="math">p</span>; one is 1, so one factor is a unit. It is irreducible, hence prime by <a href="#proof-prime-property">Section 7</a>.</p>
+      <p><strong>First useful lemma.</strong> If a Gaussian integer has norm equal to an ordinary prime \(p\), then it is Gaussian prime. In any factorization its factor norms are positive integers multiplying to \(p\); one is \(1\), so one factor is a unit. It is irreducible, hence prime by <a href="#proof-prime-property">Section 7</a>.</p>
 
       <details open>
-        <summary>Proof of the cases 2 and p ≡ 3 (mod 4)</summary>
+        <summary>Proof of the cases \(2\) and \(p\equiv3\pmod4\)</summary>
         <div class="proof-body">
-          <p>The identity <span class="math">2 = −i(1 + i)<sup>2</sup></span> follows by multiplication, and <span class="math">N(1 + i) = 2</span> proves that <span class="math">1 + i</span> is prime.</p>
-          <p>Now let <span class="math">p ≡ 3 (mod 4)</span>. If <span class="math">p = uv</span> with two nonunit Gaussian factors, their norms are integers greater than 1 multiplying to <span class="math">p<sup>2</sup></span>. The only possibility is <span class="math">N(u) = N(v) = p</span>, since the integer prime property makes the positive divisors of <span class="math">p<sup>2</sup></span> exactly <span class="math">1,p,p<sup>2</sup></span>. But an integer square is 0 or 1 modulo 4. A sum of two squares cannot be 3 modulo 4, so no Gaussian integer has norm <span class="math">p</span>. The proposed factorization is impossible. Thus <span class="math">p</span> is irreducible and therefore prime.</p>
+          <p>The identity \(2 = -i(1 + i)^{2}\) follows by multiplication, and \(N(1 + i) = 2\) proves that \(1 + i\) is prime.</p>
+          <p>Now let \(p \equiv 3 \pmod{4}\). If \(p = uv\) with two nonunit Gaussian factors, their norms are integers greater than \(1\) multiplying to \(p^{2}\). The only possibility is \(N(u) = N(v) = p\), since the integer prime property makes the positive divisors of \(p^{2}\) exactly \(1,p,p^{2}\). But an integer square is \(0\) or \(1\) modulo \(4\). A sum of two squares cannot be \(3\) modulo \(4\), so no Gaussian integer has norm \(p\). The proposed factorization is impossible. Thus \(p\) is irreducible and therefore prime.</p>
         </div>
       </details>
 
       <details id="proof-sum-squares" open>
-        <summary>Proof that every p ≡ 1 (mod 4) is a sum of two nonzero squares</summary>
+        <summary>Proof that every \(p\equiv1\pmod4\) is a sum of two nonzero squares</summary>
         <div class="proof-body">
-          <p><strong>Step 1: prove Wilson's congruence.</strong> For an odd prime <span class="math">p</span>, each nonzero residue modulo <span class="math">p</span> has an inverse by <a href="#proof-integer-factors">Section 8</a>. A residue is its own inverse precisely when <span class="math">x<sup>2</sup> ≡ 1</span>. The integer prime property applied to <span class="math">(x − 1)(x + 1)</span> implies <span class="math">x ≡ 1</span> or <span class="math">x ≡ −1</span>. Pair all other residues with their distinct inverses. Their pair products are 1, while the two unpaired residues multiply to −1. Hence <span class="math">(p − 1)! ≡ −1 (mod p)</span>.</p>
-          <p><strong>Step 2: obtain a square root of −1 modulo p.</strong> Set <span class="math">m = (p − 1)/2</span> and <span class="math">t = m!</span>. Pairing factors <span class="math">k</span> and <span class="math">p − k</span> gives <span class="math">(p − 1)! ≡ (−1)<sup>m</sup>(m!)<sup>2</sup></span>. For <span class="math">p ≡ 1 (mod 4)</span>, <span class="math">m</span> is even. Wilson's congruence therefore gives <span class="math">t<sup>2</sup> ≡ −1 (mod p)</span>.</p>
-          <p><strong>Step 3: use a Gaussian GCD.</strong> Compute <span class="math">δ = gcd(p,t + i)</span> using the already proved Euclidean algorithm. It is nonzero and divides <span class="math">p</span>, so <span class="math">N(δ)</span> is a positive divisor of <span class="math">p<sup>2</sup></span>. It cannot be a unit: otherwise its Bézout identity could be rescaled to <span class="math">1 = Ap + B(t + i)</span>. Multiplication by <span class="math">t − i</span> would yield</p>
-          <p class="proof-equation">t − i = Ap(t − i) + B(t<sup>2</sup> + 1).</p>
-          <p>Both terms on the right are divisible by <span class="math">p</span>. Yet an ordinary integer <span class="math">p</span> divides a Gaussian integer exactly when it divides both integer coordinates, and it cannot divide the imaginary coordinate −1 on the left. This contradiction rules out <span class="math">N(δ) = 1</span>.</p>
-          <p>Nor can <span class="math">δ</span> be an associate of <span class="math">p</span>, since <span class="math">δ | t + i</span> and <span class="math">p</span> cannot divide its imaginary coordinate 1. If <span class="math">N(δ) = p<sup>2</sup></span>, the cofactor in <span class="math">p = δh</span> would have norm 1, making <span class="math">δ</span> an associate of <span class="math">p</span>. Therefore the only remaining possibility is <span class="math">N(δ) = p</span>.</p>
-          <p>Writing <span class="math">δ = a + bi</span> now gives <span class="math">p = a<sup>2</sup> + b<sup>2</sup></span>. Neither coordinate is zero, because a prime cannot be an integer square. Their absolute values are unequal, because equality would give <span class="math">p = 2a<sup>2</sup></span> for the odd prime <span class="math">p</span>. Taking <span class="math">u = min(|a|,|b|)</span> and <span class="math">v = max(|a|,|b|)</span> gives <span class="math">1 ≤ u &lt; v</span> and the required representation.</p>
-          <p>Both <span class="math">u + vi</span> and its conjugate have prime norm <span class="math">p</span>, so both are Gaussian primes. The normalized conjugate is <span class="math">i(u − vi) = v + ui</span>. It differs from <span class="math">u + vi</span>, since <span class="math">u ≠ v</span>; the uniqueness of canonical associates proves that the two factors are not associates. After normalization their product is <span class="math">ip</span>, so <span class="math">p = −i(u + vi)(v + ui)</span>. The leading unit must be retained.</p>
+          <p><strong>Step 1: prove Wilson's congruence.</strong> For an odd prime \(p\), each nonzero residue modulo \(p\) has an inverse by <a href="#proof-integer-factors">Section 8</a>. A residue is its own inverse precisely when \(x^{2} \equiv 1\). The integer prime property applied to \((x - 1)(x + 1)\) implies \(x \equiv 1\) or \(x \equiv -1\). Pair all other residues with their distinct inverses. Their pair products are \(1\), while the two unpaired residues multiply to \(-1\). Hence \((p - 1)! \equiv -1 \pmod{p}\).</p>
+          <p><strong>Step 2: obtain a square root of \(-1\) modulo \(p\).</strong> Set \(m = \frac{p - 1}{2}\) and \(t = m!\). Pairing factors \(k\) and \(p - k\) gives \((p - 1)! \equiv (-1)^{m}(m!)^{2}\). For \(p \equiv 1 \pmod{4}\), \(m\) is even. Wilson's congruence therefore gives \(t^{2} \equiv -1 \pmod{p}\).</p>
+          <p><strong>Step 3: use a Gaussian GCD.</strong> Compute \(\delta = \gcd(p,t + i)\) using the already proved Euclidean algorithm. It is nonzero and divides \(p\), so \(N(\delta )\) is a positive divisor of \(p^{2}\). It cannot be a unit: otherwise its Bézout identity could be rescaled to \(1 = Ap + B(t + i)\). Multiplication by \(t - i\) would yield</p>
+          <p class="proof-equation">
+\[
+t-i=Ap(t-i)+B(t^2+1).
+\]
+</p>
+          <p>Both terms on the right are divisible by \(p\). Yet an ordinary integer \(p\) divides a Gaussian integer exactly when it divides both integer coordinates, and it cannot divide the imaginary coordinate \(-1\) on the left. This contradiction rules out \(N(\delta ) = 1\).</p>
+          <p>Nor can \(\delta\) be an associate of \(p\), since \(\delta \mid t + i\) and \(p\) cannot divide its imaginary coordinate \(1\). If \(N(\delta ) = p^{2}\), the cofactor in \(p = \delta h\) would have norm \(1\), making \(\delta\) an associate of \(p\). Therefore the only remaining possibility is \(N(\delta ) = p\).</p>
+          <p>Writing \(\delta = a + bi\) now gives \(p = a^{2} + b^{2}\). Neither coordinate is zero, because a prime cannot be an integer square. Their absolute values are unequal, because equality would give \(p = 2a^{2}\) for the odd prime \(p\). Taking \(u = \min(\lvert a\rvert,\lvert b\rvert)\) and \(v = \max(\lvert a\rvert,\lvert b\rvert)\) gives \(1 \le u &lt; v\) and the required representation.</p>
+          <p>Both \(u + vi\) and its conjugate have prime norm \(p\), so both are Gaussian primes. The normalized conjugate is \(i(u - vi) = v + ui\). It differs from \(u + vi\), since \(u \ne v\); the uniqueness of canonical associates proves that the two factors are not associates. After normalization their product is \(ip\), so \(p = -i(u + vi)(v + ui)\). The leading unit must be retained.</p>
         </div>
       </details>
 
       <details open>
         <summary>Proof that these cases include every Gaussian prime</summary>
         <div class="proof-body">
-          <p>Let <span class="math">π</span> be any Gaussian prime. It divides the ordinary positive integer <span class="math">N(π) = ππ̄ &gt; 1</span>. Factor that integer into rational primes using <a href="#proof-integer-factors">Section 8</a>. Repeated application of the Gaussian prime property shows that <span class="math">π</span> divides one of those rational primes <span class="math">p</span>.</p>
-          <p>Every rational prime is 2 or is odd and congruent to 1 or 3 modulo 4. The factorizations proved above express <span class="math">p</span> as a unit times Gaussian primes of the listed types. Applying the prime property again, <span class="math">π</span> divides one listed factor. That factor is irreducible; since <span class="math">π</span> is a nonunit, the cofactor must be a unit. Thus <span class="math">π</span> is an associate of a listed candidate.</p>
+          <p>Let \(\pi\) be any Gaussian prime. It divides the ordinary positive integer \(N(\pi ) = \pi \overline{\pi } &gt; 1\). Factor that integer into rational primes using <a href="#proof-integer-factors">Section 8</a>. Repeated application of the Gaussian prime property shows that \(\pi\) divides one of those rational primes \(p\).</p>
+          <p>Every rational prime is \(2\) or is odd and congruent to \(1\) or \(3\) modulo \(4\). The factorizations proved above express \(p\) as a unit times Gaussian primes of the listed types. Applying the prime property again, \(\pi\) divides one listed factor. That factor is irreducible; since \(\pi\) is a nonunit, the cofactor must be a unit. Thus \(\pi\) is an associate of a listed candidate.</p>
         </div>
       </details>
-      <p><strong>The coordinate test.</strong> When both coordinates are nonzero, a Gaussian integer is prime exactly when its norm is an ordinary prime. The forward direction follows from the complete list: the axis primes remain on an axis under multiplication by a unit, while the other listed types have norm 2 or norm <span class="math">p</span>. The reverse direction is the norm-prime lemma above. On an axis, the nonzero coordinate must have prime absolute value congruent to 3 modulo 4. For example, <span class="math">3</span> is Gaussian prime even though <span class="math">N(3) = 9</span>.</p>
+      <p><strong>The coordinate test.</strong> When both coordinates are nonzero, a Gaussian integer is prime exactly when its norm is an ordinary prime. The forward direction follows from the complete list: the axis primes remain on an axis under multiplication by a unit, while the other listed types have norm \(2\) or norm \(p\). The reverse direction is the norm-prime lemma above. On an axis, the nonzero coordinate must have prime absolute value congruent to \(3\) modulo \(4\). For example, \(3\) is Gaussian prime even though \(N(3) = 9\).</p>
     </section>
 
     <section id="proof-sum-search" aria-labelledby="sum-search-heading">
       <h2 id="sum-search-heading">10. The implemented sum-of-two-squares search cannot miss a representation</h2>
-      <p>The existence proof used a GCD, but the tutor's <code>sumOfSquaresPrime</code> finds the representation by a finite integer search. Its input here is an actual rational prime <span class="math">p ≡ 1 (mod 4)</span>, supplied by <code>factorInteger</code>. Merely being congruent to 1 modulo 4 would not establish primality or this theorem's hypotheses.</p>
+      <p>The existence proof used a GCD, but the tutor's <code>sumOfSquaresPrime</code> finds the representation by a finite integer search. Its input here is an actual rational prime \(p \equiv 1 \pmod{4}\), supplied by <code>factorInteger</code>. Merely being congruent to \(1\) modulo \(4\) would not establish primality or this theorem's hypotheses.</p>
       <p><strong>Why this choice?</strong> Ordered positive coordinates lie in a bounded region. Comparing the smallest possible first coordinate with the largest possible second coordinate tells us which entire row or column is impossible. Each comparison removes only impossible candidates, so the search can move inward without trying every pair.</p>
       <details id="proof-integer-sqrt">
         <summary>First: why the integer square-root helper is exact</summary>
         <div class="proof-body">
-          <p>For an integer <span class="math">n ≥ 2</span>, start with <span class="math">lo = 0</span>, <span class="math">hi = n + 1</span>. These satisfy <span class="math">lo<sup>2</sup> ≤ n &lt; hi<sup>2</sup></span>. While their gap exceeds 1, let <span class="math">mid = ⌊(lo + hi)/2⌋</span>. If <span class="math">mid<sup>2</sup> ≤ n</span>, replace <span class="math">lo</span> by <span class="math">mid</span>; otherwise replace <span class="math">hi</span> by <span class="math">mid</span>. Each update preserves the inequalities and strictly decreases the positive integer gap. At termination <span class="math">hi = lo + 1</span>, so <span class="math">lo<sup>2</sup> ≤ n &lt; (lo + 1)<sup>2</sup></span>, exactly the condition <span class="math">lo = ⌊√n⌋</span>. Inputs 0 and 1 are returned directly.</p>
+          <p>For an integer \(n \ge 2\), start with \(\mathrm{lo} = 0\), \(\mathrm{hi} = n + 1\). These satisfy \(\mathrm{lo}^{2} \le n &lt; \mathrm{hi}^{2}\). While their gap exceeds \(1\), let \(\mathrm{mid} = \left\lfloor \frac{\mathrm{lo} + \mathrm{hi}}{2}\right\rfloor\). If \(\mathrm{mid}^{2} \le n\), replace \(\mathrm{lo}\) by \(\mathrm{mid}\); otherwise replace \(\mathrm{hi}\) by \(\mathrm{mid}\). Each update preserves the inequalities and strictly decreases the positive integer gap. At termination \(\mathrm{hi} = \mathrm{lo} + 1\), so \(\mathrm{lo}^{2} \le n &lt; (\mathrm{lo} + 1)^{2}\), exactly the condition \(\mathrm{lo} = \left\lfloor \sqrt{n}\right\rfloor\). Inputs \(0\) and \(1\) are returned directly.</p>
         </div>
       </details>
-      <p>Initialize the two search values by <span class="math">u = 1</span> and <span class="math">v = ⌊√(p − 1)⌋</span>. A representation with ordered positive coordinates <span class="math">x ≤ y</span> must have <span class="math">y<sup>2</sup> ≤ p − 1</span>. Thus every possible ordered representation initially lies in the region <span class="math">u ≤ x ≤ y ≤ v</span>.</p>
-      <p>At each step compare <span class="math">u<sup>2</sup> + v<sup>2</sup></span> with <span class="math">p</span>. If they are equal, return <span class="math">u + vi</span>. If the sum is smaller, no remaining solution can have <span class="math">x = u</span>: even its largest permitted second coordinate <span class="math">y = v</span> gives too small a sum. Increase <span class="math">u</span> by 1. If the sum is larger, no remaining solution can have <span class="math">y = v</span>: even its smallest permitted first coordinate <span class="math">x = u</span> gives too large a sum. Decrease <span class="math">v</span> by 1.</p>
-      <p>Each unsuccessful step removes only possibilities proved impossible and decreases <span class="math">v − u + 1</span>. The search is finite. If it ended with <span class="math">u &gt; v</span> without a match, it would have ruled out every ordered positive representation, contradicting <a href="#proof-sum-squares">the existence proof in Section 9</a>. It must therefore return a representation.</p>
+      <p>Initialize the two search values by \(u = 1\) and \(v = \left\lfloor \sqrt{p - 1}\right\rfloor\). A representation with ordered positive coordinates \(x \le y\) must have \(y^{2} \le p - 1\). Thus every possible ordered representation initially lies in the region \(u \le x \le y \le v\).</p>
+      <p>At each step compare \(u^{2} + v^{2}\) with \(p\). If they are equal, return \(u + vi\). If the sum is smaller, no remaining solution can have \(x = u\): even its largest permitted second coordinate \(y = v\) gives too small a sum. Increase \(u\) by \(1\). If the sum is larger, no remaining solution can have \(y = v\): even its smallest permitted first coordinate \(x = u\) gives too large a sum. Decrease \(v\) by \(1\).</p>
+      <p>Each unsuccessful step removes only possibilities proved impossible and decreases \(v - u + 1\). The search is finite. If it ended with \(u &gt; v\) without a match, it would have ruled out every ordered positive representation, contradicting <a href="#proof-sum-squares">the existence proof in Section 9</a>. It must therefore return a representation.</p>
     </section>
 
     <section id="proof-factorization" aria-labelledby="factorization-heading">
       <h2 id="factorization-heading">11. Why the tutor finds every Gaussian prime factor</h2>
-      <p><strong>Initial assumptions.</strong> The original input <span class="math">α</span> is a nonzero Gaussian integer within the tutor's factorization input limit. The mathematical argument applies to every nonzero Gaussian integer; the interface limit controls computation time.</p>
-      <p><strong>Why begin with the norm?</strong> The norm converts the input into a positive ordinary integer that can be factored by a familiar finite search. Every Gaussian prime divisor of <span class="math">α</span> must divide one of those ordinary prime factors; the completeness argument below proves this. The classification then supplies a finite list of Gaussian candidates. Exact division decides which candidates actually occur and how many times. The norm narrows the search; it does not replace the divisibility test.</p>
+      <p><strong>Initial assumptions.</strong> The original input \(\alpha\) is a nonzero Gaussian integer within the tutor's factorization input limit. The mathematical argument applies to every nonzero Gaussian integer; the interface limit controls computation time.</p>
+      <p><strong>Why begin with the norm?</strong> The norm converts the input into a positive ordinary integer that can be factored by a familiar finite search. Every Gaussian prime divisor of \(\alpha\) must divide one of those ordinary prime factors; the completeness argument below proves this. The classification then supplies a finite list of Gaussian candidates. Exact division decides which candidates actually occur and how many times. The norm narrows the search; it does not replace the divisibility test.</p>
       <h3>The algorithm, in the order the tutor performs it</h3>
       <ol>
-        <li><strong>Compute <span class="math">N(α)</span> and factor it in the ordinary integers.</strong> <a href="#proof-integer-factors">Section 8</a> proves that the integer trial-division loop gives every rational prime factor. Initialize the remaining factor <span class="math">ρ = α</span> once, and keep the original <span class="math">α</span> unchanged.</li>
-        <li><strong>Prepare the candidates for one rational prime <span class="math">p</span>.</strong> Use <span class="math">1 + i</span> for 2, use <span class="math">p</span> itself for <span class="math">p ≡ 3 (mod 4)</span>, and use both canonical conjugate factors for <span class="math">p ≡ 1 (mod 4)</span>. <a href="#proof-prime-classification">Section 9</a> proves these cases, and <a href="#proof-sum-search">Section 10</a> proves the representation search used in the last case.</li>
-        <li><strong>Test a candidate <span class="math">π</span> against the current remaining factor <span class="math">ρ</span> by exact division.</strong> The test below checks both rational quotient coordinates for integrality. A failed test ends this candidate's loop.</li>
-        <li><strong>After a successful test, record <span class="math">π</span> and replace <span class="math">ρ</span> by the exact quotient <span class="math">ρ/π</span>.</strong> Test the same candidate again, so repeated factors are removed. The proof below shows that every success strictly decreases the remaining positive norm.</li>
-        <li><strong>Continue through all candidates and all rational primes.</strong> An already exhausted candidate cannot reappear after later divisions; the proof below establishes this invariant. The initial value <span class="math">ρ = α</span> is set only once, not once per candidate.</li>
-        <li><strong>Retain the final residual as the leading unit and verify the product.</strong> Completeness forces its norm to be 1. Group repeated primes into powers, multiply by this unit, and check exact equality with the original <span class="math">α</span>. A unit input has an empty candidate list and passes directly to this step.</li>
+        <li><strong>Compute \(N(\alpha )\) and factor it in the ordinary integers.</strong> <a href="#proof-integer-factors">Section 8</a> proves that the integer trial-division loop gives every rational prime factor. Initialize the remaining factor \(\rho = \alpha\) once, and keep the original \(\alpha\) unchanged.</li>
+        <li><strong>Prepare the candidates for one rational prime \(p\).</strong> Use \(1 + i\) for \(2\), use \(p\) itself for \(p \equiv 3 \pmod{4}\), and use both canonical conjugate factors for \(p \equiv 1 \pmod{4}\). <a href="#proof-prime-classification">Section 9</a> proves these cases, and <a href="#proof-sum-search">Section 10</a> proves the representation search used in the last case.</li>
+        <li><strong>Test a candidate \(\pi\) against the current remaining factor \(\rho\) by exact division.</strong> The test below checks both rational quotient coordinates for integrality. A failed test ends this candidate's loop.</li>
+        <li><strong>After a successful test, record \(\pi\) and replace \(\rho\) by the exact quotient \(\frac{\rho }{\pi }\).</strong> Test the same candidate again, so repeated factors are removed. The proof below shows that every success strictly decreases the remaining positive norm.</li>
+        <li><strong>Continue through all candidates and all rational primes.</strong> An already exhausted candidate cannot reappear after later divisions; the proof below establishes this invariant. The initial value \(\rho = \alpha\) is set only once, not once per candidate.</li>
+        <li><strong>Retain the final residual as the leading unit and verify the product.</strong> Completeness forces its norm to be \(1\). Group repeated primes into powers, multiply by this unit, and check exact equality with the original \(\alpha\). A unit input has an empty candidate list and passes directly to this step.</li>
       </ol>
 
       <h3 id="proof-exact-division">The exact divisibility test</h3>
-      <p>For a current nonzero candidate divisor <span class="math">v = c + di</span> and a current dividend <span class="math">u = a + bi</span>, the exact quotient has coordinates <span class="math">A/D, B/D</span> from <a href="#proof-division">Section 3</a>. Hence <span class="math">v | u</span> in <span class="math">ℤ[i]</span> if and only if <span class="math">D | A</span> and <span class="math">D | B</span> in the ordinary integers. The function <code>divExact</code> performs precisely these two remainder tests. On success it returns the integer quotient, without rounding.</p>
-      <p>Norm divisibility alone would not suffice. For example, <span class="math">2 + i</span> and <span class="math">2 − i</span> both have norm 5, but their quotient is <span class="math">(3 + 4i)/5</span>, which is not a Gaussian integer. This is why both split candidates are tested by exact division.</p>
+      <p>For a current nonzero candidate divisor \(v = c + di\) and a current dividend \(u = a + bi\), the exact quotient has coordinates \(\frac{A}{D}, \frac{B}{D}\) from <a href="#proof-division">Section 3</a>. Hence \(v \mid u\) in \(\mathbb{Z}[i]\) if and only if \(D \mid A\) and \(D \mid B\) in the ordinary integers. The function <code>divExact</code> performs precisely these two remainder tests. On success it returns the integer quotient, without rounding.</p>
+      <p>Norm divisibility alone would not suffice. For example, \(2 + i\) and \(2 - i\) both have norm \(5\), but their quotient is \(\frac{3 + 4i}{5}\), which is not a Gaussian integer. This is why both split candidates are tested by exact division.</p>
 
       <details open>
         <summary>Proof of termination, complete candidates, and the final unit</summary>
         <div class="proof-body">
           <p><strong>Every candidate is prime.</strong> This was proved in <a href="#proof-prime-classification">Section 9</a>. The rational factor list is complete by <a href="#proof-integer-factors">Section 8</a>, and each required sum-of-squares search succeeds by <a href="#proof-sum-search">Section 10</a>. Thus preparing the finite list of candidates terminates.</p>
-          <p><strong>Successful divisions terminate.</strong> If <span class="math">ρ = πρ′</span>, then <span class="math">N(ρ′) = N(ρ)/N(π) &lt; N(ρ)</span>, since a prime is a nonunit and has norm at least 2. The remaining factor is always nonzero because the original input is nonzero. Therefore each repeated-division loop strictly decreases a positive integer norm and must stop.</p>
-          <p><strong>No possible prime divisor is absent.</strong> If a Gaussian prime <span class="math">η</span> divides the original <span class="math">α</span>, it divides <span class="math">N(α) = αᾱ</span>. Applying the prime property to the rational-prime product for <span class="math">N(α)</span> shows that <span class="math">η</span> divides one of its rational primes <span class="math">p</span>. Apply the prime property again to the proved Gaussian factorization of that <span class="math">p</span>. It follows that <span class="math">η</span> is an associate of one candidate on the list. So the norm supplies all the candidates that could actually divide <span class="math">α</span>.</p>
-          <p><strong>An exhausted factor stays exhausted.</strong> After a candidate <span class="math">π</span> fails to divide the current <span class="math">ρ</span>, later exact divisions cannot make it divide a later residual <span class="math">ρ′</span>. Indeed, those divisions give <span class="math">ρ = Pρ′</span> for a Gaussian integer product <span class="math">P</span>. If <span class="math">π | ρ′</span>, then <span class="math">π | ρ</span>, a contradiction. This argument does not require the later factors to be coprime to <span class="math">π</span>.</p>
-          <p><strong>The final residual is a unit.</strong> Suppose it were a nonzero nonunit. By norm-descent existence in <a href="#proof-factor-existence">Section 7</a>, it would have a Gaussian prime divisor <span class="math">η</span>. At every stage the original input equals the product of removed factors times the residual, so <span class="math">η</span> would also divide <span class="math">α</span>. It is therefore an associate of a candidate already tested and exhausted. Associates have the same divisibility behavior, contradicting the preceding paragraph. The final residual must have norm 1, so it is one of the four units.</p>
+          <p><strong>Successful divisions terminate.</strong> If \(\rho = \pi \rho ^{\prime}\), then \(N(\rho ^{\prime}) = \frac{N(\rho )}{N(\pi )} &lt; N(\rho )\), since a prime is a nonunit and has norm at least \(2\). The remaining factor is always nonzero because the original input is nonzero. Therefore each repeated-division loop strictly decreases a positive integer norm and must stop.</p>
+          <p><strong>No possible prime divisor is absent.</strong> If a Gaussian prime \(\eta\) divides the original \(\alpha\), it divides \(N(\alpha ) = \alpha \overline{\alpha }\). Applying the prime property to the rational-prime product for \(N(\alpha )\) shows that \(\eta\) divides one of its rational primes \(p\). Apply the prime property again to the proved Gaussian factorization of that \(p\). It follows that \(\eta\) is an associate of one candidate on the list. So the norm supplies all the candidates that could actually divide \(\alpha\).</p>
+          <p><strong>An exhausted factor stays exhausted.</strong> After a candidate \(\pi\) fails to divide the current \(\rho\), later exact divisions cannot make it divide a later residual \(\rho ^{\prime}\). Indeed, those divisions give \(\rho = P\rho ^{\prime}\) for a Gaussian integer product \(P\). If \(\pi \mid \rho ^{\prime}\), then \(\pi \mid \rho\), a contradiction. This argument does not require the later factors to be coprime to \(\pi\).</p>
+          <p><strong>The final residual is a unit.</strong> Suppose it were a nonzero nonunit. By norm-descent existence in <a href="#proof-factor-existence">Section 7</a>, it would have a Gaussian prime divisor \(\eta\). At every stage the original input equals the product of removed factors times the residual, so \(\eta\) would also divide \(\alpha\). It is therefore an associate of a candidate already tested and exhausted. Associates have the same divisibility behavior, contradicting the preceding paragraph. The final residual must have norm \(1\), so it is one of the four units.</p>
         </div>
       </details>
-      <p><strong>The reconstruction identity.</strong> After every successful division, the invariant is <span class="math">α = Pρ</span>, where <span class="math">P</span> is the product of every Gaussian prime removed so far, with repetitions. At the end, grouping repeated factors gives</p>
-      <p class="proof-equation">α = ε π<sub>1</sub><sup>e₁</sup> π<sub>2</sub><sup>e₂</sup> ⋯ π<sub>k</sub><sup>eₖ</sup>, &nbsp; N(ε) = 1.</p>
-      <p>The exponents count successful <em>Gaussian</em> divisions. The exponents in the factorization of <span class="math">N(α)</span> are not copied into this output. In particular, two primes above the same split rational prime can occur with different exponents.</p>
-      <p>Normalizing a candidate changes it by a unit. Exact division by the normalized candidate leaves the corresponding compensating unit in the residual, so the final leading unit records every such adjustment. For example, the canonical factors above 5 are <span class="math">1 + 2i</span> and <span class="math">2 + i</span>, and <span class="math">5 = −i(1 + 2i)(2 + i)</span>. Dropping the unit would change the answer. The engine finally reconstructs the product and checks exact equality with <span class="math">α</span>.</p>
+      <p><strong>The reconstruction identity.</strong> After every successful division, the invariant is \(\alpha = P\rho\), where \(P\) is the product of every Gaussian prime removed so far, with repetitions. At the end, grouping repeated factors gives</p>
+      <p class="proof-equation">
+\[
+\begin{aligned}
+ \alpha &amp;= \varepsilon\pi_1^{e_1}\pi_2^{e_2}\cdots\pi_k^{e_k}, \\
+ N(\varepsilon) &amp;= 1.
+\end{aligned}
+\]
+</p>
+      <p>The exponents count successful <em>Gaussian</em> divisions. The exponents in the factorization of \(N(\alpha )\) are not copied into this output. In particular, two primes above the same split rational prime can occur with different exponents.</p>
+      <p>Normalizing a candidate changes it by a unit. Exact division by the normalized candidate leaves the corresponding compensating unit in the residual, so the final leading unit records every such adjustment. For example, the canonical factors above \(5\) are \(1 + 2i\) and \(2 + i\), and \(5 = -i(1 + 2i)(2 + i)\). Dropping the unit would change the answer. The engine finally reconstructs the product and checks exact equality with \(\alpha\).</p>
     </section>
 
     <section id="proof-uniqueness" aria-labelledby="uniqueness-heading">
       <h2 id="uniqueness-heading">12. Why the prime factorization is unique</h2>
       <p><strong>Theorem.</strong> A nonzero Gaussian integer has a factorization into a unit and Gaussian primes, unique up to reordering the primes and replacing them by associates.</p>
-      <p><strong>Proof.</strong> Existence was proved by norm descent, and the implemented algorithm was just shown to produce such a factorization. Suppose two prime factorizations represent the same nonzero number. A prime on the first side divides the product on the second. It cannot divide the second side's unit, because its norm is greater than 1. Repeated use of the prime property makes it divide one of the second side's prime factors. Since that factor is irreducible, the two prime factors are associates.</p>
+      <p><strong>Proof.</strong> Existence was proved by norm descent, and the implemented algorithm was just shown to produce such a factorization. Suppose two prime factorizations represent the same nonzero number. A prime on the first side divides the product on the second. It cannot divide the second side's unit, because its norm is greater than \(1\). Repeated use of the prime property makes it divide one of the second side's prime factors. Since that factor is irreducible, the two prime factors are associates.</p>
       <p>Move the matching factor to the front, absorb its unit multiplier into the leading unit, and cancel the common nonzero prime. Repeat this argument on the shorter products. If one side ran out of prime factors first, a unit would equal a product containing a nonunit prime, which is impossible on taking norms. Thus all prime factors match, with multiplicity. This finite induction proves uniqueness. After every prime is replaced by its canonical associate, the multiset of displayed primes is unique; the exact product identity also determines the remaining leading unit.</p>
       <p>The logical source of uniqueness is the Euclidean algorithm's Bézout identity, which proved the prime property in <a href="#proof-prime-property">Section 7</a>. Uniqueness was not assumed to justify the sum-of-squares search or the trial-division routine.</p>
     </section>
@@ -358,11 +453,11 @@
       <h2 id="boundaries-heading">13. Zero, units, and conventions</h2>
       <ul>
         <li><strong>Division by zero:</strong> the division theorem requires a nonzero current divisor. The engine rejects division by zero; the Euclidean loop stops before attempting it.</li>
-        <li><strong>Exactly one GCD input is zero:</strong> a GCD is any associate of the nonzero input. The displayed answer is its canonical associate. For <span class="math">β = 0, α ≠ 0</span>, the raw coefficient pair is <span class="math">(1,0)</span>. For <span class="math">α = 0, β ≠ 0</span>, one zero-quotient division gives the raw pair <span class="math">(0,1)</span>. The selected unit multiplies that pair.</li>
-        <li><strong>Both GCD inputs are zero:</strong> the tutor displays <span class="math">gcd(0,0) = 0</span>, with coefficients <span class="math">(1,0)</span>. This fits the divisibility definition: zero divides both zero inputs, and every Gaussian integer divides zero. There is no nonzero last remainder and no unique nonzero canonical associate to select. It would be inappropriate to define this case by a largest common-divisor norm, since every Gaussian integer is a common divisor.</li>
+        <li><strong>Exactly one GCD input is zero:</strong> a GCD is any associate of the nonzero input. The displayed answer is its canonical associate. For \(\beta = 0, \alpha \ne 0\), the raw coefficient pair is \((1,0)\). For \(\alpha = 0, \beta \ne 0\), one zero-quotient division gives the raw pair \((0,1)\). The selected unit multiplies that pair.</li>
+        <li><strong>Both GCD inputs are zero:</strong> the tutor displays \(\gcd(0,0) = 0\), with coefficients \((1,0)\). This fits the divisibility definition: zero divides both zero inputs, and every Gaussian integer divides zero. There is no nonzero last remainder and no unique nonzero canonical associate to select. It would be inappropriate to define this case by a largest common-divisor norm, since every Gaussian integer is a common divisor.</li>
         <li><strong>Factoring zero:</strong> no finite product of a unit and Gaussian primes is zero, by cancellation/no zero divisors. The factorization routine therefore rejects zero.</li>
-        <li><strong>Factoring a unit:</strong> its norm is 1, the rational-prime list is empty, and no Gaussian factors are removed. The original unit is retained. The empty prime product is defined to be 1.</li>
-        <li><strong>Input limits:</strong> the interface currently accepts at most 100 decimal digits per GCD coordinate and limits each factorization coordinate to absolute value at most 1,000,000. These are implementation limits; they are not exceptions to the mathematical theorems.</li>
+        <li><strong>Factoring a unit:</strong> its norm is \(1\), the rational-prime list is empty, and no Gaussian factors are removed. The original unit is retained. The empty prime product is defined to be \(1\).</li>
+        <li><strong>Input limits:</strong> the interface currently accepts at most \(100\) decimal digits per GCD coordinate and limits each factorization coordinate to absolute value at most \(1{,}000{,}000\). These are implementation limits; they are not exceptions to the mathematical theorems.</li>
       </ul>
     </section>
 

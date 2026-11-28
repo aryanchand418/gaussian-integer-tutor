@@ -1,0 +1,147 @@
+EDITING THE MATHEMATICS
+Gaussian Integer Tutor — packaged KaTeX version 0.19.1
+
+Most wording changes belong in index.html or proofs.html. KaTeX formats the
+mathematics; the Gaussian arithmetic engine still calculates the answers.
+
+1. KEEP THE LOCAL FILES TOGETHER
+
+File                 Purpose
+katex.mjs            The KaTeX rendering engine.
+katex.css            KaTeX styles, with this package's fonts embedded.
+KATEX_LICENSE.txt    The license supplied with the KaTeX files.
+math.js              The tutor's formatting helpers and rendering options.
+math-bootstrap.js    Typesets static page text and rechecks formula scrolling.
+styles.css           The tutor's layout and formula-wrapper styles.
+
+Keep the three KaTeX vendor files together in the site folder, along with
+the app's other files. This supplied katex.css contains the font data, so
+you do not need a separate fonts folder. A standard replacement stylesheet
+from upstream may expect separate font files; retain the supplied copy
+unless you are deliberately updating the whole package.
+
+KaTeX in this site uses local files. It needs no CDN, build step, paid API,
+or KaTeX account. Open the site through its published web address or the
+local-server method in README.txt. Double-clicking index.html may prevent
+the JavaScript modules from loading.
+
+Preserve the existing stylesheet links, script tags, IDs, and form labels.
+The pages load katex.css before styles.css and load math-bootstrap.js as a
+module. Leave those connections in place.
+
+2. EDIT STATIC MATH IN INDEX.HTML OR PROOFS.HTML
+
+Use one literal backslash in an HTML file:
+
+  \( ... \)   Inline math, within a sentence.
+  \[ ... \]   Display math, on its own line.
+
+Examples you can adapt:
+
+  <p>The quotient has real coordinate \(\frac{5}{2}\).</p>
+
+  <p>The next remainder is \(r_{k+1}=r_{k-1}-q_k r_k\).</p>
+
+  <p>\[s\alpha+t\beta=d\]</p>
+
+  <p>The norm is \(N(a+bi)=a^2+b^2\).</p>
+
+Inside HTML source, write a less-than sign as &lt;:
+
+  <p>\(N(r)&lt;N(\beta)\)</p>
+
+The browser turns &lt; into the mathematical less-than sign before the
+tutor typesets the expression. In JavaScript text strings, use the actual
+< character instead; setRichText treats those strings as text.
+
+Keep ordinary explanations outside the delimiters. Use \text{...} for a
+short word or phrase that belongs inside a formula. Use braces around a
+multi-character subscript: r_{k+1}, not r_k+1.
+
+This site's delimiter parser recognizes \( ... \) and \[ ... \], not
+$...$ or $$...$$. Keep each expression together in one HTML text node:
+do not insert <strong>, <em>, or other HTML tags inside its delimiters.
+KaTeX renders expressions, so do not add a LaTeX document preamble,
+\documentclass, or \begin{document}.
+
+Leave input values, select-option text, and HTML attributes as plain text.
+The typesetter intentionally skips controls such as input and option,
+as well as code, textarea, and SVG content.
+
+3. EDIT MATH CREATED BY JAVASCRIPT
+
+Dynamic explanations use helpers exported by ./math.js. If a helper is
+already imported in the module you are editing, reuse that import. Add
+missing names to the existing import instead of declaring them twice.
+
+For example:
+
+  import { setRichText, inlineMath, displayMath, texFraction }
+    from './math.js';
+
+String.raw lets you type a single backslash for each LaTeX command in a
+JavaScript template literal. The marks around the text below are backticks:
+
+  const line = document.createElement('p');
+  setRichText(line,
+    String.raw`The certificate is \(s\alpha+t\beta=d\).`);
+  document.querySelector('#learn').append(line);
+
+That example adds a paragraph to the existing Learn section. In an existing
+rendering function, append your paragraph to that function's intended
+container instead.
+
+The helpers add the delimiters for you:
+
+  setRichText(line,
+    displayMath(String.raw`r_{k+1}=r_{k-1}-q_k r_k`));
+
+  setRichText(line,
+    'The ratio is ' + inlineMath(texFraction(5n, 2n)) + '.');
+
+Do not put another pair of delimiters inside inlineMath or displayMath.
+texFraction reduces an exact fraction; its denominator must be nonzero.
+The n in 5n means a JavaScript BigInt, which keeps the value exact.
+texGaussian formats a Gaussian integer object with BigInt re and im
+coordinates; texParen formats that same value with surrounding parentheses.
+
+If you use an ordinary quoted JavaScript string instead of String.raw,
+double each backslash. For example, "\\frac{5}{2}" produces \frac{5}{2}.
+String.raw is usually easier to read for authored mathematical text.
+
+Use setRichText for prose containing explicit formulas. It creates ordinary
+text nodes for the prose and renders only the delimited expressions. Do not
+inject a full HTML string, or assign user-provided text to innerHTML, just
+to display mathematics. Keep the existing math.js rendering options.
+
+4. SAVE AND CHECK YOUR EDIT
+
+Save the edited file, upload it to the same location in your existing site,
+and reload the page. Check the edited paragraph and open any relevant
+expandable explanation. Long formulas scroll within their own area; an
+overflowing formula can also receive keyboard focus for scrolling.
+
+If an expression remains as source text, check matching delimiters,
+balanced braces, and command spelling. The tutor records a rendering error
+in the browser console and labels the affected expression. Correct the
+source expression rather than editing the generated KaTeX spans.
+
+The site requests both visual HTML and MathML for accessibility. Keep the
+generated MathML and the local styles intact.
+
+Copy transcript and Download .txt remain plain-text exports. JSON retains
+the exact result data. Editing the rendered notation does not automatically
+rewrite the separate transcript wording; update that wording separately
+when changing an explanation's meaning.
+
+OFFICIAL REFERENCES
+
+These describe KaTeX itself. The local helpers and embedded-font packaging
+above are specific to this tutor.
+
+[1] Browser loading and self-hosting:
+    https://katex.org/docs/browser
+[2] Rendering API and String.raw examples:
+    https://katex.org/docs/api
+[3] Rendering options, including htmlAndMathml:
+    https://katex.org/docs/options

@@ -7,7 +7,9 @@
   <meta name="theme-color" content="#ffffff">
   <!-- EDIT SITE TITLE HERE. -->
   <title>Gaussian Integer Tutor (created by Aryan Chand)</title>
+  <link rel="stylesheet" href="./katex.css">
   <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./math-bootstrap.js"></script>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -32,15 +34,15 @@
   <main id="top" class="page-shell">
     <section class="hero no-print" aria-labelledby="hero-title">
       <div>
-        <p class="eyebrow">EXPLORE THE INTEGERS a + bi</p>
+        <p class="eyebrow">EXPLORE THE INTEGERS \(a+bi\)</p>
         <h1 id="hero-title">See why every<br class="wide-only"> step works.</h1>
         <p class="hero-copy">Factor a Gaussian integer, find a GCD, and follow the exact arithmetic. Then try the steps yourself.</p>
         <div class="hero-facts" aria-label="Site features"><span>Exact integer arithmetic</span><span>Worked explanations</span><span>No account needed</span></div>
       </div>
       <div class="hero-note" aria-label="A Gaussian integer example">
-        <div class="hero-equation">5 + 14i</div>
+        <div class="hero-equation">\(5+14i\)</div>
         <div class="hero-rule"></div>
-        <p class="hero-factors">(2 + 3i)(4 + i)</p>
+        <p class="hero-factors">\((2+3i)(4+i)\)</p>
         <p>One number. Two prime factors.<br>A calculation you can verify.</p>
       </div>
     </section>
@@ -52,19 +54,19 @@
       <div class="section-heading no-print"><div><p class="eyebrow">01 / CALCULATE</p><h2 id="calculator-heading">Start with a number.</h2></div><p>Choose an algorithm. Keep the explanation.</p></div>
       <div class="notation-guide no-print" aria-labelledby="notation-heading">
         <h3 id="notation-heading">How to read the calculation</h3>
-        <p>A <strong>Gaussian integer</strong> is a + bi, where a and b are integers and i² = −1. New to this notation? Read the <a href="./proofs.html#proof-background">background definitions before calculating</a>.</p>
+        <p>A <strong>Gaussian integer</strong> is \(a+bi\), where \(a\) and \(b\) are integers and \(i^2=-1\). New to this notation? Read the <a href="./proofs.html#proof-background">background definitions before calculating</a>.</p>
         <div id="gcd-notation">
-          <p><strong>α and β are your original inputs.</strong> They stay fixed, including in every Bézout identity. The first division uses α as the current dividend and β as the current divisor.</p>
-          <p class="equation">current dividend = q × current divisor + r</p>
+          <p><strong>\(\alpha\) and \(\beta\) are your original inputs.</strong> They stay fixed, including in every Bézout identity. The first division uses \(\alpha\) as the current dividend and \(\beta\) as the current divisor.</p>
+          <p class="equation">\[\text{current dividend}=q\cdot\text{current divisor}+r\]</p>
           <ul>
-            <li><strong>q</strong> is the chosen nearest Gaussian-integer quotient. <strong>r</strong> is the new remainder.</li>
-            <li>For the next division, the previous divisor becomes the new dividend, and r becomes the new divisor.</li>
+            <li><strong>\(q\)</strong> is the chosen nearest Gaussian-integer quotient. <strong>\(r\)</strong> is the new remainder.</li>
+            <li>For the next division, the previous divisor becomes the new dividend, and \(r\) becomes the new divisor.</li>
             <li>Stop when the current divisor is zero. Every division that is performed has a nonzero divisor.</li>
           </ul>
         </div>
         <div id="factor-notation" hidden>
-          <p><strong>Factorization uses one original input, α.</strong> It stays fixed while the current unfactored part changes. The norm N(α) supplies the ordinary primes from which Gaussian prime candidates are built.</p>
-          <p>Each successful exact division records a prime factor and replaces the current unfactored part by its quotient. At the end, the displayed unit times all recorded prime factors must equal the original α.</p>
+          <p><strong>Factorization uses one original input, \(\alpha\).</strong> It stays fixed while the current unfactored part changes. The norm \(N(\alpha)\) supplies the ordinary primes from which Gaussian prime candidates are built.</p>
+          <p>Each successful exact division records a prime factor and replaces the current unfactored part by its quotient. At the end, the displayed unit times all recorded prime factors must equal the original \(\alpha\).</p>
         </div>
       </div>
       <div class="workspace">
@@ -77,17 +79,17 @@
             <p id="mode-description" class="help">Enter two Gaussian integers. Find a greatest common divisor and coefficients that certify it.</p>
             <p id="coordinate-hint" class="input-hint">Signed whole numbers only, such as 35 or −12. Type a normal minus sign (-); no decimals or expressions.</p>
             <fieldset id="alpha-fieldset">
-              <legend id="alpha-legend">First number · α = a + bi</legend>
+              <legend id="alpha-legend">First number · \(\alpha=a+bi\)</legend>
               <div class="input-pair">
-                <div class="field"><label for="alpha-re">Real part a</label><input id="alpha-re" name="alpha-re" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="35" aria-describedby="coordinate-hint alpha-re-error"><span id="alpha-re-error" class="field-error" hidden></span></div>
-                <div class="field"><label for="alpha-im">Imaginary part b</label><input id="alpha-im" name="alpha-im" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="5" aria-describedby="coordinate-hint alpha-im-error"><span id="alpha-im-error" class="field-error" hidden></span></div>
+                <div class="field"><label for="alpha-re">Real part \(a\)</label><input id="alpha-re" aria-label="Real part a of the first input alpha" name="alpha-re" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="35" aria-describedby="coordinate-hint alpha-re-error"><span id="alpha-re-error" class="field-error" hidden></span></div>
+                <div class="field"><label for="alpha-im">Imaginary part \(b\)</label><input id="alpha-im" aria-label="Imaginary part b of the first input alpha" name="alpha-im" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="5" aria-describedby="coordinate-hint alpha-im-error"><span id="alpha-im-error" class="field-error" hidden></span></div>
               </div>
             </fieldset>
             <fieldset id="beta-fieldset">
-              <legend>Second number · β = c + di</legend>
+              <legend>Second number · \(\beta=c+di\)</legend>
               <div class="input-pair">
-                <div class="field"><label for="beta-re">Real part c</label><input id="beta-re" name="beta-re" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="12" aria-describedby="coordinate-hint beta-re-error"><span id="beta-re-error" class="field-error" hidden></span></div>
-                <div class="field"><label for="beta-im">Imaginary part d</label><input id="beta-im" name="beta-im" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="-12" aria-describedby="coordinate-hint beta-im-error"><span id="beta-im-error" class="field-error" hidden></span></div>
+                <div class="field"><label for="beta-re">Real part \(c\)</label><input id="beta-re" aria-label="Real part c of the second input beta" name="beta-re" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="12" aria-describedby="coordinate-hint beta-re-error"><span id="beta-re-error" class="field-error" hidden></span></div>
+                <div class="field"><label for="beta-im">Imaginary part \(d\)</label><input id="beta-im" aria-label="Imaginary part d of the second input beta" name="beta-im" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="-12" aria-describedby="coordinate-hint beta-im-error"><span id="beta-im-error" class="field-error" hidden></span></div>
               </div>
             </fieldset>
             <div id="input-preview" class="input-preview" aria-label="Interpreted input"></div>
@@ -109,10 +111,10 @@
 
         <div id="result-panel" class="result-panel card" role="region" aria-label="Worked calculation">
           <div id="empty-result" class="empty-result">
-            <span class="empty-symbol" aria-hidden="true">ℤ[i]</span>
+            <span class="empty-symbol" aria-hidden="true">\(\mathbb{Z}[i]\)</span>
             <h3>Your worked solution will appear here.</h3>
             <p>Enter coordinates above, or load a course example. The tutor checks its answer using exact arithmetic.</p>
-            <p class="help">A Gaussian integer is a + bi, where a and b are integers and i² = −1.</p>
+            <p class="help">A Gaussian integer is \(a+bi\), where \(a\) and \(b\) are integers and \(i^2=-1\).</p>
           </div>
           <div id="result-content" hidden>
             <div class="result-heading"><div><p class="eyebrow" id="result-kicker">VERIFIED CALCULATION</p><h2 id="result-title" tabindex="-1">Result</h2></div><span id="verified-badge" class="verified-badge">Verified exactly</span></div>
@@ -139,21 +141,21 @@
             <div id="trace-list" class="trace-list"></div>
             <section id="lattice-panel" class="lattice-panel" aria-labelledby="lattice-title" hidden>
               <h3 id="lattice-title" tabindex="-1">Why this quotient?</h3>
-              <p class="help">Divide the current dividend by the current divisor in the complex plane, then round its real and imaginary coordinates separately. The chosen Gaussian integer is q.</p>
+              <p class="help">Divide the current dividend by the current divisor in the complex plane, then round its real and imaginary coordinates separately. The chosen Gaussian integer is \(q\).</p>
               <div class="lattice-controls no-print">
                 <label for="lattice-view">Coordinates shown on the diagram</label>
                 <select id="lattice-view" aria-describedby="lattice-view-help">
                   <option value="actual" selected>Actual complex coordinates</option>
                   <option value="relative">Offsets from the chosen quotient</option>
                 </select>
-                <p id="lattice-view-help" class="help">The actual-coordinate view shows a local window around q; the origin may be outside that window. The offset view puts q at (0, 0) and measures displacement from it.</p>
+                <p id="lattice-view-help" class="help">The actual-coordinate view shows a local window around \(q\); the origin may be outside that window. The offset view puts \(q\) at \((0,0)\) and measures displacement from it.</p>
               </div>
               <p id="lattice-equation" class="equation"></p>
               <div id="lattice-drawing" class="lattice-drawing"></div>
               <ul class="lattice-legend" aria-label="Diagram legend">
                 <li><strong>Grid points:</strong> Gaussian integers; one grid spacing is 1.</li>
-                <li><strong>Unrounded quotient:</strong> the exact value of current dividend ÷ current divisor.</li>
-                <li><strong>Chosen q:</strong> the nearest grid point selected by rounding both coordinates. These two highlighted points coincide when division is exact.</li>
+                <li><strong>Unrounded quotient:</strong> the exact result of dividing the current dividend by the current divisor.</li>
+                <li><strong>Chosen \(q\):</strong> the nearest grid point selected by rounding both coordinates. These two highlighted points coincide when division is exact.</li>
               </ul>
               <div id="lattice-explanation" class="help"></div>
               <p class="proof-link"><a href="./proofs.html#proof-division">Proof: why this rounding gives a smaller remainder</a></p>
@@ -173,13 +175,13 @@
       <div class="section-heading"><div><p class="eyebrow">02 / UNDERSTAND</p><h2 id="learn-heading">The ideas behind the arithmetic.</h2></div></div>
       <p>For a first introduction, start with the <a href="./proofs.html#proof-background">background definitions and notation</a>. The notes below explain the choices you see in the calculator.</p>
       <div class="learning-grid">
-        <article class="learning-card"><span class="concept-number">01</span><h3>The norm is the square of the magnitude.</h3><p>For a Gaussian integer a + bi, the norm is N(a + bi) = a² + b². Its magnitude (distance from the origin) is √(a² + b²). For example, 3 + 4i has magnitude 5 and norm 25.</p><p>The norm is a nonnegative integer, and the norm of a product equals the product of the norms. The only units are 1, −1, i, and −i: exactly the Gaussian integers with norm 1.</p></article>
-        <article class="learning-card"><span class="concept-number">02</span><h3>Round both coordinates, including negative ones.</h3><p>First divide the current dividend by the nonzero current divisor as complex numbers. Round the real coordinate and the imaginary coordinate separately to the nearest integers; together they give q. For a negative example, −8/5 rounds to −2, while −7/5 rounds to −1.</p><p>At an exact halfway tie, this tutor chooses the larger integer: 1/2 → 1 and −1/2 → 0. The rule is the same for both coordinates.</p><p>Set r = current dividend − q × current divisor. Each coordinate of the rounding error has absolute value at most 1/2, so N(r) ≤ N(current divisor)/2 &lt; N(current divisor). The successive nonzero divisor norms are decreasing positive integers, so the algorithm stops.</p><p class="proof-link"><a href="./proofs.html#proof-division">Read the division proof</a> · <a href="./proofs.html#proof-euclid">Read the Euclidean algorithm proof</a></p></article>
-        <article class="learning-card"><span class="concept-number">03</span><h3>A certificate connects the answer to the original inputs.</h3><p>For inputs that are not both zero, the last nonzero entry in the Euclidean chain is a GCD, called the <strong>raw GCD</strong> here. Multiplying it by any unit gives an equally valid GCD. The extended algorithm also finds Gaussian integers s and t with sα + tβ = d, where α and β are still the original inputs.</p><p>To certify d, check this identity <em>and</em> that d divides both inputs. This tutor checks all three facts. It then displays the canonical GCD described below, with consistently adjusted coefficients.</p><p class="proof-link"><a href="./proofs.html#proof-bezout">Read the Bézout coefficient proof</a></p></article>
+        <article class="learning-card"><span class="concept-number">01</span><h3>The norm is the square of the magnitude.</h3><p>For a Gaussian integer \(a+bi\), the norm is \(N(a+bi)=a^2+b^2\). Its magnitude (distance from the origin) is \(\lvert a+bi\rvert=\sqrt{a^2+b^2}\). For example, \(3+4i\) has magnitude \(5\) and norm \(25\).</p><p>The norm is a nonnegative integer, and the norm of a product equals the product of the norms. The only units are \(1,-1,i,-i\): exactly the Gaussian integers with norm \(1\).</p></article>
+        <article class="learning-card"><span class="concept-number">02</span><h3>Round both coordinates, including negative ones.</h3><p>First divide the current dividend by the nonzero current divisor as complex numbers. Round the real coordinate and the imaginary coordinate separately to the nearest integers; together they give \(q\). For a negative example, \(-\frac85\) rounds to \(-2\), while \(-\frac75\) rounds to \(-1\).</p><p>At an exact halfway tie, this tutor chooses the larger integer: \(\frac12\mapsto 1\) and \(-\frac12\mapsto 0\). The rule is the same for both coordinates.</p><p>Set the new remainder to \[r=\text{current dividend}-q\cdot\text{current divisor}.\] Each coordinate of the rounding error has absolute value at most \(\frac12\), so \[N(r)\leq\frac{N(\text{current divisor})}{2}&lt;N(\text{current divisor}).\] The successive nonzero divisor norms are decreasing positive integers, so the algorithm stops.</p><p class="proof-link"><a href="./proofs.html#proof-division">Read the division proof</a> · <a href="./proofs.html#proof-euclid">Read the Euclidean algorithm proof</a></p></article>
+        <article class="learning-card"><span class="concept-number">03</span><h3>A certificate connects the answer to the original inputs.</h3><p>For inputs that are not both zero, the last nonzero entry in the Euclidean chain is a GCD, called the <strong>raw GCD</strong> here. Multiplying it by any unit gives an equally valid GCD. The extended algorithm also finds Gaussian integers \(s,t\in\mathbb{Z}[i]\) with \(s\alpha+t\beta=d\), where \(\alpha\) and \(\beta\) are still the original inputs.</p><p>To certify \(d\), check this identity <em>and</em> that \(d\) divides both inputs. This tutor checks all three facts. It then displays the canonical GCD described below, with consistently adjusted coefficients.</p><p class="proof-link"><a href="./proofs.html#proof-bezout">Read the Bézout coefficient proof</a></p></article>
       </div>
       <div class="details-grid">
-        <details class="card"><summary>How rational primes behave in ℤ[i]</summary><div class="details-content"><p>Here p means a positive ordinary prime integer.</p><p><strong>2 ramifies:</strong> 2 = −i(1 + i)².</p><p><strong>p ≡ 1 (mod 4) splits:</strong> write p = u² + v², then p = (u + vi)(u − vi). Both conjugate factors must be tested when factoring the input.</p><p><strong>p ≡ 3 (mod 4) stays prime:</strong> for example, 3 is Gaussian prime even though N(3) = 9.</p><p>With both coordinates nonzero, a Gaussian integer is prime exactly when its norm is an ordinary rational prime. On an axis, its nonzero coordinate must have prime absolute value congruent to 3 modulo 4.</p><p class="proof-link"><a href="./proofs.html#proof-prime-classification">Read the Gaussian prime classification proof</a> · <a href="./proofs.html#proof-factorization">Read why the factorization algorithm is complete</a></p></div></details>
-        <details class="card"><summary>Raw GCD, canonical GCD, and equally correct answers</summary><div class="details-content"><p>Multiplying by a unit gives an <strong>associate</strong>. For a nonzero raw GCD, this tutor chooses the unique associate whose real part is positive and whose imaginary part is nonnegative: Re(d) &gt; 0 and Im(d) ≥ 0. This is the <strong>canonical GCD</strong>. The positive real axis is included. When both inputs are zero, the displayed convention is gcd(0, 0) = 0; the nonzero normalization rule does not apply.</p><p>If the raw GCD is multiplied by a unit, both of its Bézout coefficients must be multiplied by that same unit to preserve the identity with the original α and β. When prime factors are normalized, the leading unit records the change so their product still equals the input.</p><p>Different valid Euclidean quotients and Bézout coefficients are accepted in practice. The worked algorithm uses the halfway-tie rule above; division practice accepts any quotient with a correct division identity and a strictly smaller remainder norm.</p><p class="proof-link"><a href="./proofs.html#proof-normalization">Read the normalization proof</a></p></div></details>
+        <details class="card"><summary aria-label="How rational primes behave in Z[i]">How rational primes behave in \(\mathbb{Z}[i]\)</summary><div class="details-content"><p>Here \(p\) means a positive ordinary prime integer.</p><p><strong>\(2\) ramifies:</strong> \(2=-i(1+i)^2\).</p><p><strong>\(p\equiv 1\pmod4\) splits:</strong> write \(p=u^2+v^2\), then \(p=(u+vi)(u-vi)\). Both conjugate factors must be tested when factoring the input.</p><p><strong>\(p\equiv 3\pmod4\) stays prime:</strong> for example, \(3\) is Gaussian prime even though \(N(3)=9\).</p><p>With both coordinates nonzero, a Gaussian integer is prime exactly when its norm is an ordinary rational prime. On an axis, its nonzero coordinate must have prime absolute value congruent to \(3\) modulo \(4\).</p><p class="proof-link"><a href="./proofs.html#proof-prime-classification">Read the Gaussian prime classification proof</a> · <a href="./proofs.html#proof-factorization">Read why the factorization algorithm is complete</a></p></div></details>
+        <details class="card"><summary>Raw GCD, canonical GCD, and equally correct answers</summary><div class="details-content"><p>Multiplying by a unit gives an <strong>associate</strong>. For a nonzero raw GCD, this tutor chooses the unique associate whose real part is positive and whose imaginary part is nonnegative: \(\operatorname{Re}(d)>0\) and \(\operatorname{Im}(d)\geq0\). This is the <strong>canonical GCD</strong>. The positive real axis is included. When both inputs are zero, the displayed convention is \(\gcd(0,0)=0\); the nonzero normalization rule does not apply.</p><p>If the raw GCD is multiplied by a unit, both of its Bézout coefficients must be multiplied by that same unit to preserve the identity with the original \(\alpha\) and \(\beta\). When prime factors are normalized, the leading unit records the change so their product still equals the input.</p><p>Different valid Euclidean quotients and Bézout coefficients are accepted in practice. The worked algorithm uses the halfway-tie rule above; division practice accepts any quotient with a correct division identity and a strictly smaller remainder norm.</p><p class="proof-link"><a href="./proofs.html#proof-normalization">Read the normalization proof</a></p></div></details>
       </div>
     </section>
 
@@ -190,7 +192,7 @@
         <li><strong>Start with the vocabulary:</strong> <a href="./proofs.html#proof-background">background definitions and notation</a> introduces the terms used in the calculations and proofs.</li>
         <li><strong>Choosing each quotient:</strong> <a href="./proofs.html#proof-division">Gaussian division and nearest rounding</a> explains the smaller-remainder bound.</li>
         <li><strong>Finding a GCD:</strong> <a href="./proofs.html#proof-euclid">the Euclidean algorithm</a> explains termination and why the last nonzero entry is a GCD.</li>
-        <li><strong>Finding s and t:</strong> <a href="./proofs.html#proof-bezout">Bézout coefficients</a> explains the updates that keep every remainder a combination of the fixed original inputs.</li>
+        <li><strong>Finding \(s\) and \(t\):</strong> <a href="./proofs.html#proof-bezout">Bézout coefficients</a> explains the updates that keep every remainder a combination of the fixed original inputs.</li>
         <li><strong>Choosing one displayed answer:</strong> <a href="./proofs.html#proof-normalization">canonical normalization</a> explains the unit and coefficient adjustments.</li>
         <li><strong>Identifying the possible prime factors:</strong> <a href="./proofs.html#proof-prime-classification">Gaussian prime classification</a> explains the cases for ordinary primes.</li>
         <li><strong>Finishing a factorization:</strong> <a href="./proofs.html#proof-factorization">the factorization algorithm</a> explains why the norm supplies all candidate primes and why exact division finds every factor.</li>
@@ -199,7 +201,7 @@
 
     <section id="practice" class="section-block no-print" aria-labelledby="practice-heading">
       <div class="section-heading"><div><p class="eyebrow">03 / TRY IT YOURSELF</p><h2 id="practice-heading">Make the next step yours.</h2></div><p>Hints when you need them. Exact feedback when you check.</p></div>
-      <p class="help">In norm and division practice, z and w are local names defined by the question. They are separate from the main calculator’s original α and β. Each certificate question states its own α and β as well.</p>
+      <p class="help">In norm and division practice, \(z\) and \(w\) are local names defined by the question. They are separate from the main calculator’s original \(\alpha\) and \(\beta\). Each certificate question states its own \(\alpha\) and \(\beta\) as well.</p>
       <div id="practice-root" class="card practice-shell"><p>Practice loads with the calculator.</p></div>
     </section>
 
@@ -211,7 +213,7 @@
         <p>The calculator sends no entered numbers to a calculation service. Its JavaScript runs in your browser. The host still serves the page files.</p>
         <p><a href="./gaussian.js">Read the arithmetic engine</a></p>
       </div>
-      <div class="about-conventions"><h3>Conventions &amp; limits</h3><ul><li>Signed decimal integer coordinates; at most 100 digits for GCD.</li><li>Factorization: each coordinate has absolute value at most 1,000,000.</li><li>gcd(0, 0) = 0 is an explicit display convention.</li><li>Zero has no factorization into Gaussian primes.</li><li>A unit has an empty prime product, with the unit retained.</li><li>Practice covers norms, division, and Bézout certificates.</li></ul></div>
+      <div class="about-conventions"><h3>Conventions &amp; limits</h3><ul><li>Signed decimal integer coordinates; at most 100 digits for GCD.</li><li>Factorization: each coordinate has absolute value at most \(1{,}000{,}000\).</li><li>\(\gcd(0,0)=0\) is an explicit display convention.</li><li>Zero has no factorization into Gaussian primes.</li><li>A unit has an empty prime product, with the unit retained.</li><li>Practice covers norms, division, and Bézout certificates.</li></ul></div>
     </section>
   </main>
   <footer class="site-footer"><div class="page-shell"><span>Gaussian Integer Tutor</span><span>Understand the step. Check the result.</span></div></footer>

@@ -1,5 +1,6 @@
 /** Guided practice. All mathematics is exact; this module uses no network or storage. */
 import { G, norm, format, parseInteger, divRem, divExact, egcd, checkDivision, checkBezout } from './gaussian.js';
+import { setRichText, inlineMath as M, displayMath as D, texGaussian as T, texFraction as F, texParen as P } from './math.js';
 const question = (mode, values) => Object.freeze({ mode, ...values });
 export const PRACTICE_QUESTIONS = Object.freeze({
   norm: Object.freeze([
@@ -84,26 +85,73 @@ export function practiceSolution(current) {
     'The linear-combination identity and common divisibility together prove that d is a GCD. Multiplying d, s, and t by the same unit gives another valid certificate.'
   ];
 }
-function hintsFor(current) {
+/** Typeset versions are separate so the plain-text solution API stays readable. */
+export function practiceSolutionMath(current) {
+  if (current.mode === 'norm') {
+    const { z } = current;
+    return [D(`\\begin{aligned}N${P(z)} &= (${z.re})^2 + (${z.im})^2\\\\&= ${z.re*z.re}+${z.im*z.im}\\\\&= ${norm(z)}.\\end{aligned}`),
+      `The norm is a nonnegative integer. ${M('N(0)=0')}, and each unit ${M('\\pm1')} or ${M('\\pm\\mathrm{i}')} has norm ${M('1')}.`];
+  }
+  if (current.mode === 'division') {
+    const { z, w } = current;
+    const { quotient: q, remainder: r, A, B, D: denominator } = divRem(z,w);
+    return [
+      `The exact quotient ${M('z/w')} has real coordinate ${M(F(A,denominator))} and imaginary coordinate ${M(F(B,denominator))}. Rounding each coordinate gives one valid choice ${M(`q=${T(q)}`)}.`,
+      D(`\\begin{aligned}r &= z-qw\\\\&= ${P(z)}-${P(q)}${P(w)}\\\\&= ${T(r)}.\\end{aligned}`),
+      `Therefore ${D(`${P(z)}=${P(q)}${P(w)}+${P(r)}`)}`,
+      `${M(`N(r)=${norm(r)}<${norm(w)}=N(w)`)}. Other choices are also accepted when the identity and strict norm inequality both hold.`
+    ];
+  }
+  const { alpha, beta } = current, { gcd: d, s, t } = egcd(alpha,beta);
+  return [
+    `One GCD is ${M(`d=${T(d)}`)}. A certificate is ${D(`\\begin{aligned}s\\alpha+t\\beta &= ${P(s)}${P(alpha)}\\\\&\\quad+${P(t)}${P(beta)}\\\\&= ${T(d)}.\\end{aligned}`)}`,
+    `Common divisibility: ${M(`\\frac{\\alpha}{d}=${T(divExact(alpha,d))}`)} and ${M(`\\frac{\\beta}{d}=${T(divExact(beta,d))}`)}; both quotients are Gaussian integers.`,
+    `The linear-combination identity and common divisibility together prove that ${M('d')} is a GCD. Multiplying ${M('d')}, ${M('s')}, and ${M('t')} by the same unit gives another valid certificate.`
+  ];
+}
+export function practicePrompt(current) {
+  if (current.mode === 'norm') return `Find ${M('N(z)')} for ${M(`z=${T(current.z)}`)}.`;
+  if (current.mode === 'division') return `Let ${M(`z=${T(current.z)}`)} and ${M(`w=${T(current.w)}`)}. Find Gaussian integers ${M('q')} and ${M('r')} with ${M('z=qw+r')} and ${M('N(r)<N(w)')}.`;
+  return `Let ${M(`\\alpha=${T(current.alpha)}`)} and ${M(`\\beta=${T(current.beta)}`)}. Give a GCD ${M('d')} and Gaussian integers ${M('s,t')} such that ${M('d=s\\alpha+t\\beta')}.`;
+}
+export function practiceHints(current) {
   if (current.mode === 'norm') return [
-    'For z = a + bi, the norm is N(z) = a² + b². Squaring a negative coordinate makes its contribution nonnegative.',
-    `Use a = ${current.z.re} and b = ${current.z.im}. Compute (${current.z.re})² and (${current.z.im})², then add.`
+    `For ${M('z=a+b\\mathrm{i}')}, the norm is ${M('N(z)=a^2+b^2')}. Squaring a negative coordinate makes its contribution nonnegative.`,
+    `Use ${M(`a=${current.z.re}`)} and ${M(`b=${current.z.im}`)}. Compute ${M(`(${current.z.re})^2`)} and ${M(`(${current.z.im})^2`)}, then add.`
   ];
   if (current.mode === 'division') {
     const { A, B, D } = divRem(current.z, current.w);
     return [
-      'Compute z/w by multiplying the numerator and denominator by the conjugate of w. Choose a nearby Gaussian integer q, then set r = z − qw.',
-      `The exact real and imaginary coordinates of z/w are ${A}/${D} and ${B}/${D}. Round these to integers, calculate the remainder, and compare its norm with ${norm(current.w)}.`
+      `Compute ${M('z/w')} by multiplying the numerator and denominator by the conjugate of ${M('w')}. Choose a nearby Gaussian integer ${M('q')}, then set ${M('r=z-qw')}.`,
+      `The exact real and imaginary coordinates of ${M('z/w')} are ${M(F(A,D))} and ${M(F(B,D))}. Round these to integers, calculate the remainder, and compare its norm with ${M(String(norm(current.w)))}.`
     ];
   }
   return [
-    'Use the Euclidean algorithm on α and β. The last nonzero remainder is a GCD; track or back-substitute the divisions to express it as sα + tβ.',
-    'Check three claims separately: d divides α, d divides β, and sα + tβ equals d. If you multiply a raw GCD by a unit, multiply both coefficients by that same unit.'
+    `Use the Euclidean algorithm on ${M('\\alpha')} and ${M('\\beta')}. The last nonzero remainder is a GCD; track or back-substitute the divisions to express it as ${M('s\\alpha+t\\beta')}.`,
+    `Check three claims separately: ${M('d\\mid\\alpha')}, ${M('d\\mid\\beta')}, and ${M('s\\alpha+t\\beta=d')}. If you multiply a raw GCD by a unit, multiply both coefficients by that same unit.`
   ];
+}
+export function practiceFeedbackMath(current, result) {
+  const messages = {
+    division: {
+      valid: `Correct. Your quotient and remainder satisfy both ${M('z=qw+r')} and ${M('N(r)<N(w)')}. Any pair meeting both conditions is accepted.`,
+      identity: `The product and remainder do not reconstruct ${M('z')}. Multiply your ${M('q')} by ${M('w')}, then compute ${M('r=z-qw')}.`,
+      'norm-bound': `Your identity is correct, but the remainder norm is not smaller than the divisor norm. Try a nearer lattice point for ${M('q')}.`
+    },
+    certificate: {
+      valid: `Correct. Your ${M('d')} divides both inputs and equals ${M('s\\alpha+t\\beta')}, so it is a GCD. Associates and different valid Bézout coefficients are accepted.`,
+      certificate: `Your coefficients do not give the stated ${M('d')}. Multiply ${M('s\\alpha')} and ${M('t\\beta')} separately, then add them.`,
+      'not-common-divisor': `The linear combination is correct, but ${M('d')} does not divide both inputs. A Bézout identity alone is not a GCD certificate.`,
+      'zero-gcd': `These inputs are not both zero, so ${M('d')} cannot be zero. Find their last nonzero Euclidean remainder.`
+    }
+  };
+  if (current.mode === 'norm' && result.reason === 'norm' && result.message.startsWith('Try again.'))
+    return `Try again. Use ${M('a^2+b^2')}; the norm is the squared distance, so do not take a square root.`;
+  return messages[current.mode]?.[result.reason] ?? result.message;
 }
 function element(tag, text, className) {
   const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) setRichText(node, text);
   if (className) node.className = className;
   return node;
 }
@@ -133,11 +181,7 @@ export function mountPractice(rootElement) {
     const title = element('h3', `${MODE_NAMES[mode]} · Question ${positions[mode] + 1} of ${PRACTICE_QUESTIONS[mode].length}`);
     title.id = 'practice-question-title'; title.tabIndex = -1;
     const questionPanel = element('div', undefined, 'practice-question'); questionPanel.append(title);
-    let prompt;
-    if (mode === 'norm') prompt = `Find N(z) for z = ${format(current.z)}.`;
-    else if (mode === 'division') prompt = `Let z = ${format(current.z)} and w = ${format(current.w)}. Find Gaussian integers q and r with z = qw + r and N(r) < N(w).`;
-    else prompt = `Let α = ${format(current.alpha)} and β = ${format(current.beta)}. Give a GCD d and Gaussian integers s, t such that d = sα + tβ.`;
-    questionPanel.append(element('p', prompt, 'equation'));
+    questionPanel.append(element('p', practicePrompt(current), 'equation'));
     const form = element('form', undefined, 'practice-answer'); form.noValidate = true;
     form.setAttribute('aria-labelledby', title.id);
     const inputs = new Map(), errorNodes = new Map();
@@ -146,6 +190,7 @@ export function mountPractice(rootElement) {
       const field = element('div', undefined, 'field'), id = `practice-${key}`;
       const fieldLabel = element('label', label); fieldLabel.htmlFor = id;
       const input = element('input'); input.type = 'text'; input.id = id; input.name = key;
+      if (key === 'answer') input.setAttribute('aria-label', 'Your answer for the norm N(z)');
       input.inputMode = numeric ? 'numeric' : 'text'; input.autocomplete = 'off'; input.spellcheck = false;
       input.setAttribute('autocapitalize', 'off');
       const error = element('span', '', 'field-error'); error.id = `${id}-error`;
@@ -159,9 +204,9 @@ export function mountPractice(rootElement) {
       addField(pair, `${prefix}Re`, `${prefix} real part`); addField(pair, `${prefix}Im`, `${prefix} imaginary part`);
       group.append(pair); grid.append(group);
     }
-    if (mode === 'norm') addField(grid, 'answer', 'Your answer for N(z)', true);
-    else if (mode === 'division') { addGaussian('q', 'Quotient q'); addGaussian('r', 'Remainder r'); }
-    else { addGaussian('d', 'Proposed GCD d'); addGaussian('s', 'Coefficient s of α'); addGaussian('t', 'Coefficient t of β'); }
+    if (mode === 'norm') addField(grid, 'answer', `Your answer for ${M('N(z)')}`, true);
+    else if (mode === 'division') { addGaussian('q', `Quotient ${M('q')}`); addGaussian('r', `Remainder ${M('r')}`); }
+    else { addGaussian('d', `Proposed GCD ${M('d')}`); addGaussian('s', `Coefficient ${M('s')} of ${M('\\alpha')}`); addGaussian('t', `Coefficient ${M('t')} of ${M('\\beta')}`); }
     const actions = element('div', undefined, 'practice-actions');
     const check = element('button', 'Check answer', 'btn btn-primary'); check.type = 'submit';
     const hint = element('button', 'Hint', 'btn btn-secondary'); hint.type = 'button';
@@ -173,7 +218,7 @@ export function mountPractice(rootElement) {
     const hintPanel = element('div', undefined, 'callout'); hintPanel.hidden = true; hintPanel.setAttribute('aria-live', 'polite');
     const solution = element('div', undefined, 'callout'); solution.id = 'practice-solution'; solution.hidden = true;
     solution.append(element('h4', 'Worked solution'));
-    for (const paragraph of practiceSolution(current)) solution.append(element('p', paragraph));
+    for (const paragraph of practiceSolutionMath(current)) solution.append(element('p', paragraph));
     form.append(grid, actions, feedback, hintPanel, solution); content.replaceChildren(questionPanel, form);
     let hintsShown = 0;
     form.addEventListener('submit', event => {
@@ -181,7 +226,7 @@ export function mountPractice(rootElement) {
       for (const [key, input] of inputs) { input.removeAttribute('aria-invalid'); errorNodes.get(key).textContent = ''; }
       const answers = Object.fromEntries([...inputs].map(([key, input]) => [key, input.value]));
       const result = evaluatePracticeAnswer(current, answers);
-      feedback.textContent = result.message; feedback.dataset.tone = result.ok ? 'success' : 'error';
+      setRichText(feedback, practiceFeedbackMath(current, result)); feedback.dataset.tone = result.ok ? 'success' : 'error';
       if (result.errors) {
         for (const error of result.errors) { inputs.get(error.key).setAttribute('aria-invalid', 'true'); errorNodes.get(error.key).textContent = error.message; }
         inputs.get(result.errors[0].key).focus();
@@ -193,7 +238,7 @@ export function mountPractice(rootElement) {
       feedback.textContent = ''; delete feedback.dataset.tone;
     });
     hint.addEventListener('click', () => {
-      const hints = hintsFor(current); if (hintsShown >= hints.length) return;
+      const hints = practiceHints(current); if (hintsShown >= hints.length) return;
       hintPanel.hidden = false;
       hintPanel.replaceChildren(element('strong', `Hint ${hintsShown + 1} of ${hints.length}`), element('p', hints[hintsShown]));
       hintsShown += 1; hint.textContent = hintsShown < hints.length ? 'Next hint' : 'Hints shown';

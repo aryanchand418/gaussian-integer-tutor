@@ -2,10 +2,11 @@
 import { G, ONE, ZERO, format, norm, eq, isZero, mul, sub, conj, normalize, integerSqrt,
   divisionNumerators, divExact, reconstruct } from './gaussian.js';
 import { reduceFraction, gcdTeaching, normalizationTeaching } from './teaching.js';
+import { setRichText, inlineMath, displayMath, texGaussian, texFraction, texParen } from './math.js';
 
 const el = (tag, text, className) => {
   const item = document.createElement(tag);
-  if (text !== undefined) item.textContent = text;
+  if (text !== undefined) setRichText(item, text);
   if (className) item.className = className;
   return item;
 };
@@ -16,6 +17,20 @@ const fraction = (n, d) => reduceFraction(n, d).text;
 const normLine = value => `${integer(value.re)}² + ${integer(value.im)}² = ${norm(value)}`;
 const timesLine = (a, c) => `${b(a)}${b(c)} = [${integer(a.re)} × ${integer(c.re)} − ${integer(a.im)} × ${integer(c.im)}] + [${integer(a.re)} × ${integer(c.im)} + ${integer(a.im)} × ${integer(c.re)}]i = ${format(mul(a,c))}`;
 const exactQuotient = (A, B, D) => `${fraction(A,D)} ${B < 0n ? '−' : '+'} (${fraction(B < 0n ? -B : B,D)})i`;
+// The plain helpers above are retained for teachingTranscript. These parallel
+// helpers author the visible mathematics explicitly, without parsing prose.
+const math = inlineMath;
+const display = displayMath;
+const texInteger = value => value < 0n ? String.raw`\left(${value}\right)` : value.toString();
+const texNormLine = value => String.raw`${texInteger(value.re)}^{2}+${texInteger(value.im)}^{2}=${norm(value)}`;
+const texTimesLine = (a, c) => String.raw`\begin{aligned}
+${texParen(a)}${texParen(c)}
+&=\left[${texInteger(a.re)}\cdot${texInteger(c.re)}-${texInteger(a.im)}\cdot${texInteger(c.im)}\right]\\
+&\quad+\left[${texInteger(a.re)}\cdot${texInteger(c.im)}+${texInteger(a.im)}\cdot${texInteger(c.re)}\right]\mathrm{i}\\
+&=${texGaussian(mul(a,c))}
+\end{aligned}`;
+const texExactQuotient = (A, B, D) => String.raw`${texFraction(A,D)}${B < 0n ? '-' : '+'}${texFraction(B < 0n ? -B : B,D)}\mathrm{i}`;
+const texCoordinate = value => texFraction(value.numerator, value.denominator);
 function block(host, title) {
   const section = el('section', undefined, 'teaching-block');
   section.append(el('h4', title)); host.append(section); return section;
@@ -47,161 +62,178 @@ export function roundingSentences(part, detail) {
   return lines;
 }
 
+function roundingMathSentences(part, detail) {
+  const value = texCoordinate(detail.value);
+  if (detail.exact) return [
+    `${part} coordinate: ${math(value)}. This is already an integer, so keep ${math(String(detail.chosen))}.`
+  ];
+  const lines = [
+    `${part} coordinate: ${math(value)}. It lies between the consecutive integers ${math(String(detail.floor))} and ${math(String(detail.ceil))}.`,
+    `Distance to ${math(String(detail.floor))}: ${display(String.raw`${value}-\left(${detail.floor}\right)=${texCoordinate(detail.lowerDistance)}`)}`,
+    `Distance to ${math(String(detail.ceil))}: ${display(String.raw`${detail.ceil}-\left(${value}\right)=${texCoordinate(detail.upperDistance)}`)}`
+  ];
+  lines.push(detail.tie
+    ? `The distances are equal. Either neighbor is mathematically valid; this tutor chooses the greater integer, ${math(String(detail.chosen))}. This is a tie rule, not rounding away from zero.`
+    : `The smaller distance is to ${math(String(detail.chosen))}, so choose ${math(String(detail.chosen))}.`);
+  return lines;
+}
+
 export function renderGcdNormalization(host, result) {
   const section = disclosure(host, 'Why this displayed GCD? Show the unit and coefficient adjustments');
   if (result.bothZero) {
-    p(section, 'Both original inputs are zero. The tutor uses the explicit display convention d = 0, with s = 1 and t = 0. There is no division by zero and no nonzero GCD to rotate.');
+    p(section, `Both original inputs are zero. The tutor uses the explicit display convention ${math('d=0')}, with ${math('s=1')} and ${math('t=0')}. There is no division by zero and no nonzero GCD to rotate.`);
     proofLink(section, 'proof-euclid', 'Read the GCD proof and its zero-input cases');
     return;
   }
   const n = normalizationTeaching(result);
-  p(section, `The Euclidean algorithm has already found a valid GCD: ${format(result.rawGcd)}. “Raw” means before choosing a standard representative; it does not mean incorrect.`);
-  p(section, 'The units 1, i, −1, −i are invertible Gaussian integers. Multiplying a GCD by a unit gives another valid GCD. To display one consistent answer, this tutor chooses the associate with positive real part and nonnegative imaginary part.');
-  p(section, n.associates.map(a => `${b(a.unit)}${b(result.rawGcd)} = ${format(a.value)}${a.chosen ? ' [chosen]' : ''}`).join('; '), 'equation');
-  p(section, `Chosen unit u = ${format(n.unit)}. Therefore d = u × raw GCD = ${b(n.unit)}${b(result.rawGcd)} = ${format(result.gcd)}.`, 'equation');
+  p(section, `The Euclidean algorithm has already found a valid GCD: ${math(texGaussian(result.rawGcd))}. “Raw” means before choosing a standard representative; it does not mean incorrect.`);
+  p(section, `The units ${math(String.raw`1,\mathrm{i},-1,-\mathrm{i}`)} are invertible Gaussian integers. Multiplying a GCD by a unit gives another valid GCD. To display one consistent answer, this tutor chooses the associate with positive real part and nonnegative imaginary part.`);
+  p(section, display(String.raw`\begin{aligned}${n.associates.map(a => String.raw`${texParen(a.unit)}${texParen(result.rawGcd)}&=${texGaussian(a.value)}${a.chosen ? String.raw`\quad\text{(chosen)}` : ''}`).join(String.raw`\\`)}\end{aligned}`), 'equation');
+  p(section, `Chosen unit: ${math(`u=${texGaussian(n.unit)}`)}. Apply it to the raw GCD:`, 'equation');
+  p(section, display(String.raw`d=u\,d_{\mathrm{raw}}=${texParen(n.unit)}${texParen(result.rawGcd)}=${texGaussian(result.gcd)}`), 'equation');
   if (eq(n.unit, ONE)) p(section, 'The raw GCD already satisfies the display convention, so multiplying by 1 leaves it unchanged.');
-  p(section, 'The Bézout identity must change by the same unit on both sides. Keep the original inputs α and β fixed and multiply each coefficient by u.');
-  p(section, `Raw identity: ${b(n.rawS)}α + ${b(n.rawT)}β = ${format(result.rawGcd)}.`, 'equation');
-  p(section, `s = u × raw s: ${timesLine(n.unit,n.rawS)}.`, 'equation');
-  p(section, `t = u × raw t: ${timesLine(n.unit,n.rawT)}.`, 'equation');
-  p(section, `Hence ${b(result.s)}α + ${b(result.t)}β = ${format(result.gcd)}.`, 'equation');
+  p(section, `The Bézout identity must change by the same unit on both sides. Keep the original inputs ${math(String.raw`\alpha`)} and ${math(String.raw`\beta`)} fixed and multiply each coefficient by ${math('u')}.`);
+  p(section, `Raw identity: ${display(String.raw`${texParen(n.rawS)}\alpha+${texParen(n.rawT)}\beta=${texGaussian(result.rawGcd)}`)}`, 'equation');
+  p(section, `Update ${math(String.raw`s=u\,s_{\mathrm{raw}}`)}: ${display(texTimesLine(n.unit,n.rawS))}`, 'equation');
+  p(section, `Update ${math(String.raw`t=u\,t_{\mathrm{raw}}`)}: ${display(texTimesLine(n.unit,n.rawT))}`, 'equation');
+  p(section, `Hence ${display(String.raw`${texParen(result.s)}\alpha+${texParen(result.t)}\beta=${texGaussian(result.gcd)}`)}`, 'equation');
   proofLink(section, 'proof-normalization', 'Why multiplying by a unit preserves the GCD and Bézout identity');
 }
 
 export function renderBezoutOverview(host, result) {
   host.className = 'prime-section';
   host.append(el('h3', 'How the Bézout coefficients are found'));
-  p(host, 'Throughout this calculation, α and β always mean the two original inputs. Every current dividend, divisor, and remainder is recorded as sα + tβ. The values s and t change; the original inputs do not.');
-  p(host, 'Start with α = 1α + 0β and β = 0α + 1β. These give the initial coefficient pairs (1, 0) and (0, 1).', 'equation');
-  p(host, 'Each new remainder is current dividend − q × current divisor. Apply that same subtraction to the α-coefficients and separately to the β-coefficients. Each division card below shows the substitutions and arithmetic.');
+  p(host, `Throughout this calculation, ${math(String.raw`\alpha`)} and ${math(String.raw`\beta`)} always mean the two original inputs. Every current dividend, divisor, and remainder is recorded as ${math(String.raw`s\alpha+t\beta`)}. The values ${math('s')} and ${math('t')} change; the original inputs do not.`);
+  p(host, `Start with ${display(String.raw`\begin{aligned}\alpha&=1\alpha+0\beta,\\\beta&=0\alpha+1\beta.\end{aligned}`)} These give the initial coefficient pairs ${math('(1,0)')} and ${math('(0,1)')}.`, 'equation');
+  p(host, `Each new remainder is the current dividend minus ${math('q')} times the current divisor. Apply that same subtraction to the ${math(String.raw`\alpha`)}-coefficients and separately to the ${math(String.raw`\beta`)}-coefficients. Each division card below shows the substitutions and arithmetic.`);
   const details = el('details'); details.append(el('summary', 'See the complete coefficient table'));
   const scroller = el('div', undefined, 'table-scroll');
   scroller.tabIndex = 0;
   scroller.setAttribute('role','region');
   scroller.setAttribute('aria-label','Bézout coefficient table; scroll horizontally if necessary');
   const table = el('table', undefined, 'bezout-table');
-  table.append(el('caption', 'Every row represents number = sα + tβ; α and β are fixed.'));
+  table.append(el('caption', `Each row’s number equals ${math(String.raw`s\alpha+t\beta`)}; ${math(String.raw`\alpha`)} and ${math(String.raw`\beta`)} are fixed.`));
   const header = el('thead'), headrow = el('tr');
-  for (const label of ['Row', 'Number', 's: coefficient of α', 't: coefficient of β']) {
+  for (const label of ['Row', 'Number', `${math('s')}: coefficient of ${math(String.raw`\alpha`)}`, `${math('t')}: coefficient of ${math(String.raw`\beta`)}`]) {
     const th = el('th', label); th.scope = 'col'; headrow.append(th);
   }
   header.append(headrow); table.append(header);
   const body = el('tbody');
-  const row = (name, value, s, t) => { const tr = el('tr'); [name,format(value),format(s),format(t)].forEach(v=>tr.append(el('td',v))); body.append(tr); };
-  row('Original α', result.alpha, ONE, ZERO);
-  row('Original β', result.beta, ZERO, ONE);
+  const row = (name, value, s, t) => { const tr = el('tr'); [name,math(texGaussian(value)),math(texGaussian(s)),math(texGaussian(t))].forEach(v=>tr.append(el('td',v))); body.append(tr); };
+  row(`Original ${math(String.raw`\alpha`)}`, result.alpha, ONE, ZERO);
+  row(`Original ${math(String.raw`\beta`)}`, result.beta, ZERO, ONE);
   result.steps.forEach((step,i)=>row(`Remainder after step ${i+1}${isZero(step.remainder) ? ' (zero; stop)' : ''}`,step.remainder,step.s,step.t));
-  row('Displayed d (after unit normalization)', result.gcd, result.s, result.t);
+  row(`Displayed ${math('d')} (after unit normalization)`, result.gcd, result.s, result.t);
   table.append(body); scroller.append(table); details.append(scroller); host.append(details);
   proofLink(host, 'proof-bezout', 'Proof of the coefficient update rule');
 }
 
 function renderExactDivision(host, dividend, divisor, A, B, D) {
-  p(host, `Current dividend = ${format(dividend)}; current divisor = ${format(divisor)}.`, 'equation');
+  p(host, `Current dividend: ${math(texGaussian(dividend))}. Current divisor: ${math(texGaussian(divisor))}.`, 'equation');
   p(host, 'The exact complex quotient is allowed to have fractional coordinates. It tells us where to look; whether we round it or require integer coordinates depends on the algorithm.');
-  p(host, `Multiply the numerator and denominator by the conjugate of the divisor, ${format(conj(divisor))}. This makes the denominator a positive ordinary integer.`);
-  p(host, 'Why the conjugate? For c + di, its conjugate is c − di, and (c + di)(c − di) = c² + d². Multiplying top and bottom by the same nonzero number preserves the quotient and removes i from the denominator.');
-  p(host, `Denominator: N(current divisor) = ${normLine(divisor)}.`, 'equation');
-  p(host, `Numerator: ${timesLine(dividend,conj(divisor))}.`, 'equation');
-  p(host, `Exact complex quotient = (${A})/${D} + ((${B})/${D})i = ${exactQuotient(A,B,D)}.`, 'equation');
+  p(host, `Multiply the numerator and denominator by the conjugate of the divisor, ${math(texGaussian(conj(divisor)))}. This makes the denominator a positive ordinary integer.`);
+  p(host, `Why the conjugate? For ${math(String.raw`c+d\mathrm{i}`)}, its conjugate is ${math(String.raw`c-d\mathrm{i}`)}, and ${math(String.raw`(c+d\mathrm{i})(c-d\mathrm{i})=c^{2}+d^{2}`)}. Multiplying top and bottom by the same nonzero number preserves the quotient and removes ${math(String.raw`\mathrm{i}`)} from the denominator.`);
+  p(host, `Denominator, the current divisor’s norm: ${display(String.raw`N\!\left(${texGaussian(divisor)}\right)=${texNormLine(divisor)}`)}`, 'equation');
+  p(host, `Numerator: ${display(texTimesLine(dividend,conj(divisor)))}`, 'equation');
+  p(host, `Exact complex quotient: ${display(String.raw`\begin{aligned}\frac{${texGaussian(dividend)}}{${texGaussian(divisor)}}&=\frac{${A}}{${D}}+\frac{${B}}{${D}}\mathrm{i}\\&=${texExactQuotient(A,B,D)}\end{aligned}`)}`, 'equation');
 }
 
 export function renderGcdStep(card, step, teaching, index, total) {
-  card.append(el('h4', `Divide ${format(step.dividend)} by ${format(step.divisor)}`));
+  card.append(el('h4', `Divide ${math(texGaussian(step.dividend))} by ${math(texGaussian(step.divisor))}`));
   p(card, index === 0
-    ? 'This first division uses original α as the current dividend and original β as the current divisor.'
-    : 'Use the previous step’s divisor as the new dividend, and its nonzero remainder as the new divisor. The original α and β are unchanged.');
+    ? `This first division uses original ${math(String.raw`\alpha`)} as the current dividend and original ${math(String.raw`\beta`)} as the current divisor.`
+    : `Use the previous step’s divisor as the new dividend, and its nonzero remainder as the new divisor. The original ${math(String.raw`\alpha`)} and ${math(String.raw`\beta`)} are unchanged.`);
   p(card, 'Our goal is a smaller remainder while keeping the same common divisors. Follow the four stages below; open a stage to see its arithmetic and reasoning.');
-  p(card, `1. Exact complex quotient = ${exactQuotient(step.A,step.B,step.D)}.`, 'equation');
+  p(card, `1. Exact complex quotient: ${display(texExactQuotient(step.A,step.B,step.D))}`, 'equation');
   const division = disclosure(card, '1. How do we divide? Expand the conjugate calculation');
   renderExactDivision(division,step.dividend,step.divisor,step.A,step.B,step.D);
-  p(card, `2. Nearest integer coordinates: real ${step.quotient.re}, imaginary ${step.quotient.im}. Choose q = ${format(step.quotient)}.`, 'equation');
+  p(card, `2. Nearest integer coordinates: real ${math(String(step.quotient.re))}, imaginary ${math(String(step.quotient.im))}. Choose ${math(`q=${texGaussian(step.quotient)}`)}.`, 'equation');
   const rounding = disclosure(card, '2. Why this quotient? Compare the exact rounding distances');
   p(rounding, 'Round the real coordinate and imaginary coordinate separately. Compare distances to the two neighboring integers; negative coordinates use the same distance rule.');
-  p(rounding, 'Why choose the nearest integers? The squared distance between complex numbers is the sum of the squared coordinate differences. Each rounded coordinate minimizes its own difference, so together they minimize that sum. Each error is at most 1/2, which forces the remainder norm to be at most half the divisor norm.');
+  p(rounding, `Why choose the nearest integers? The squared distance between complex numbers is the sum of the squared coordinate differences. Each rounded coordinate minimizes its own difference, so together they minimize that sum. Each error is at most ${math(String.raw`\frac{1}{2}`)}, which forces the remainder norm to be at most half the divisor norm.`);
   const grid = el('div', undefined, 'rounding-grid');
   for (const [name, detail] of [['Real',teaching.realRounding], ['Imaginary',teaching.imagRounding]]) {
     const cell = el('div', undefined, 'rounding-card');
     cell.append(el('h5', `${name} coordinate`));
-    roundingSentences(name,detail).forEach(line=>p(cell,line));
+    roundingMathSentences(name,detail).forEach(line=>p(cell,line));
     grid.append(cell);
   }
   rounding.append(grid);
-  p(rounding, `Combine the rounded coordinates: q = ${format(step.quotient)}. q is the chosen Gaussian-integer quotient.`, 'equation');
+  p(rounding, `Combine the rounded coordinates: ${math(`q=${texGaussian(step.quotient)}`)}. Here ${math('q')} is the chosen Gaussian-integer quotient.`, 'equation');
   proofLink(rounding, 'proof-division', 'Why nearest-integer rounding gives a valid division');
-  p(card, `3. Remainder r = ${b(step.dividend)} − ${b(step.quotient)}${b(step.divisor)} = ${format(step.remainder)}. N(r) = ${norm(step.remainder)} < ${norm(step.divisor)}.`, 'equation');
+  p(card, `3. Remainder: ${display(String.raw`\begin{aligned}r&=${texParen(step.dividend)}-${texParen(step.quotient)}${texParen(step.divisor)}\\&=${texGaussian(step.remainder)},\\N(r)&=${norm(step.remainder)}<${norm(step.divisor)}.\end{aligned}`)}`, 'equation');
   const remainder = disclosure(card, '3. Why does this remainder work? Show subtraction and the norm check');
-  p(remainder, `First multiply q by the current divisor: ${timesLine(step.quotient,step.divisor)}.`, 'equation');
-  p(remainder, `Then r = current dividend − q × current divisor = ${b(step.dividend)} − ${b(teaching.product)} = ${format(step.remainder)}.`, 'equation');
-  p(remainder, `Check the division identity: ${b(step.dividend)} = ${b(step.quotient)}${b(step.divisor)} + ${b(step.remainder)}.`, 'equation');
-  p(remainder, `N(r) = ${normLine(step.remainder)}; N(current divisor) = ${normLine(step.divisor)}.`, 'equation');
-  p(remainder, `${norm(step.remainder)} < ${norm(step.divisor)}, so the remainder has strictly smaller norm.`, 'check-line');
-  p(remainder, 'Why we may replace the pair: any common divisor of the current dividend and divisor also divides r = current dividend − q × current divisor. Conversely, any common divisor of the divisor and r also divides q × divisor + r, the old dividend. Thus the two pairs have exactly the same common divisors.');
-  p(card, `4. This remainder equals ${b(step.s)}α + ${b(step.t)}β. These are coefficients of the original inputs.`, 'equation');
+  p(remainder, `First multiply ${math('q')} by the current divisor: ${display(texTimesLine(step.quotient,step.divisor))}`, 'equation');
+  p(remainder, `Subtract that product from the current dividend: ${display(String.raw`r=${texParen(step.dividend)}-${texParen(teaching.product)}=${texGaussian(step.remainder)}`)}`, 'equation');
+  p(remainder, `Check the division identity: ${display(String.raw`${texParen(step.dividend)}=${texParen(step.quotient)}${texParen(step.divisor)}+${texParen(step.remainder)}`)}`, 'equation');
+  p(remainder, display(String.raw`\begin{aligned}N(r)&=${texNormLine(step.remainder)},\\N\!\left(${texGaussian(step.divisor)}\right)&=${texNormLine(step.divisor)}.\end{aligned}`), 'equation');
+  p(remainder, `${math(`${norm(step.remainder)}<${norm(step.divisor)}`)}, so the remainder has strictly smaller norm.`, 'check-line');
+  p(remainder, `Why we may replace the pair: any common divisor of the current dividend and divisor also divides the current dividend minus ${math('q')} times the current divisor, namely ${math('r')}. Conversely, any common divisor of the divisor and ${math('r')} also divides ${math('q')} times the divisor plus ${math('r')}, the old dividend. Thus the two pairs have exactly the same common divisors.`);
+  p(card, `4. Express this remainder using the original inputs: ${display(String.raw`r=${texParen(step.s)}\alpha+${texParen(step.t)}\beta`)} These are coefficients of the original inputs.`, 'equation');
   const bezout = disclosure(card, '4. How are these Bézout coefficients found? Work through both updates');
   const dc = teaching.dividendCoefficients, vc = teaching.divisorCoefficients;
-  p(bezout, 'Use the two coefficient pairs already known for this dividend and divisor. Each identity below uses the fixed original inputs α and β.');
-  p(bezout, 'Strategy: carry a record of each number as a linear combination of the original inputs. Subtracting q times the divisor identity from the dividend identity produces the new coefficients automatically; we do not have to guess s and t afterward.');
-  p(bezout, `Current dividend = ${b(dc.s)}α + ${b(dc.t)}β.`, 'equation');
-  p(bezout, `Current divisor = ${b(vc.s)}α + ${b(vc.t)}β.`, 'equation');
-  p(bezout, `Substitute into r = current dividend − q × current divisor, and collect the α terms and β terms separately:`);
-  p(bezout, `r = [${b(dc.s)} − ${b(step.quotient)}${b(vc.s)}]α + [${b(dc.t)} − ${b(step.quotient)}${b(vc.t)}]β.`, 'equation');
-  p(bezout, `New s: ${b(dc.s)} − ${b(mul(step.quotient,vc.s))} = ${format(step.s)}.`, 'equation');
-  p(bezout, `New t: ${b(dc.t)} − ${b(mul(step.quotient,vc.t))} = ${format(step.t)}.`, 'equation');
+  p(bezout, `Use the two coefficient pairs already known for this dividend and divisor. Each identity below uses the fixed original inputs ${math(String.raw`\alpha`)} and ${math(String.raw`\beta`)}.`);
+  p(bezout, `Strategy: carry a record of each number as a linear combination of the original inputs. Subtracting ${math('q')} times the divisor identity from the dividend identity produces the new coefficients automatically; we do not have to guess ${math('s')} and ${math('t')} afterward.`);
+  p(bezout, `Current dividend: ${display(String.raw`${texGaussian(step.dividend)}=${texParen(dc.s)}\alpha+${texParen(dc.t)}\beta`)}`, 'equation');
+  p(bezout, `Current divisor: ${display(String.raw`${texGaussian(step.divisor)}=${texParen(vc.s)}\alpha+${texParen(vc.t)}\beta`)}`, 'equation');
+  p(bezout, `Substitute into the remainder calculation: subtract ${math('q')} times the divisor identity from the dividend identity, and collect the ${math(String.raw`\alpha`)} terms and ${math(String.raw`\beta`)} terms separately:`);
+  p(bezout, display(String.raw`\begin{aligned}r&=\left[${texParen(dc.s)}-${texParen(step.quotient)}${texParen(vc.s)}\right]\alpha\\&\quad+\left[${texParen(dc.t)}-${texParen(step.quotient)}${texParen(vc.t)}\right]\beta.\end{aligned}`), 'equation');
+  p(bezout, `New ${math('s')}: ${display(String.raw`${texParen(dc.s)}-${texParen(mul(step.quotient,vc.s))}=${texGaussian(step.s)}`)}`, 'equation');
+  p(bezout, `New ${math('t')}: ${display(String.raw`${texParen(dc.t)}-${texParen(mul(step.quotient,vc.t))}=${texGaussian(step.t)}`)}`, 'equation');
   const arithmetic = el('details'); arithmetic.append(el('summary','Expand the two coefficient multiplications'));
-  p(arithmetic,`q × old divisor coefficient s: ${timesLine(step.quotient,vc.s)}.`, 'equation');
-  p(arithmetic,`q × old divisor coefficient t: ${timesLine(step.quotient,vc.t)}.`, 'equation');
+  p(arithmetic,`${math('q')} times the old divisor coefficient ${math('s')}: ${display(texTimesLine(step.quotient,vc.s))}`, 'equation');
+  p(arithmetic,`${math('q')} times the old divisor coefficient ${math('t')}: ${display(texTimesLine(step.quotient,vc.t))}`, 'equation');
   bezout.append(arithmetic);
-  p(bezout, `New remainder identity: ${format(step.remainder)} = ${b(step.s)}α + ${b(step.t)}β.`, 'equation');
+  p(bezout, `New remainder identity: ${display(String.raw`${texGaussian(step.remainder)}=${texParen(step.s)}\alpha+${texParen(step.t)}\beta`)}`, 'equation');
   if (isZero(step.remainder)) {
-    p(card, `Stop: the remainder is zero. The divisor in this row, ${format(step.divisor)}, is the last nonzero entry of the Euclidean chain and is already a valid GCD. Its raw Bézout coefficients are s = ${format(vc.s)} and t = ${format(vc.t)}. Every Gaussian integer divides zero, so the common divisors of this final pair are precisely the divisors of that last nonzero entry. The preceding pair replacements show that these are also precisely the common divisors of α and β. The display normalization above applies the same unit to that GCD and both coefficients.`, 'callout');
+    p(card, `Stop: the remainder is zero. The divisor in this row, ${math(texGaussian(step.divisor))}, is the last nonzero entry of the Euclidean chain and is already a valid GCD. Its raw Bézout coefficients are ${math(`s=${texGaussian(vc.s)}`)} and ${math(`t=${texGaussian(vc.t)}`)}. Every Gaussian integer divides zero, so the common divisors of this final pair are precisely the divisors of that last nonzero entry. The preceding pair replacements show that these are also precisely the common divisors of ${math(String.raw`\alpha`)} and ${math(String.raw`\beta`)}. The display normalization above applies the same unit to that GCD and both coefficients.`, 'callout');
   } else {
-    p(card, `For step ${index+2}, carry forward current dividend = ${format(step.divisor)} and current divisor = ${format(step.remainder)}. Carry their coefficient pairs forward with them.`, 'help');
+    p(card, `For step ${index+2}, carry forward current dividend ${math(texGaussian(step.divisor))} and current divisor ${math(texGaussian(step.remainder))}. Carry their coefficient pairs forward with them.`, 'help');
   }
 }
 
 export function renderFactorOverview(panel, result) {
   panel.className = 'prime-section';
   panel.append(el('h3', 'Choose the candidate Gaussian primes'));
-  p(panel, 'Here α is the original number to factor. The norm is an ordinary nonnegative integer: square its two integer coordinates and add.');
-  p(panel, `N(α) = ${normLine(result.input)}.`, 'equation');
-  if (!result.normFactors.length) { p(panel,'The norm is 1, so α is a unit. There is no Gaussian prime to divide out.'); return; }
-  const factors = result.normFactors.map(f=>`${f.prime}${f.exponent===1n?'':`^${f.exponent}`}`).join(' × ');
-  p(panel, `Ordinary integer factorization: ${result.norm} = ${factors}.`, 'equation');
-  p(panel, 'Find the ordinary prime divisors of N(α) by exact integer trial division. These primes determine which Gaussian primes need to be tested; they do not by themselves determine the Gaussian exponents.');
-  p(panel, 'Strategy: testing possible divisors directly would require searching a potentially large set of integer-coordinate pairs. If a Gaussian prime divides α, it also divides the ordinary integer α × conjugate(α) = N(α). The classification theorem therefore reduces the search to the Gaussian primes lying above the ordinary prime factors of this one positive integer.');
+  p(panel, `Here ${math(String.raw`\alpha`)} is the original number to factor. The norm is an ordinary nonnegative integer: square its two integer coordinates and add.`);
+  p(panel, display(String.raw`N(\alpha)=${texNormLine(result.input)}`), 'equation');
+  if (!result.normFactors.length) { p(panel,`The norm is ${math('1')}, so ${math(String.raw`\alpha`)} is a unit. There is no Gaussian prime to divide out.`); return; }
+  const factors = result.normFactors.map(f=>`${f.prime}${f.exponent===1n?'':`^{${f.exponent}}`}`).join(String.raw`\cdot`);
+  p(panel, `Ordinary integer factorization: ${display(`${result.norm}=${factors}`)}`, 'equation');
+  p(panel, `Find the ordinary prime divisors of ${math(String.raw`N(\alpha)`)} by exact integer trial division. These primes determine which Gaussian primes need to be tested; they do not by themselves determine the Gaussian exponents.`);
+  p(panel, `Strategy: testing possible divisors directly would require searching a potentially large set of integer-coordinate pairs. If a Gaussian prime divides ${math(String.raw`\alpha`)}, it also divides the ordinary integer ${math(String.raw`\alpha\overline{\alpha}=N(\alpha)`)}. The classification theorem therefore reduces the search to the Gaussian primes lying above the ordinary prime factors of this one positive integer.`);
   const ordinary = el('details'); ordinary.append(el('summary','Show how each ordinary prime power is removed from the norm'));
-  p(ordinary,'Start with M = N(α). Test 2 and divide it out repeatedly for as long as the quotient is an integer. Then test 3, 5, 7, 9, … in order, continuing only while the square of the current trial integer is at most the current M. After each successful division, replace M by that quotient and test the same integer again. After failure, move to the next trial integer.');
-  p(ordinary,'Why this works: a composite positive integer has a prime divisor at most its square root. Earlier factors have already been removed, so any trial integer that divides the remaining M must be prime. When the trial integer squared exceeds M, a residual M > 1 is prime and is recorded as the last factor. A residual M = 1 contributes no more factors.');
+  p(ordinary,`Start with ${math(String.raw`M=N(\alpha)`)}. Test ${math('2')} and divide it out repeatedly for as long as the quotient is an integer. Then test ${math(String.raw`3,5,7,9,\ldots`)} in order, continuing only while the square of the current trial integer is at most the current ${math('M')}. After each successful division, replace ${math('M')} by that quotient and test the same integer again. After failure, move to the next trial integer.`);
+  p(ordinary,`Why this works: a composite positive integer has a prime divisor at most its square root. Earlier factors have already been removed, so any trial integer that divides the remaining ${math('M')} must be prime. When the trial integer squared exceeds ${math('M')}, a residual ${math('M>1')} is prime and is recorded as the last factor. A residual ${math('M=1')} contributes no more factors.`);
   let remainingNorm = result.norm;
   for (const f of result.normFactors) {
     const power = f.prime ** f.exponent, next = remainingNorm / power;
-    p(ordinary,`${remainingNorm} ÷ ${f.prime}^${f.exponent} = ${next}.`, 'equation'); remainingNorm=next;
+    p(ordinary,display(String.raw`\frac{${remainingNorm}}{${f.prime}^{${f.exponent}}}=${next}`), 'equation'); remainingNorm=next;
   }
   proofLink(ordinary,'proof-integer-factors','Proof of ordinary trial division and its stopping rule');
   panel.append(ordinary);
   for (const part of result.primeCases) {
-    const section = block(panel, `Ordinary prime p = ${part.rationalPrime}`);
+    const section = block(panel, `Ordinary prime ${math(`p=${part.rationalPrime}`)}`);
     if (part.kind==='ramified') {
-      p(section,'For p = 2, the Gaussian prime to test is 1 + i, because 2 = (−i)(1 + i)². The two factors above 2 are associates, so only this one representative is needed.');
+      p(section,`For ${math('p=2')}, the Gaussian prime to test is ${math(String.raw`1+\mathrm{i}`)}, because ${math(String.raw`2=(-\mathrm{i})(1+\mathrm{i})^{2}`)}. The two factors above ${math('2')} are associates, so only this one representative is needed.`);
     } else if (part.kind==='inert') {
-      p(section,`${part.rationalPrime} has remainder 3 on division by 4. It remains prime in the Gaussian integers; test the candidate ${part.rationalPrime}. Its Gaussian norm is ${part.rationalPrime*part.rationalPrime}, so an ordinary prime need not have prime norm to be Gaussian prime.`);
+      p(section,`${math(String.raw`${part.rationalPrime}\equiv3\pmod{4}`)}. It remains prime in the Gaussian integers; test the candidate ${math(String(part.rationalPrime))}. Its Gaussian norm is ${math(`${part.rationalPrime}^{2}=${part.rationalPrime*part.rationalPrime}`)}, so an ordinary prime need not have prime norm to be Gaussian prime.`);
     } else {
       const first=part.candidates[0], second=part.candidates[1], conjugate=conj(first), normalization=normalize(conjugate);
-      p(section,`${part.rationalPrime} has remainder 1 on division by 4. Find a sum of two integer squares: ${part.rationalPrime} = ${first.re}² + ${first.im}².`, 'equation');
-      p(section,`Thus ${part.rationalPrime} = ${b(first)}${b(conjugate)}. Both factors have prime norm ${part.rationalPrime}, so both are Gaussian primes.`, 'equation');
-      p(section,`The first candidate is ${format(first)}. Put its conjugate in the same display convention: ${b(normalization.multiplier)}${b(conjugate)} = ${format(second)}. Test both candidates separately.`, 'equation');
+      p(section,`${math(String.raw`${part.rationalPrime}\equiv1\pmod{4}`)}. Find a sum of two integer squares: ${display(`${part.rationalPrime}=${first.re}^{2}+${first.im}^{2}`)}`, 'equation');
+      p(section,`Thus ${display(`${part.rationalPrime}=${texParen(first)}${texParen(conjugate)}`)} Both factors have prime norm ${math(String(part.rationalPrime))}, so both are Gaussian primes.`, 'equation');
+      p(section,`The first candidate is ${math(texGaussian(first))}. Put its conjugate in the same display convention: ${display(`${texParen(normalization.multiplier)}${texParen(conjugate)}=${texGaussian(second)}`)} Test both candidates separately.`, 'equation');
       const search=el('details'); search.append(el('summary','How is the sum of two squares found?'));
-      p(search,'Start with the smaller positive coordinate at 1 and the larger at the largest integer whose square is less than p. If their squared sum is too small, increase the smaller coordinate by 1. If it is too large, decrease the larger coordinate by 1. Continue while the smaller does not exceed the larger. The proof page explains why a representation exists and why this search cannot skip it.');
+      p(search,`Start with the smaller positive coordinate at ${math('1')} and the larger at the largest integer whose square is less than ${math('p')}. If their squared sum is too small, increase the smaller coordinate by ${math('1')}. If it is too large, decrease the larger coordinate by ${math('1')}. Continue while the smaller does not exceed the larger. The proof page explains why a representation exists and why this search cannot skip it.`);
       const firstLarge=integerSqrt(part.rationalPrime-1n);
-      p(search,`For p = ${part.rationalPrime}, start with smaller coordinate 1 and larger coordinate ${firstLarge}, since ${firstLarge}² ≤ ${part.rationalPrime-1n} < ${firstLarge+1n}². The first squared sum is 1² + ${firstLarge}² = ${1n+firstLarge*firstLarge}.`, 'equation');
+      p(search,`For ${math(`p=${part.rationalPrime}`)}, start with smaller coordinate ${math('1')} and larger coordinate ${math(String(firstLarge))}, since ${display(String.raw`${firstLarge}^{2}\le ${part.rationalPrime-1n}<${firstLarge+1n}^{2}`)} The first squared sum is ${display(`1^{2}+${firstLarge}^{2}=${1n+firstLarge*firstLarge}`)}`, 'equation');
       p(search,'Why these moves are safe: if the sum is too small, keeping the same smaller coordinate and decreasing the larger one only makes the sum smaller, so that whole row can be discarded. If the sum is too large, keeping the same larger coordinate and increasing the smaller one only makes the sum larger, so that whole column can be discarded. Previously discarded rows and columns cannot contain a representation.');
-      p(search,`The search reaches ${first.re}² + ${first.im}² = ${part.rationalPrime}. The equality is checked with integers.`, 'equation');
+      p(search,`The search reaches ${math(`${first.re}^{2}+${first.im}^{2}=${part.rationalPrime}`)}. The equality is checked with integers.`, 'equation');
       proofLink(search,'proof-sum-search','Proof that the sum-of-two-squares search cannot skip a solution');section.append(search);
     }
     for (const candidate of part.candidates) {
       const found=result.factors.find(f=>eq(f.prime,candidate));
-      p(section,`Candidate ${format(candidate)}: the exact-division tests find exponent ${found ? found.exponent : 0n}.`, 'equation');
+      p(section,`Candidate ${math(texGaussian(candidate))}: the exact-division tests find exponent ${math(String(found ? found.exponent : 0n))}.`, 'equation');
     }
   }
   const checks=el('details'); checks.append(el('summary','Show every candidate test, including why each repeated division stops'));
@@ -211,12 +243,12 @@ export function renderFactorOverview(panel, result) {
     while(true) {
       const {A,B,D}=divisionNumerators(current,candidate), next=divExact(current,candidate);
       if (next===null) {
-        p(checks,`Test ${b(current)} ÷ ${b(candidate)} = ${exactQuotient(A,B,D)}. At least one coordinate is not an integer, so ${format(candidate)} does not divide this current unfactored part. Stop testing this candidate after ${count} successful division${count===1?'':'s'}.`, 'equation');break;
+        p(checks,`Test ${display(String.raw`\frac{${texGaussian(current)}}{${texGaussian(candidate)}}=${texExactQuotient(A,B,D)}`)} At least one coordinate is not an integer, so ${math(texGaussian(candidate))} does not divide this current unfactored part. Stop testing this candidate after ${count} successful division${count===1?'':'s'}.`, 'equation');break;
       }
-      p(checks,`Test ${b(current)} ÷ ${b(candidate)} = ${format(next)}. Both coordinates are integers: accept this factor and continue with ${format(next)}.`, 'equation');current=next;count++;
+      p(checks,`Test ${display(String.raw`\frac{${texGaussian(current)}}{${texGaussian(candidate)}}=${texGaussian(next)}`)} Both coordinates are integers: accept this factor and continue with ${math(texGaussian(next))}.`, 'equation');current=next;count++;
     }
   }
-  p(checks,`All candidates have been tested. The remaining unfactored part is ${format(current)}, of norm ${norm(current)}; this is the leading unit.`, 'equation');
+  p(checks,`All candidates have been tested. The remaining unfactored part is ${math(texGaussian(current))}, of norm ${math(String(norm(current)))}; this is the leading unit.`, 'equation');
   panel.append(checks);
   p(panel,'Do not round during factorization. A candidate divides the current number only when both coordinates of the exact quotient are integers. Rounding is used for Euclidean division with a remainder, which is a different step.');
   p(panel,'Why keep dividing by the same candidate? Each successful division removes one copy of that prime, so the number of successes is its exponent. Once it fails, removing other factors cannot make it divide again: if the candidate divided a later quotient, multiplying back the removed factors would make it divide the earlier number too. When all candidates have failed, the remaining number must be a unit; a nonunit would have a prime factor, contradicting completeness of the candidate list.');
@@ -224,16 +256,16 @@ export function renderFactorOverview(panel, result) {
 }
 
 export function renderFactorStep(card, step, result, index) {
-  card.append(el('h4', `Remove one factor ${format(step.prime)}`));
-  p(card, `${b(step.dividend)} ÷ ${b(step.prime)} = ${format(step.quotient)}. Both coordinates are integers, so this division is exact.`, 'equation');
+  card.append(el('h4', `Remove one factor ${math(texGaussian(step.prime))}`));
+  p(card, `${display(String.raw`\frac{${texGaussian(step.dividend)}}{${texGaussian(step.prime)}}=${texGaussian(step.quotient)}`)} Both coordinates are integers, so this division is exact.`, 'equation');
   const section=disclosure(card,'Why is this an exact factor? Expand the division and product checks');
   const {A,B,D}=divisionNumerators(step.dividend,step.prime);
   renderExactDivision(section,step.dividend,step.prime,A,B,D);
-  p(section,`Both exact coordinates are integers, so ${format(step.prime)} is a factor and the new unfactored part is ${format(step.quotient)}. No rounding is used.`, 'equation');
-  p(section,'Strategy: keep the identity original α = (product of factors already removed) × current unfactored part. Record this prime once and replace the unfactored part by the exact quotient. The product identity is preserved.');
-  p(section,`Product check: ${timesLine(step.prime,step.quotient)}.`, 'equation');
-  p(section,`Norm check: ${norm(step.dividend)} = ${norm(step.prime)} × ${norm(step.quotient)}.`, 'check-line');
-  if(index===result.steps.length-1) p(section,`The remaining quotient is the unit ${format(result.unit)}. Its norm is 1, so no Gaussian prime can divide it. Keep this unit in front of the product; discarding it can change the answer.`);
+  p(section,`Both exact coordinates are integers, so ${math(texGaussian(step.prime))} is a factor and the new unfactored part is ${math(texGaussian(step.quotient))}. No rounding is used.`, 'equation');
+  p(section,`Strategy: preserve the identity that original ${math(String.raw`\alpha`)} equals the product of factors already removed times the current unfactored part. Record this prime once and replace the unfactored part by the exact quotient. The product identity is preserved.`);
+  p(section,`Product check: ${display(texTimesLine(step.prime,step.quotient))}`, 'equation');
+  p(section,`Norm check: ${display(String.raw`${norm(step.dividend)}=${norm(step.prime)}\cdot${norm(step.quotient)}`)}`, 'check-line');
+  if(index===result.steps.length-1) p(section,`The remaining quotient is the unit ${math(texGaussian(result.unit))}. Its norm is ${math('1')}, so no Gaussian prime can divide it. Keep this unit in front of the product; discarding it can change the answer.`);
 }
 
 const svgEl = (tag, attrs={}, text) => {
@@ -248,12 +280,13 @@ export function renderQuotientDiagram({host,title,equation,explanation,mode,step
   const relative=mode==='relative';
   const dxN=step.A-step.quotient.re*step.D, dyN=step.B-step.quotient.im*step.D;
   const dxText=fraction(dxN,step.D), dyText=fraction(dyN,step.D);
+  const dxTex=texFraction(dxN,step.D), dyTex=texFraction(dyN,step.D);
   // Only these bounded plotting offsets are approximate. Every choice and label remains exact.
   const dx=Number((1_000_000_000n*dxN)/step.D)/1_000_000_000;
   const dy=Number((1_000_000_000n*dyN)/step.D)/1_000_000_000;
   const q=step.quotient, exact=dxN===0n&&dyN===0n;
   title.textContent=`Why this quotient? Division step ${index+1}`;
-  equation.textContent=`Current dividend ${b(step.dividend)} ÷ current divisor ${b(step.divisor)} = ${exactQuotient(step.A,step.B,step.D)}. Chosen Gaussian quotient q = ${format(q)}.`;
+  setRichText(equation, `Current dividend divided by current divisor: ${display(String.raw`\frac{${texGaussian(step.dividend)}}{${texGaussian(step.divisor)}}=${texExactQuotient(step.A,step.B,step.D)}`)} Chosen Gaussian quotient: ${math(`q=${texGaussian(q)}`)}.`);
   const width=Math.max(260,Math.min(620,Math.round(host.getBoundingClientRect().width)||450));
   const margin=width<400?62:90, right=24, top=36, bottom=67;
   const side=width-margin-right, unit=side/4.6, height=side+top+bottom;
@@ -293,16 +326,16 @@ export function renderQuotientDiagram({host,title,equation,explanation,mode,step
   svg.append(svgEl('text',{x:18,y:top+side/2,transform:`rotate(-90 18 ${top+side/2})`,fill:'#222','font-size':14,'text-anchor':'middle'},relative?'Imaginary offset from q':'Imaginary coordinate'));
   host.append(svg);
   p(explanation,relative
-    ? `This view subtracts q from every coordinate. The center labeled (0, 0) represents q = ${format(q)}. ${isZero(q) ? 'In this particular step q is zero, so the center also happens to be the ordinary origin.' : 'These are offset labels; the center is not the ordinary origin.'} The exact quotient is at offset (${dxText}, ${dyText}).`
-    : `This is a zoom around q = ${format(q)}. The center has actual coordinates (${q.re}, ${q.im}), and the exact quotient has actual coordinates (${fraction(step.A,step.D)}, ${fraction(step.B,step.D)}). Each grid spacing is 1. The ordinary origin may be outside this zoom.`, 'help');
-  if(symbolicX||symbolicY)p(explanation,`Some exact coordinates are too long to fit on an axis. Here x₀ means Re(q) = ${q.re} and y₀ means Im(q) = ${q.im}; the tick labels add the shown small integer offsets to these exact values.`, 'help equation');
-  p(explanation,`Horizontal error = exact real coordinate − chosen real coordinate = ${fraction(step.A,step.D)} − (${q.re}) = ${dxText}. Vertical error = ${fraction(step.B,step.D)} − (${q.im}) = ${dyText}.`, 'equation');
-  p(explanation, 'The filled dot is the chosen Gaussian integer q. The open circle is the unrounded complex quotient. The dotted segment represents their difference. Every gray dot is another Gaussian integer that could be considered as a quotient.');
-  p(explanation,'The shaded square extends 1/2 in each direction from q. A point inside it differs from q by at most 1/2 in each coordinate, so rounding selects q (with possible ties on the boundary).');
-  const errorSquared=fraction(dxN*dxN+dyN*dyN,step.D*step.D);
-  p(explanation,`Squared rounding distance = (${dxText})² + (${dyText})² = ${errorSquared} ≤ 1/2.`, 'equation');
-  p(explanation,`The dotted displacement is not the remainder itself. Multiply it by the current divisor: r = ${b(step.divisor)} × [(${dxText}) + (${dyText})i] = ${format(step.remainder)}.`, 'equation');
-  p(explanation,`Thus N(r) = ${norm(step.divisor)} × (${errorSquared}) = ${norm(step.remainder)} < ${norm(step.divisor)} = N(current divisor). This is why the rounded quotient works.`, 'equation');
+    ? `This view subtracts ${math('q')} from every coordinate. The center labeled ${math('(0,0)')} represents ${math(`q=${texGaussian(q)}`)}. ${isZero(q) ? `In this particular step ${math('q=0')}, so the center also happens to be the ordinary origin.` : 'These are offset labels; the center is not the ordinary origin.'} The exact quotient is at offset ${math(String.raw`\left(${dxTex},${dyTex}\right)`)}.`
+    : `This is a zoom around ${math(`q=${texGaussian(q)}`)}. The center has actual coordinates ${math(String.raw`\left(${q.re},${q.im}\right)`)}, and the exact quotient has actual coordinates ${math(String.raw`\left(${texFraction(step.A,step.D)},${texFraction(step.B,step.D)}\right)`)}. Each grid spacing is ${math('1')}. The ordinary origin may be outside this zoom.`, 'help');
+  if(symbolicX||symbolicY)p(explanation,`Some exact coordinates are too long to fit on an axis. Here ${math(String.raw`x_{0}=\operatorname{Re}(q)=${q.re}`)} and ${math(String.raw`y_{0}=\operatorname{Im}(q)=${q.im}`)}; the tick labels add the shown small integer offsets to these exact values.`, 'help equation');
+  p(explanation, `Subtract the chosen coordinate from the exact coordinate to obtain each error: ${display(String.raw`\begin{aligned}\text{Horizontal error}&=${texFraction(step.A,step.D)}-\left(${q.re}\right)=${dxTex},\\\text{Vertical error}&=${texFraction(step.B,step.D)}-\left(${q.im}\right)=${dyTex}.\end{aligned}`)}`, 'equation');
+  p(explanation, `The filled dot is the chosen Gaussian integer ${math('q')}. The open circle is the unrounded complex quotient. The dotted segment represents their difference. Every gray dot is another Gaussian integer that could be considered as a quotient.`);
+  p(explanation,`The shaded square extends ${math(String.raw`\frac{1}{2}`)} in each direction from ${math('q')}. A point inside it differs from ${math('q')} by at most ${math(String.raw`\frac{1}{2}`)} in each coordinate, so rounding selects ${math('q')} (with possible ties on the boundary).`);
+  const errorSquaredTex=texFraction(dxN*dxN+dyN*dyN,step.D*step.D);
+  p(explanation,`Squared rounding distance: ${display(String.raw`\left(${dxTex}\right)^{2}+\left(${dyTex}\right)^{2}=${errorSquaredTex}\le\frac{1}{2}`)}`, 'equation');
+  p(explanation,`The dotted displacement is not the remainder itself. Multiply it by the current divisor: ${display(String.raw`r=${texParen(step.divisor)}\left[${texExactQuotient(dxN,dyN,step.D)}\right]=${texGaussian(step.remainder)}`)}`, 'equation');
+  p(explanation,`Thus ${display(String.raw`\begin{aligned}N(r)&=${norm(step.divisor)}\cdot\left(${errorSquaredTex}\right)\\&=${norm(step.remainder)}<${norm(step.divisor)}=N\!\left(${texGaussian(step.divisor)}\right).\end{aligned}`)} This is why the rounded quotient works.`, 'equation');
   if(!exact&&Math.hypot(dx*unit,dy*unit)<1)p(explanation,'The exact rounding error is nonzero but smaller than a pixel at this scale. The two markers may look coincident; the exact fractions above distinguish them.', 'help');
   p(explanation,'Only marker positions are approximated for the picture. Quotients, rounding choices, coefficients, and all displayed fractions are calculated with exact integers.', 'help');
 }
