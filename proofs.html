@@ -7,36 +7,78 @@
   <title>Why the algorithms work · Gaussian Integer Tutor</title>
   <link rel="stylesheet" href="./katex.css">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./proofs.css">
   <script type="module" src="./math-bootstrap.js"></script>
   <script type="module" src="./site-ui.js"></script>
+  <style>
+    .proof-page { max-width: 860px; margin: 0 auto; padding: 28px 20px 48px; }
+    .proof-page > section { margin-top: 30px; padding-top: 24px; border-top: 1px solid #bdbdbd; }
+    .proof-page h1 { margin-bottom: 16px; }
+    .proof-page h3 { margin-top: 22px; }
+    .proof-page p, .proof-page li { line-height: 1.65; }
+    .proof-page li { margin-bottom: 9px; }
+    .proof-page ul, .proof-page ol { padding-left: 25px; }
+    .proof-equation { margin: 14px 0; padding: 9px 12px; border-left: 2px solid #999; background: #f6f6f6; overflow-x: auto; overflow-y: hidden; }
+    .proof-equation .katex-display { margin: 0; text-align: left; }
+    .proof-equation .katex-display > .katex { text-align: left; }
+    .proof-page details { border: 1px solid #bdbdbd; margin: 14px 0; }
+    .proof-page details > summary { padding: 11px 13px; }
+    .proof-page .proof-body { padding: 14px; }
+    .proof-page .proof-body > :last-child { margin-bottom: 0; }
+    .proof-page .proof-body h3:first-child { margin-top: 0; }
+    .proof-page .proof-toc { border: 1px solid #bdbdbd; padding: 16px 20px; margin: 20px 0; }
+    .proof-page #proof-contents .proof-toc { border: 0; margin: 0; padding: 14px 16px; }
+    .proof-page .proof-toc h2 { font-size: 1.1rem; }
+    .proof-page .proof-toc ol { margin: 8px 0 0; }
+    .proof-page .proof-toc li { margin-bottom: 5px; }
+    .proof-page table { font-size: .95rem; }
+    .proof-page caption { text-align: left; font-weight: bold; margin-bottom: 8px; }
+    .proof-page .table-scroll { margin-top: 16px; }
+    .proof-page .back-link { margin-top: 22px; font-size: .9rem; }
+    .proof-page .source-note { color: #555; font-size: .95rem; }
+    .proof-page code { font-size: .92em; overflow-wrap: anywhere; }
+    .proof-page dt { font-weight: bold; margin: 16px 0 5px; }
+    .proof-page dt:first-child { margin-top: 0; }
+    .proof-page dd { margin: 0 0 12px; line-height: 1.65; }
+    @media (max-width: 540px) { .proof-page { padding: 22px 12px 36px; } .proof-page .proof-body { padding: 12px; } }
+    @media print {
+      .proof-page { max-width: none; padding: 0; }
+      .proof-page > section { margin-top: 18px; padding-top: 14px; }
+      .proof-page details, .proof-page .proof-body { break-inside: auto; }
+      .proof-page h2, .proof-page h3, .proof-page summary { break-after: avoid; }
+      .proof-page .proof-toc, .proof-page .back-link { display: none; }
+    }
+  </style>
 </head>
-<body class="proofs-body">
-  <a class="skip-link" href="#proof-content">Skip to the proofs</a>
+<body>
+  <a class="skip-link" href="#proofs">Skip to the proofs</a>
   <header class="site-header no-print">
     <div class="header-inner">
-      <a class="brand" href="./index.html" aria-label="Gaussian Integer Tutor, calculator">
-        <span class="brand-mark" aria-hidden="true">a+bi</span>
-        <span class="brand-name"><strong>Gaussian Integer</strong><small>Tutor</small></span>
-      </a>
-      <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
+      <a class="brand" href="./index.html">Gaussian Integer Tutor</a>
+      <nav aria-label="Main navigation">
         <a href="./index.html#calculator">Calculator</a>
-        <a href="./index.html#learn">Learn</a>
-        <a href="./proofs.html" aria-current="page">Proofs</a>
+        <a href="./index.html#learn">Learning notes</a>
         <a href="./index.html#practice">Practice</a>
-        <a href="./index.html#about">About</a>
+        <a href="#proof-sources">Sources</a>
       </nav>
     </div>
   </header>
 
-  <main id="proofs" class="page-shell proof-shell">
-    <div class="proof-layout">
-      <aside class="proof-sidebar" aria-label="Proof contents">
-        <details class="proof-contents" open>
-          <summary>On this page</summary>
+  <main id="proofs" class="proof-page">
+    <h1>Why the algorithms work</h1>
+    <p>These proofs follow the actual arithmetic in the tutor. The original GCD inputs are called \(\alpha\) and \(\beta\); the original factorization input is called \(\alpha\). They stay fixed while the algorithms update their intermediate values. Variables used for a single division are introduced separately.</p>
+    <p>A <strong>Gaussian integer</strong> is \(a + bi\) with integers \(a,b\) and \(i^{2} = -1\). The set of all Gaussian integers is \(\mathbb{Z}[i]\). We use ordinary integer arithmetic, the fact that a nonempty set of nonnegative integers has a least member, and elementary complex multiplication. Longer arguments can be expanded below. Printing this page includes all arguments; your open and closed sections are restored afterward.</p>
+
+    <div class="proof-reading-routes no-print" aria-label="Suggested reading routes">
+      <p><strong>For GCDs:</strong> read the <a href="#proof-background">definitions</a>, then <a href="#proof-division">division</a>, <a href="#proof-euclid">the Euclidean algorithm</a>, and <a href="#proof-bezout">Bézout coefficients</a>.</p>
+      <p><strong>For factorization:</strong> read the <a href="#proof-background">definitions</a>, then <a href="#proof-prime-property">the prime property</a>, <a href="#proof-prime-classification">the prime classification</a>, and <a href="#proof-factorization">the factorization algorithm</a>.</p>
+    </div>
+
+    <details id="proof-contents" class="proof-contents no-print">
+      <summary>All proof sections</summary>
     <nav class="proof-toc" aria-label="Contents of the proofs page">
+      <h2>Contents</h2>
       <p><a href="#proof-background">Start here: definitions, notation, and what a correctness proof must establish.</a></p>
-      <ol role="list">
+      <ol>
         <li><a href="#proof-norm">Norm and cancellation</a></li>
         <li><a href="#proof-units">Units and associates</a></li>
         <li><a href="#proof-division">Exact nearest rounding and division</a></li>
@@ -55,17 +97,7 @@
         <li><a href="#proof-exact-arithmetic">Exact calculations and approximate drawings</a></li>
       </ol>
     </nav>
-          <div class="proof-contents-footer"><a href="#proof-sources">Sources and references</a><a href="./index.html#calculator">Back to the calculator</a></div>
-        </details>
-      </aside>
-      <article id="proof-content" class="proof-page proof-article" tabindex="-1" aria-labelledby="proofs-title">
-        <header class="proof-intro">
-          <p class="eyebrow">THE MATHEMATICAL FOUNDATIONS</p>
-<h1 id="proofs-title">Why the algorithms work</h1>
-    <p>These proofs follow the actual arithmetic in the tutor. The original GCD inputs are called \(\alpha\) and \(\beta\); the original factorization input is called \(\alpha\). They stay fixed while the algorithms update their intermediate values. Variables used for a single division are introduced separately.</p>
-    <p>A <strong>Gaussian integer</strong> is \(a + bi\) with integers \(a,b\) and \(i^{2} = -1\). The set of all Gaussian integers is \(\mathbb{Z}[i]\). We use ordinary integer arithmetic, the fact that a nonempty set of nonnegative integers has a least member, and elementary complex multiplication. Longer arguments can be expanded below. Printing this page includes all proofs and expanded explanations.</p>
-        </header>
-
+    </details>
 
     <section id="proof-background" aria-labelledby="background-heading">
       <h2 id="background-heading">Background: the objects and the language of the proofs</h2>
@@ -121,6 +153,7 @@
           <p>The elementary integer facts needed for ordinary primes and Wilson's congruence are proved in <a href="#proof-integer-factors">Section 8</a> and <a href="#proof-sum-squares">Section 9</a>. Neither unique factorization in \(\mathbb{Z}[i]\) nor the sum-of-two-squares theorem is assumed as a starting fact.</p>
         </div>
       </details>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-norm" aria-labelledby="norm-heading">
@@ -139,12 +172,14 @@
 </p>
       <p>The two cross terms cancel. This same calculation works for real coordinates, so the formula also holds for arbitrary complex numbers when \(N(x + yi)\) means \(x^{2} + y^{2}\). We will use this extension for rational coordinates in the division proof.</p>
       <p><strong>Consequences.</strong> A product of two nonzero Gaussian integers is nonzero, since its norm is a product of positive integers. Thus cancellation is valid: if \(u \ne 0\) and \(uv = uw\), then \(u(v - w) = 0\) forces \(v = w\). Also, if \(v\) divides \(u\), meaning \(u = vh\) for some \(h \in \mathbb{Z}[i]\), then \(N(u) = N(v)N(h)\).</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-units" aria-labelledby="units-heading">
       <h2 id="units-heading">2. The only units are \(1\), \(-1\), \(i\), and \(-i\)</h2>
       <p>A <strong>unit</strong> is a Gaussian integer with a multiplicative inverse in \(\mathbb{Z}[i]\). If \(uv = 1\), norm multiplicativity gives \(N(u)N(v) = 1\). Both norms are nonnegative integers, so \(N(u) = 1\). The integer solutions of \(a^{2} + b^{2} = 1\) are \((\pm 1,0)\) and \((0,\pm 1)\).</p>
       <p>Conversely, \(1\) and \(-1\) are their own inverses, and \(i(-i) = 1\). This proves the claim. Two Gaussian integers are <strong>associates</strong> if one is a unit times the other. Multiplying by a unit changes neither the norm nor which Gaussian integers divide the number.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-division" aria-labelledby="division-heading">
@@ -196,6 +231,7 @@
 </p>
       <p>The last inequality uses \(v \ne 0\), so \(N(v) &gt; 0\). Norm multiplicativity applies to the rational complex number \(\frac{u}{v} - q\) by the extension proved in <a href="#proof-norm">Section 1</a>.</p>
       <p><strong>Why practice may accept a different quotient.</strong> The tutor's tie rule selects one repeatable answer. Euclidean division only requires the exact identity and \(N(r) &lt; N(v)\). Another quotient satisfying those requirements is mathematically valid, even if it was not produced by this particular nearest-rounding rule.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-euclid" aria-labelledby="euclid-heading">
@@ -216,6 +252,7 @@
       <p><strong>Common-divisor invariant.</strong> Whenever \(u = qv + r\), a Gaussian integer \(c\) divides both \(u,v\) exactly when it divides both \(v,r\). In one direction it divides \(r = u - qv\); in the other it divides \(u = qv + r\). Thus every update preserves precisely the same set of common divisors.</p>
       <p>If the original inputs are not both zero, the final pair is \((d_{\mathrm{raw}},0)\) with \(d_{\mathrm{raw}} \ne 0\). Its common divisors are exactly the divisors of \(d_{\mathrm{raw}}\). By the invariant, \(d_{\mathrm{raw}}\) divides both original inputs, and every original common divisor divides it. It is therefore a GCD. If \(\beta = 0\), the loop is already finished and \(\alpha\) itself is this last nonzero entry.</p>
       <p>A nonzero common divisor has norm at most \(N(d_{\mathrm{raw}})\), because it divides \(d_{\mathrm{raw}}\). This also connects the divisibility definition to the familiar idea of a common divisor of maximal norm.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-bezout" aria-labelledby="bezout-heading">
@@ -253,6 +290,7 @@
 </p>
       <p>Induction proves the identity at every step, including the last nonzero entry. Its coefficients give \(d_{\mathrm{raw}} = s_{\mathrm{raw}}\alpha + t_{\mathrm{raw}}\beta\). The engine computes both new coefficients before replacing the old pairs, exactly as this recurrence requires.</p>
       <p><strong>Why the certificate check is enough.</strong> Suppose some proposed \(d,s,t\) satisfy \(d = s\alpha + t\beta\), and \(d\) divides both inputs. Every common divisor of \(\alpha ,\beta\) divides their combination \(d\), so these three checks prove that \(d\) is a GCD. The identity alone is insufficient: for ordinary integer inputs \(2,3\), the combination \(2 + 3 = 5\) does not make \(5\) a common divisor.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-normalization" aria-labelledby="normalization-heading">
@@ -270,6 +308,7 @@
 \]
 </p>
       <p>This explains why <em>both</em> coefficients change with the GCD. If two nonzero numbers are GCDs, each divides the other. Writing \(d^{\prime} = hd\) and \(d = kd^{\prime}\), cancellation gives \(kh = 1\); hence they are associates and have the same canonical representative. Zero is handled separately in <a href="#proof-boundaries">Section 13</a>.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-prime-property" aria-labelledby="prime-property-heading">
@@ -290,6 +329,7 @@
           <p>This proves existence without assuming the classification of Gaussian primes or the correctness of the tutor's factorization routine. In particular, every nonzero nonunit has a prime divisor, by the preceding proof.</p>
         </div>
       </details>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-integer-factors" aria-labelledby="integer-factors-heading">
@@ -311,12 +351,13 @@ N(\alpha)=\bigl(\text{product of the recorded integer factors}\bigr)\times M.
 </p>
       <p><strong>Why recorded factors are prime.</strong> Before a trial value is reached, all smaller prime divisors have been removed completely. A composite trial value cannot divide the remaining \(M\), since one of its smaller prime factors would then still divide \(M\). Thus every value actually recorded is prime, even though the loop also passes over odd composite trial values.</p>
       <p><strong>Why stopping is valid.</strong> The loop stops once the square of the next trial value exceeds the current \(M\). If the remaining \(M &gt; 1\) were composite, it would have a prime divisor at most \(\sqrt{M}\), smaller than that trial value and already removed. This is impossible. So the final residual is either \(1\) or a prime, which is recorded. The product identity then supplies a complete rational-prime factorization of \(N(\alpha )\). The loops are finite because trial values increase and every successful division decreases a positive integer.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-prime-classification" aria-labelledby="classification-heading">
       <h2 id="classification-heading">9. Which rational primes split in \(\mathbb{Z}[i]\)?</h2>
       <p>The following three cases give all Gaussian primes up to associates. Here \(p\) is an ordinary positive prime.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Gaussian prime candidates; scroll horizontally if necessary">
+      <div class="table-scroll">
         <table>
           <caption>Candidate Gaussian primes used by the tutor</caption>
           <thead><tr><th scope="col">Rational prime</th><th scope="col">Factorization in \(\mathbb{Z}[i]\)</th><th scope="col">Canonical candidates tested</th></tr></thead>
@@ -453,6 +494,7 @@ t-i=Ap(t-i)+B(t^2+1).
 
         <p class="source-note">Further reference: Keith Conrad, <a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf">The Gaussian Integers</a>, §9, Theorems 9.7 and 9.9 (pp. 32–33); the coordinate criterion is discussed immediately after Theorem 9.9. The expanded argument here makes both directions explicit using the norm and prime-factor foundations established on this page.</p>
       </section>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-sum-search" aria-labelledby="sum-search-heading">
@@ -468,6 +510,7 @@ t-i=Ap(t-i)+B(t^2+1).
       <p>Initialize the two search values by \(u = 1\) and \(v = \left\lfloor \sqrt{p - 1}\right\rfloor\). A representation with ordered positive coordinates \(x \le y\) must have \(y^{2} \le p - 1\). Thus every possible ordered representation initially lies in the region \(u \le x \le y \le v\).</p>
       <p>At each step compare \(u^{2} + v^{2}\) with \(p\). If they are equal, return \(u + vi\). If the sum is smaller, no remaining solution can have \(x = u\): even its largest permitted second coordinate \(y = v\) gives too small a sum. Increase \(u\) by \(1\). If the sum is larger, no remaining solution can have \(y = v\): even its smallest permitted first coordinate \(x = u\) gives too large a sum. Decrease \(v\) by \(1\).</p>
       <p>Each unsuccessful step removes only possibilities proved impossible and decreases \(v - u + 1\). The search is finite. If it ended with \(u &gt; v\) without a match, it would have ruled out every ordered positive representation, contradicting <a href="#proof-sum-squares">the existence proof in Section 9</a>. It must therefore return a representation.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-factorization" aria-labelledby="factorization-heading">
@@ -509,6 +552,7 @@ t-i=Ap(t-i)+B(t^2+1).
 </p>
       <p>The exponents count successful <em>Gaussian</em> divisions. The exponents in the factorization of \(N(\alpha )\) are not copied into this output. In particular, two primes above the same split rational prime can occur with different exponents.</p>
       <p>Normalizing a candidate changes it by a unit. Exact division by the normalized candidate leaves the corresponding compensating unit in the residual, so the final leading unit records every such adjustment. For example, the canonical factors above \(5\) are \(1 + 2i\) and \(2 + i\), and \(5 = -i(1 + 2i)(2 + i)\). Dropping the unit would change the answer. The engine finally reconstructs the product and checks exact equality with \(\alpha\).</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-uniqueness" aria-labelledby="uniqueness-heading">
@@ -517,6 +561,7 @@ t-i=Ap(t-i)+B(t^2+1).
       <p><strong>Proof.</strong> Existence was proved by norm descent, and the implemented algorithm was just shown to produce such a factorization. Suppose two prime factorizations represent the same nonzero number. A prime on the first side divides the product on the second. It cannot divide the second side's unit, because its norm is greater than \(1\). Repeated use of the prime property makes it divide one of the second side's prime factors. Since that factor is irreducible, the two prime factors are associates.</p>
       <p>Move the matching factor to the front, absorb its unit multiplier into the leading unit, and cancel the common nonzero prime. Repeat this argument on the shorter products. If one side ran out of prime factors first, a unit would equal a product containing a nonunit prime, which is impossible on taking norms. Thus all prime factors match, with multiplicity. This finite induction proves uniqueness. After every prime is replaced by its canonical associate, the multiset of displayed primes is unique; the exact product identity also determines the remaining leading unit.</p>
       <p>The logical source of uniqueness is the Euclidean algorithm's Bézout identity, which proved the prime property in <a href="#proof-prime-property">Section 7</a>. Uniqueness was not assumed to justify the sum-of-squares search or the trial-division routine.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-boundaries" aria-labelledby="boundaries-heading">
@@ -529,6 +574,7 @@ t-i=Ap(t-i)+B(t^2+1).
         <li><strong>Factoring a unit:</strong> its norm is \(1\), the rational-prime list is empty, and no Gaussian factors are removed. The original unit is retained. The empty prime product is defined to be \(1\).</li>
         <li><strong>Input limits:</strong> the interface currently accepts at most \(100\) decimal digits per GCD coordinate and limits each factorization coordinate to absolute value at most \(1{,}000{,}000\). These are implementation limits; they are not exceptions to the mathematical theorems.</li>
       </ul>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-exact-arithmetic" aria-labelledby="exact-heading">
@@ -536,6 +582,7 @@ t-i=Ap(t-i)+B(t^2+1).
       <p>The arithmetic engine stores Gaussian coordinates as JavaScript BigInts. Products, sums, norms, quotient numerators, integer remainder tests, rounding decisions, Bézout coefficients, and reconstruction checks use integer operations. Rational coordinates are kept as exact numerators and denominators. The algorithm does not convert them to rounded decimals to decide a quotient or a factor.</p>
       <p>The lattice picture illustrates the two offsets from the chosen quotient. Its pixel positions use bounded numerical approximations of those offsets. The displayed exact fractions and all mathematical decisions still come from integer arithmetic. A point's position on a finite-resolution screen is therefore an illustration of the division proof, not the evidence used to certify the calculation.</p>
       <p>These mathematical proofs explain the specified algorithms. The project's separate automated checks exercise their implementation, including negative coordinates, halfway ties, zero cases, and reconstruction identities.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
 
     <section id="proof-sources" aria-labelledby="sources-heading">
@@ -546,16 +593,8 @@ t-i=Ap(t-i)+B(t^2+1).
         <li>The project also follows the supplied abstract algebra materials named in <a href="./index.html#about">the calculator's About section</a>: Lectures 15 (Gaussian integers), 20 (Euclidean domains), and 21 (unique factorization), together with Homework 7, Quiz 4, and the Midterm 2 preparation sheet. Those materials provide the course context and examples; the expanded proofs here explain the tutor's chosen procedures.</li>
       </ul>
       <p class="source-note">The examples used inside these proofs illustrate the stated arguments. No additional course exercise numbers or page references are asserted here.</p>
-      <p class="back-link"><a href="#proofs">Back to the contents</a> · <a href="./index.html#calculator">Return to the calculator</a></p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to the contents</a> · <a href="./index.html#calculator">Return to the calculator</a></p>
     </section>
-      </article>
-    </div>
   </main>
-  <footer class="site-footer no-print">
-    <div class="page-shell footer-inner">
-      <div><strong>Gaussian Integer Tutor</strong><p>Understand the step. Check the result.</p></div>
-      <nav aria-label="Footer navigation"><a href="./index.html#calculator">Calculator</a><a href="#proof-sources">Sources</a><a href="#proofs">Back to top</a></nav>
-    </div>
-  </footer>
 </body>
 </html>

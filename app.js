@@ -85,6 +85,7 @@ function resetResult() {
   $('result-content').hidden = true;
   $('empty-result').hidden = false;
   $('lattice-panel').hidden = true;
+  $('lattice-disclosure').hidden = true;
   $('copy-fallback').hidden = true;
   $('export-status').textContent = '';
   $('result-stale').hidden = true;
@@ -104,6 +105,9 @@ function setMode(mode) {
   $('mode-description').textContent = mode === 'gcd'
     ? 'Enter two Gaussian integers. Find a greatest common divisor and coefficients that certify it.'
     : 'Enter one nonzero Gaussian integer. Find its prime factors, leading unit, and exact division steps.';
+  setRichText($('symbol-key'), mode === 'gcd'
+    ? `${M('\\alpha')} and ${M('\\beta')} always mean your original inputs. In each division, ${M('q')} is the chosen quotient and ${M('r')} is the remainder.`
+    : `${M('\\alpha')} always means your original input. The current unfactored part changes after each exact division.`);
   setRichText($('input-limit'), mode === 'gcd'
     ? 'GCD: at most 100 decimal digits in each coordinate.'
     : `Factorization: ${M('|a|')} and ${M('|b|')} must each be at most 1,000,000.`);
@@ -159,8 +163,7 @@ function makeWorker() {
         .map(id => $(id).value.trim()).join('|');
       $('result-title').focus({ preventScroll: true });
       const resultTop = $('result-panel').getBoundingClientRect().top;
-      const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
-      if (resultTop < headerBottom + 16 || resultTop > window.innerHeight * .65) {
+      if (resultTop < 16 || resultTop > window.innerHeight * .65) {
         $('result-panel').scrollIntoView({ behavior: 'auto', block: 'start' });
       }
     } catch (error) {
@@ -234,6 +237,8 @@ function renderResult() {
   $('result-title').textContent = operation === 'gcd' ? 'Greatest common divisor' : 'Prime factorization';
   $('certificate-disclosure').open = false;
   $('overview-disclosure').open = false;
+  $('lattice-disclosure').open = false;
+  $('step-options').open = false;
   $('certificate-summary').textContent = operation === 'gcd' ? 'Verify the GCD and Bézout identity' : 'Verify the factorization';
   $('overview-summary').textContent = operation === 'gcd' ? 'How the Bézout coefficients are found' : 'How the Gaussian prime candidates are chosen';
   $('overview-hint').textContent = operation === 'gcd' ? 'Update rule and complete coefficient table' : 'Norm factorization, prime tests, and exact divisibility';
@@ -284,6 +289,8 @@ function renderResult() {
     option.value = String(index); stepSelect.append(option);
   });
   $('step-selector').hidden = result.steps.length === 0;
+  $('step-options').hidden = result.steps.length === 0;
+  $('trace-controls-help').hidden = result.steps.length === 0;
   renderTrace();
 }
 function renderPrimeCases(result) {
@@ -304,7 +311,7 @@ function renderTrace(remember = true) {
   $('trace-progress').textContent = !total ? 'No division steps are needed for this input.'
     : state.shown === 0 ? `${total} steps available. Choose Next step to begin.`
     : state.showAll ? `All ${total} steps shown.${operation === 'gcd' ? ` The lattice follows selected step ${state.selected+1}.` : ''}`
-    : `Step ${state.selected+1} of ${total}. Open any explanation below for the full arithmetic, strategy, and justification.`;
+    : `Step ${state.selected+1} of ${total}.`;
   $('previous-step').disabled = !total || !state.shown || state.selected === 0;
   $('next-step').disabled = !total || (state.shown > 0 && state.selected >= total-1);
   $('all-steps').disabled = !total || state.showAll;
@@ -331,6 +338,7 @@ function renderTrace(remember = true) {
       inspect.setAttribute('aria-label', `Explain this quotient on the lattice, division step ${i + 1}`);
       inspect.addEventListener('click', () => {
         state.selected = i; renderTrace();
+        $('lattice-disclosure').open = true;
         $('lattice-title').focus({ preventScroll: true });
         const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
         $('lattice-panel').scrollIntoView({ behavior, block: 'nearest' });
@@ -348,9 +356,13 @@ function renderTrace(remember = true) {
   }
   if (operation === 'gcd' && state.shown > 0) {
     renderLattice(result.steps[state.selected], state.selected);
-  } else $('lattice-panel').hidden = true;
+  } else {
+    $('lattice-panel').hidden = true;
+    $('lattice-disclosure').hidden = true;
+  }
 }
 function renderLattice(step, index) {
+  $('lattice-disclosure').hidden = false;
   $('lattice-panel').hidden = false;
   renderQuotientDiagram({host: $('lattice-drawing'), title: $('lattice-title'),
     equation: $('lattice-equation'), explanation: $('lattice-explanation'),
@@ -454,8 +466,9 @@ $('lattice-view').addEventListener('change', () => {
 let lastLatticeWidth = 0;
 const latticeResizeObserver = new ResizeObserver(entries => {
   const width = entries[0].contentRect.width;
-  if (width > 0 && width !== lastLatticeWidth) {
-    lastLatticeWidth = width;
+  const widthChanged = width !== lastLatticeWidth;
+  lastLatticeWidth = width;
+  if (width > 0 && widthChanged) {
     if (state.last?.operation === 'gcd' && state.shown > 0)
       renderLattice(state.last.result.steps[state.selected], state.selected);
   }
