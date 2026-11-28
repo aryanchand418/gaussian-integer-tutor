@@ -3,24 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Learn Gaussian integer factorization and the Euclidean algorithm with exact calculations, worked steps, Bézout certificates, and practice.">
+  <meta name="description" content="Learn Gaussian integer factorization, division and unit-subtraction GCD methods, with exact worked steps, Bézout coefficients, proofs, and practice.">
   <meta name="theme-color" content="#ffffff">
   <!-- EDIT SITE TITLE HERE. -->
   <title>Gaussian Integer Tutor (created by Aryan Chand)</title>
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./katex.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./math-bootstrap.js"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./site-ui.js"></script>
+  <link rel="stylesheet" href="./theme.css">
 </head>
 <body>
   <a class="skip-link" href="#calculator">Skip to calculator</a>
   <header class="site-header no-print">
     <div class="header-inner">
+      <div class="header-top">
       <a class="brand" href="#top" aria-label="Gaussian Integer Tutor, top of page">
         <span class="brand-mark" aria-hidden="true">a<span>+</span>bi</span>
         <span>Gaussian Integer Tutor</span>
       </a>
+      <div class="theme-controls" data-theme-controls hidden>
+        <span class="theme-label" id="theme-label">Theme</span>
+        <div class="theme-options" role="group" aria-labelledby="theme-label">
+          <button class="theme-choice" type="button" data-theme-choice="light" aria-label="Light mode" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            <span>Light</span><span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-choice" type="button" data-theme-choice="dark" aria-label="Dark mode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5 9 9 0 1 0 20.5 14.5Z"/></svg>
+            <span>Dark</span><span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+      </div>
       <nav aria-label="Main navigation">
         <a href="#calculator">Calculate</a>
         <a href="#learn">Learn &amp; Understand</a>
@@ -57,6 +74,7 @@
         <div class="notation-body">
         <p>A <strong>Gaussian integer</strong> is \(a+bi\), where \(a\) and \(b\) are integers and \(i^2=-1\). New to this notation? Read the <a href="./proofs.html#proof-background">background definitions before calculating</a>.</p>
         <div id="gcd-notation">
+        <div id="division-notation">
           <p><strong>\(\alpha\) and \(\beta\) are your original inputs.</strong> They stay fixed, including in every Bézout identity. The first division uses \(\alpha\) as the current dividend and \(\beta\) as the current divisor.</p>
           <p class="equation">\[\text{current dividend}=q\cdot\text{current divisor}+r\]</p>
           <ul>
@@ -64,6 +82,13 @@
             <li>For the next division, the previous divisor becomes the new dividend, and \(r\) becomes the new divisor.</li>
             <li>Stop when the current divisor is zero. Every division that is performed has a nonzero divisor.</li>
           </ul>
+        </div>
+        <div id="subtraction-notation" hidden>
+          <p><strong>\(\alpha\) and \(\beta\) are your original inputs.</strong> They stay fixed. The two changing row values are \(A\) and \(B\), initially \(A=\alpha\) and \(B=\beta\). The norm \(N(a+bi)=a^2+b^2\) measures squared magnitude.</p>
+          <p>Choose the nonzero row of larger norm. Subtract one unit multiple of the other row, choosing from \(\varepsilon\in\{1,i,-1,-i\}\) to minimize the new norm. At equal row norms the tutor chooses \(A\); at equal minimum candidate norms it uses the first unit in the listed order.</p>
+          <p>Update that row’s Bézout coefficients by the same subtraction. Compare the two new row norms and repeat until one row is zero. This method uses unit subtractions; it does not round a complex quotient.</p>
+          <p>Source: Lecture 15, “Number theory in the Gaussian integers,” pages 5–6. <a href="./proofs.html#proof-subtraction">Read the complete correctness proof</a>.</p>
+        </div>
         </div>
         <div id="factor-notation" hidden>
           <p><strong>Factorization uses one original input, \(\alpha\).</strong> It stays fixed while the current unfactored part changes. The norm \(N(\alpha)\) supplies the ordinary primes from which Gaussian prime candidates are built.</p>
@@ -80,6 +105,14 @@
           </div>
           <form id="calculator-form" novalidate>
             <p id="mode-description" class="help">Enter two Gaussian integers. Find a greatest common divisor and coefficients that certify it.</p>
+            <div id="gcd-method-picker" class="gcd-method-picker">
+              <label for="gcd-method">GCD method</label>
+              <select id="gcd-method" aria-describedby="gcd-method-help">
+                <option value="division">Division &amp; rounding</option>
+                <option value="subtraction">Lecture method: unit subtraction</option>
+              </select>
+              <p id="gcd-method-help" class="help">Choose either method and follow every calculation in order.</p>
+            </div>
             <p id="symbol-key" class="symbol-key"></p>
             <p id="coordinate-hint" class="input-hint">Signed whole numbers only, such as 35 or −12. Type a normal minus sign (-); no decimals or expressions.</p>
             <fieldset id="alpha-fieldset">
@@ -104,6 +137,7 @@
             </div>
             <p id="calculation-status" class="status-line" role="status" aria-live="polite" aria-atomic="true">Ready when you are.</p>
             <div id="calculation-error" class="callout error" tabindex="-1" hidden></div>
+            <button id="division-retry" type="button" class="btn btn-secondary" hidden>Use division &amp; rounding instead</button>
           </form>
           <details class="example-picker">
             <summary>Try a worked example</summary>
@@ -233,6 +267,9 @@
           <p>The original inputs are \(\alpha\) and \(\beta\). A <strong>greatest common divisor</strong> \(d\) divides both inputs, and every common divisor of the inputs divides \(d\). “Greatest” refers to this divisibility property; it does not order complex numbers by size.</p>
           <p><strong>Bézout coefficients</strong> are Gaussian integers \(s,t\) satisfying \(s\alpha+t\beta=d\). The original inputs stay fixed throughout the calculation, even when the current dividend and divisor change.</p>
         </div>
+        <p class="method-links"><strong>Choose a method:</strong> <a href="#learn-gcd-division">A · Division &amp; rounding</a> <a href="#learn-gcd-subtraction">B · Lecture unit subtraction</a></p>
+        <section id="learn-gcd-division" aria-labelledby="division-method-heading">
+        <h4 id="division-method-heading">Method A · Division and rounding</h4>
         <ol class="learning-sequence">
           <li><h4>Initialize the two coefficient rows.</h4><p>The first dividend is \(\alpha=1\alpha+0\beta\); the first divisor is \(\beta=0\alpha+1\beta\). Thus the initial coefficient pairs are \((1,0)\) and \((0,1)\). If the divisor is already zero, skip division and proceed to the stopping step.</p></li>
           <li><h4>Divide, then round each coordinate.</h4><p>Divide the current dividend by the nonzero current divisor as complex numbers. Round the real and imaginary coordinates separately to their nearest integers; together they form the Gaussian quotient \(q\). Compare the exact distances to the two neighboring integers. For instance, \(-8/5\) is closer to \(-2\), while \(-7/5\) is closer to \(-1\).</p><p>At an exact halfway tie, the tutor chooses the larger integer: \(1/2\) rounds to \(1\), and \(-1/2\) rounds to \(0\). Both choices at a tie are mathematically valid; this rule makes the displayed calculation consistent.</p></li>
@@ -244,6 +281,25 @@
         <p><strong>Reading the lattice:</strong> the filled dot marks \(q\), the open circle marks the unrounded complex quotient, and each grid point is a Gaussian integer. The shaded square extends one half unit in each coordinate from \(q\). The directed displacement from \(q\) to the unrounded quotient is the complex rounding error \(u/v-q\); multiplying that error by the current divisor gives the remainder. The actual-coordinate view uses the usual complex coordinates, while the offset view measures from \(q\).</p>
         <p class="proof-link"><a href="./proofs.html#proof-division">Rounding and division proof</a> · <a href="./proofs.html#proof-euclid">GCD correctness proof</a> · <a href="./proofs.html#proof-bezout">Bézout recurrence proof</a> · <a href="./proofs.html#proof-normalization">Normalization proof</a></p>
         <p class="help">Practice accepts other valid quotients and Bézout coefficients. A division answer must satisfy the division identity and the strictly smaller remainder-norm condition.</p>
+        </section>
+        <section id="learn-gcd-subtraction" aria-labelledby="learn-subtraction-heading">
+  <h4 id="learn-subtraction-heading">Method B · Lecture unit subtraction</h4>
+  <p class="source-note">Source: Lecture 15, <em>Number theory in the Gaussian integers</em>, pp. 5–6.</p>
+  <p class="content-definition"><strong>Notation.</strong> The original inputs \(\alpha,\beta\) stay fixed. Start the changing rows at \(A=\alpha\), \(B=\beta\), with coefficient pairs \((1,0)\), \((0,1)\). Every row records its own identity \(A=s_A\alpha+t_A\beta\) or \(B=s_B\alpha+t_B\beta\).</p>
+  <ol class="learning-sequence">
+    <li>If exactly one row is zero, the other is the raw GCD; no subtraction is needed. If both are zero, use the convention \(d=0\), \((s,t)=(1,0)\).</li>
+    <li>Otherwise choose the row with larger norm; the tutor chooses \(A\) when the norms are equal.</li>
+    <li>For each unit \(\varepsilon\in\{1,i,-1,-i\}\), compute the selected row minus \(\varepsilon\) times the other row. Compare the four candidate norms and keep a minimum. At least one candidate strictly decreases the selected row's norm. The new norm need not be smaller than the other row's norm; compare it with the selected row's own previous norm.</li>
+    <li>Apply the same subtraction to both of that row's coefficients. If row \(A\) is selected, then
+      \[A_{\mathrm{new}}=A-\varepsilon B=(s_A-\varepsilon s_B)\alpha+(t_A-\varepsilon t_B)\beta.\]
+      Record \(s_{A,\mathrm{new}}=s_A-\varepsilon s_B\) and \(t_{A,\mathrm{new}}=t_A-\varepsilon t_B\). If row \(B\) is selected, interchange the row labels in these formulas. The unchanged row keeps its value and coefficients. Compare the new row norms and repeat.</li>
+    <li>When a row becomes zero, normalize the surviving row and its coefficients by the same unit. Verify the Bézout identity and divisibility of both original inputs.</li>
+  </ol>
+  <p class="content-strategy"><strong>When is it useful?</strong> Unit subtraction can make short hand calculations when a small addition, subtraction, or quarter-turn creates a helpful cancellation. If the row sizes differ greatly, the quotient method can combine many such subtractions in one division step.</p>
+  <p class="content-proof"><strong>Why it works.</strong> Each update preserves the common divisors and the row's Bézout identity, while strictly decreasing \(N(A)+N(B)\). This nonnegative integer cannot decrease forever. At termination the surviving row satisfies both defining properties of a GCD. <a href="./proofs.html#proof-subtraction">Read the complete proof, including the equal-norm case and the six-step lecture example.</a></p>
+  <p>The tutor uses the unit order \(1,i,-1,-i\) to resolve equal candidate norms and displays at most \(200\) updates. If a longer trace is needed, it explains the limit and lets you select division; it does not report a partial row as a final answer.</p>
+</section>
+
         <p class="back-link"><a href="#learn">Back to the learning paths</a> · <a href="#calculator">Try the calculator</a></p>
       </section>
 
@@ -309,7 +365,7 @@
         <p>Course examples follow the supplied abstract algebra materials: Lectures 15, 20, and 21, Homework 7, Quiz 4, and the Midterm 2 preparation sheet.</p>
         <p><a href="./gaussian.js">Read the arithmetic engine</a></p>
       </div>
-      <div class="about-conventions"><h3>Conventions &amp; limits</h3><ul><li>Signed decimal integer coordinates; at most 100 digits for GCD.</li><li>Factorization: each coordinate has absolute value at most \(1{,}000{,}000\).</li><li>\(\gcd(0,0)=0\) is an explicit display convention.</li><li>Zero has no factorization into Gaussian primes.</li><li>A unit has an empty prime product, with the unit retained.</li><li>Practice covers norms, division, and Bézout certificates.</li></ul></div>
+      <div class="about-conventions"><h3>Conventions &amp; limits</h3><ul><li>Signed decimal integer coordinates; at most 100 digits for GCD.</li><li>Lecture unit-subtraction mode shows at most 200 subtractions. Longer runs stop without an answer and offer the division method.</li><li>Factorization: each coordinate has absolute value at most \(1{,}000{,}000\).</li><li>\(\gcd(0,0)=0\) is an explicit display convention.</li><li>Zero has no factorization into Gaussian primes.</li><li>A unit has an empty prime product, with the unit retained.</li><li>Practice covers norms, Euclidean division, and Bézout certificates. The calculator’s method selector does not change these practice questions.</li></ul></div>
     </section>
   </main>
   <footer class="site-footer"><div class="page-shell"><span>Gaussian Integer Tutor</span><span>Understand the step. Check the result.</span></div></footer>

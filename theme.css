@@ -1,0 +1,181 @@
+/* Appearance only. Light mode retains the book-matched learning colors.
+   Dark mode uses the same meanings with subdued backgrounds. */
+:root {
+  --surface-subtle: #fafafa;
+  --surface-inset: #f6f6f6;
+  --surface-equation: #f7f8fa;
+  --surface-field: #ffffff;
+  --control-bg: #eeeeee;
+  --control-quiet: #f5f5f5;
+  --control-primary: #e5e5e5;
+  --control-hover: #dddddd;
+  --control-selected: #dce7f5;
+  --control-selected-hover: #cedef1;
+  --control-border: #888888;
+  --control-strong-border: #666666;
+  --disabled-text: #666666;
+  --rule-strong: #888888;
+  --line-light: #cccccc;
+  --line-subtle: #dddddd;
+  --teaching-rule: #999999;
+  --calculation-rule: #a6b4c2;
+  --reference-rule: #8093a4;
+  --route-ink: #444444;
+  --stage-ink: #414d5b;
+  --sequence-ink: #324d67;
+  --focus: #174a8b;
+  --error-bg: #fff5f5;
+  --error-field: #fff6f6;
+  --error-ink: #811c1c;
+  --error-border: #b66b6b;
+  --definition-border: var(--book-border);
+  --definition-heading: var(--book-heading);
+  --theorem-border: var(--book-border);
+  --theorem-heading: var(--book-heading);
+  --selection-bg: #d5e4fb;
+  --selection-ink: #12243a;
+  --lattice-cell: #e3f0e9;
+  --lattice-cell-border: #4b8062;
+  --lattice-border: #b9b9b9;
+  --lattice-axis: #777777;
+  --lattice-grid: #d8d8d8;
+  --lattice-dot: #777777;
+  --lattice-exact: #a24724;
+  --lattice-quotient: #126e72;
+}
+
+/* Screen-only: a saved dark preference must never darken printed proofs. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e3e7ed;
+    --muted: #bac3ce;
+    --accent: #9fc7fa;
+    --accent-dark: #c4ddff;
+    --blue: #9fc7fa;
+    --paper: #181c22;
+    --card: #202630;
+    --line: #566274;
+    --soft: #252c36;
+    --soft-blue: #273445;
+    --surface-subtle: #222933;
+    --surface-inset: #272f3a;
+    --surface-equation: #1c222b;
+    --surface-field: #191f27;
+    --control-bg: #303a47;
+    --control-quiet: #272f3a;
+    --control-primary: #354252;
+    --control-hover: #3a4859;
+    --control-selected: #2b4058;
+    --control-selected-hover: #344e6a;
+    --control-border: #8c9aab;
+    --control-strong-border: #a8b4c3;
+    --disabled-text: #b0bac7;
+    --rule-strong: #778698;
+    --line-light: #4b586a;
+    --line-subtle: #465264;
+    --teaching-rule: #7c8c9f;
+    --calculation-rule: #8397b0;
+    --reference-rule: #8397b0;
+    --route-ink: #c5ced9;
+    --stage-ink: #c0cddc;
+    --sequence-ink: #b8cfea;
+    --focus: #b5d5ff;
+    --error: #ffb4a9;
+    --error-bg: #3b262b;
+    --error-field: #35242a;
+    --error-ink: #ffc4bb;
+    --error-border: #c78d86;
+    --success: #b8dfc1;
+    --definition-bg: #302d21;
+    --definition-header: #413a23;
+    --definition-border: #9c8b52;
+    --definition-heading: #f2e3a8;
+    --theorem-bg: #202c3c;
+    --theorem-header: #293e59;
+    --theorem-border: #7696bd;
+    --theorem-heading: #d0e3ff;
+    --proof-bg: #233128;
+    --proof-header: #2a4031;
+    --proof-border: #81a78c;
+    --proof-heading: #c5e5cd;
+    --strategy-bg: #302a3e;
+    --strategy-header: #40354f;
+    --strategy-border: #a690c0;
+    --strategy-heading: #e6d5fa;
+    --selection-bg: #415d7e;
+    --selection-ink: #ffffff;
+    --lattice-cell: #293d35;
+    --lattice-cell-border: #98c5a6;
+    --lattice-border: #778698;
+    --lattice-axis: #9baabd;
+    --lattice-grid: #4b586a;
+    --lattice-dot: #a7b3c2;
+    --lattice-exact: #f3b58c;
+    --lattice-quotient: #8ad9d4;
+  }
+}
+
+/* One compact control; text, a check mark, and a border identify the choice. */
+.header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
+.header-top .brand { min-width: 0; }
+.theme-controls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+.theme-label { color: var(--muted); font-size: .875rem; }
+.theme-options { display: inline-flex; gap: 4px; padding: 3px; background: var(--paper); border: 1px solid var(--control-border); border-radius: 6px; }
+.theme-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .9375rem;
+  line-height: 1.25;
+  font-weight: bold;
+}
+.theme-choice svg { width: 18px; height: 18px; flex: none; }
+.theme-choice .theme-check { width: 1em; visibility: hidden; font-size: .9em; }
+.theme-choice[aria-pressed="true"] { background: var(--control-selected); border-color: var(--accent); }
+.theme-choice[aria-pressed="true"] .theme-check { visibility: visible; }
+.theme-choice:hover { background: var(--control-hover); }
+.theme-choice[aria-pressed="true"]:hover { background: var(--control-selected-hover); }
+.theme-choice:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+::selection { background: var(--selection-bg); color: var(--selection-ink); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+
+@media (max-width: 600px) {
+  .header-top { align-items: flex-start; gap: 12px; }
+  .theme-controls { flex-basis: 100%; }
+}
+@media (forced-colors: active) {
+  .theme-options { border-color: ButtonText; }
+  .theme-choice { color: ButtonText; }
+  .theme-choice[aria-pressed="true"] { border-color: Highlight; }
+  .theme-choice:focus-visible { outline-color: Highlight; }
+}
+@media print {
+  :root {
+    color-scheme: light;
+    --ink: #000000;
+    --muted: #333333;
+    --accent: #000000;
+    --accent-dark: #000000;
+    --success: #000000;
+    --error: #000000;
+    --paper: #ffffff;
+    --card: #ffffff;
+    --soft: #ffffff;
+    --surface-subtle: #ffffff;
+    --surface-inset: #ffffff;
+    --surface-equation: #ffffff;
+    --proof-heading: #000000;
+    --strategy-heading: #000000;
+    --definition-heading: #000000;
+    --theorem-heading: #000000;
+  }
+  .theme-controls { display: none !important; }
+}

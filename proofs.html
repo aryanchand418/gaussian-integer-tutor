@@ -4,18 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Proofs of Gaussian integer division, the extended Euclidean algorithm, canonical normalization, and the tutor's exact prime factorization algorithm.">
+  <meta name="theme-color" content="#ffffff">
   <title>Definitions &amp; Proofs · Gaussian Integer Tutor</title>
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./katex.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./math-bootstrap.js"></script>
   <script type="module" src="./site-ui.js"></script>
   <link rel="stylesheet" href="./proofs.css">
+  <link rel="stylesheet" href="./theme.css">
 </head>
 <body>
   <a class="skip-link" href="#proofs">Skip to definitions and proofs</a>
   <header class="site-header no-print">
     <div class="header-inner">
+      <div class="header-top">
       <a class="brand" href="./index.html">Gaussian Integer Tutor</a>
+      <div class="theme-controls" data-theme-controls hidden>
+        <span class="theme-label" id="theme-label">Theme</span>
+        <div class="theme-options" role="group" aria-labelledby="theme-label">
+          <button class="theme-choice" type="button" data-theme-choice="light" aria-label="Light mode" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            <span>Light</span><span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-choice" type="button" data-theme-choice="dark" aria-label="Dark mode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5 9 9 0 1 0 20.5 14.5Z"/></svg>
+            <span>Dark</span><span class="theme-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
+      </div>
       <nav aria-label="Main navigation"><a href="./index.html#calculator">Calculate</a>
 <a href="./index.html#learn">Learn &amp; Understand</a>
 <a href="./proofs.html" aria-current="page">Definitions &amp; Proofs</a>
@@ -50,7 +68,8 @@
 <li><a href="#proof-euclid">Euclidean algorithm and its stopping rule</a></li>
 <li><a href="#proof-bezout">Bézout coefficient updates</a></li>
 <li><a href="#proof-normalization">Normalization by a unit</a></li>
-</ol></section>
+</ol>
+<p class="contents-shortcut"><a href="#proof-subtraction">6A. Lecture method: unit subtraction</a></p></section>
 <section aria-labelledby="contents-factor"><h3 id="contents-factor">C. Factorization</h3>
 <ol start="7">
 <li><a href="#proof-prime-property">Prime factors and existence</a></li>
@@ -172,7 +191,7 @@
     </section>
 
     </section><section id="reference-gcd" class="reference-part" aria-labelledby="reference-gcd-heading"><header class="reference-part-heading"><h2 id="reference-gcd-heading">Part B · GCD &amp; Bézout</h2>
-<p>Read in this order: divide with a smaller remainder, repeat until the remainder is zero, track the coefficient pairs, then normalize and verify the result.</p>
+<p>For the quotient method, read Sections 3–6 in order: divide with a smaller remainder, repeat, track the coefficient pairs, then normalize. For the lecture’s alternative method, read <a href="#proof-subtraction">Section 6A: unit subtraction</a>. Both methods keep the original inputs fixed, produce Bézout coefficients, and use the same final normalization.</p>
 <p class="part-links no-print"><a href="#proof-contents">Contents</a> · <a href="./index.html#calculator">Return to calculator</a></p></header><section id="proof-division" aria-labelledby="division-heading" class="proof-section">
       <h3 id="division-heading">3. Nearest rounding gives a smaller remainder</h3>
       <p><strong>Initial assumptions.</strong> For this single division, let the current dividend be \(u = a + bi\) and the current divisor be \(v = c + di \ne 0\). Both are Gaussian integers. They may be intermediate remainders in a longer calculation.</p>
@@ -312,6 +331,114 @@
       <p>This explains why <em>both</em> coefficients change with the GCD. If two nonzero numbers are GCDs, each divides the other. Writing \(d^{\prime} = hd\) and \(d = kd^{\prime}\), cancellation gives \(kh = 1\); hence they are associates and have the same canonical representative. Zero is handled separately in <a href="#proof-boundaries">Section 13</a>.</p>
       </div>
 <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
+    </section>
+
+
+    <section id="proof-subtraction" aria-labelledby="subtraction-proof-heading" class="proof-section">
+      <h3 id="subtraction-proof-heading">6A. Lecture method: GCD by unit subtraction</h3>
+      <p class="source-note reference-source"><strong>Course source:</strong> Lecture 15, <em>Number theory in the Gaussian integers</em>, pp. 5–6. Those pages introduce subtraction by a unit multiple and the example below. The detailed decrease proof, coefficient bookkeeping, and tie conventions here make that procedure fully explicit.</p>
+      <p>This is a second way to find a GCD and Bézout coefficients. Read <a href="#proof-norm">norms</a>, <a href="#proof-units">units</a>, and the <a href="#proof-definitions">GCD definition</a> first. The quotient method in Sections 3–6 and this method have the same goal, but their individual updates are different.</p>
+
+      <div class="content-definition">
+        <p class="type-label">Definitions · Fixed inputs and changing rows</p>
+        <p>Write the original inputs as \(\alpha,\beta\in\mathbb Z[i]\). They never change. The changing row values are \(A,B\), initially \(A=\alpha\), \(B=\beta\). Alongside them we keep Gaussian-integer coefficients satisfying</p>
+        <p class="proof-equation">\[A=s_A\alpha+t_A\beta,\qquad B=s_B\alpha+t_B\beta.\]</p>
+        <p>A <strong>unit subtraction</strong> replaces one row by its value minus \(\varepsilon\) times the other, where \(\varepsilon\in\{1,i,-1,-i\}\). Thus its four choices are to subtract the other row, subtract \(i\) times it, add the other row, or add \(i\) times it. The symbol \(\varepsilon\) means the unit chosen for this update; it is not a new input or a quotient obtained by rounding.</p>
+      </div>
+      <p class="content-strategy"><strong>Strategy. Why these four choices?</strong> Multiplication by \(1,i,-1,-i\) gives four quarter-turns of the other row in the complex plane. At least one of these four vectors points sufficiently toward the larger row that subtracting it shortens that row. Computing all four squared distances, which are norms, chooses the best of these four immediate reductions. It does not assert that the entire resulting path has the fewest possible steps.</p>
+
+      <h4>The procedure, in order</h4>
+      <ol>
+        <li><strong>Initialize the values and their certificates.</strong> Set \((A,s_A,t_A)=(\alpha,1,0)\) and \((B,s_B,t_B)=(\beta,0,1)\).</li>
+        <li><strong>Check whether a row is zero.</strong> If exactly one is zero, stop with the other row as the raw GCD and keep that row's coefficient pair. If both are zero, use the explicit convention \(d=0\), \((s,t)=(1,0)\), and stop immediately.</li>
+        <li><strong>Choose the row to reduce.</strong> If \(N(A)\ge N(B)\), reduce \(A\). Otherwise reduce \(B\). This tutor chooses \(A\) when the row norms are equal.</li>
+        <li><strong>Compare the four candidates.</strong> For an \(A\)-update compute \(N(A-\varepsilon B)\) for \(\varepsilon=1,i,-1,-i\); for a \(B\)-update compute \(N(B-\varepsilon A)\). Choose the least norm. Ties are resolved by the first unit in the order \(1,i,-1,-i\).</li>
+        <li><strong>Update the selected row and its two coefficients together.</strong> For an \(A\)-update, use \(A\leftarrow A-\varepsilon B\), \(s_A\leftarrow s_A-\varepsilon s_B\), \(t_A\leftarrow t_A-\varepsilon t_B\). For a \(B\)-update, use \(B\leftarrow B-\varepsilon A\), \(s_B\leftarrow s_B-\varepsilon s_A\), \(t_B\leftarrow t_B-\varepsilon t_A\). Use the values from before this update on every right-hand side; leave the other row unchanged. Return to step 2.</li>
+        <li><strong>Normalize and verify.</strong> Multiply the nonzero raw GCD and both of its coefficients by the unit that puts the GCD in the tutor's chosen quadrant. Check the Bézout identity and that the displayed GCD divides both original inputs.</li>
+      </ol>
+      <p>A reduction makes the selected row's norm smaller than its <em>own previous norm</em>. The new row may still have larger norm than the other row, in which case the next update can reduce that same row again. Unlike the rounded-quotient method, a single unit subtraction need not make the new value smaller than the other row.</p>
+
+      <p class="content-theorem"><strong>Theorem · A reducing choice always exists.</strong> If \(A,B\ne0\) and \(N(A)\ge N(B)\), at least one unit \(\varepsilon\in\{1,i,-1,-i\}\) satisfies \(N(A-\varepsilon B)&lt;N(A)\). This includes the case of equal row norms.</p>
+      <div class="content-proof">
+        <p class="type-label">Proof · Why one of the four choices must reduce the norm</p>
+        <p>Let \(A\overline B=x+yi\), with \(x,y\in\mathbb Z\), and put \(M=\max\{|x|,|y|\}\). Norm multiplicativity and \(N(\overline B)=N(B)\) give</p>
+        <p class="proof-equation">\[x^2+y^2=N(A)N(B)\le 2M^2.\]</p>
+        <p>All norms and \(M\) are nonnegative. Taking square roots and using \(N(A)\ge N(B)&gt;0\) therefore yields</p>
+        <p class="proof-equation">\[M\ge\sqrt{\frac{N(A)N(B)}2}\ge\frac{N(B)}{\sqrt2}&gt;\frac{N(B)}2.\]</p>
+        <p>The last inequality is strict because \(N(B)&gt;0\) and \(1/\sqrt2&gt;1/2\). No strict inequality between the two row norms was needed.</p>
+        <p>For \(\varepsilon=1,i,-1,-i\), respectively, the four real parts \(\operatorname{Re}(A\overline{\varepsilon B})\) are \(x,y,-x,-y\). Their maximum is \(M\), so choose a unit attaining it. Expanding the product with its conjugate gives</p>
+        <p class="proof-equation">\[\begin{aligned}
+N(A-\varepsilon B)
+ &amp;=N(A)+N(\varepsilon B)-2\operatorname{Re}(A\overline{\varepsilon B})\\
+ &amp;=N(A)+N(B)-2M\\
+ &amp;&lt;N(A).
+\end{aligned}\]</p>
+        <p>Here \(N(\varepsilon)=1\), since \(\varepsilon\) is a unit. The minimum of all four candidate norms is no larger than this candidate's norm, so the tutor's minimum-norm choice also strictly decreases the norm. When \(B\) is the larger row, exchange the roles of \(A\) and \(B\) in this proof.</p>
+      </div>
+
+      <p class="content-theorem"><strong>Theorem · Correctness and termination.</strong> Repeating the stated unit-subtraction updates terminates. For inputs not both zero, the surviving nonzero row is a GCD of \(\alpha,\beta\); its tracked coefficients give a Bézout identity. Normalizing the row and both coefficients preserves these conclusions.</p>
+      <div class="content-proof">
+        <p class="type-label">Proof · What stays true and what decreases</p>
+        <h4>1. Each update preserves every common divisor.</h4>
+        <p>For any \(c\in\mathbb Z[i]\), if \(c\mid A\) and \(c\mid B\), then \(c\mid(A-\varepsilon B)\) because a difference of multiples of \(c\) is a multiple of \(c\). Conversely, if \(c\mid(A-\varepsilon B)\) and \(c\mid B\), then \(c\mid((A-\varepsilon B)+\varepsilon B)=A\). Thus</p>
+        <p class="proof-equation">\[\{c:c\mid A\text{ and }c\mid B\}=\{c:c\mid(A-\varepsilon B)\text{ and }c\mid B\}.\]</p>
+        <p>The proof for a \(B\)-update is identical with the row names exchanged. Induction shows that the current rows always have exactly the same common divisors as the original inputs.</p>
+        <h4>2. The recorded coefficient pairs remain valid.</h4>
+        <p>The initial identities are \(\alpha=1\alpha+0\beta\) and \(\beta=0\alpha+1\beta\). If both row identities hold before an \(A\)-update, then</p>
+        <p class="proof-equation">\[\begin{aligned}
+A_{\mathrm{new}}
+ &amp;=A-\varepsilon B\\
+ &amp;=(s_A\alpha+t_A\beta)-\varepsilon(s_B\alpha+t_B\beta)\\
+ &amp;=(s_A-\varepsilon s_B)\alpha+(t_A-\varepsilon t_B)\beta.
+\end{aligned}\]</p>
+        <p>These are precisely the new coefficients in step 5. The other row's identity remains unchanged. For a \(B\)-update the same calculation gives \(B_{\mathrm{new}}=(s_B-\varepsilon s_A)\alpha+(t_B-\varepsilon t_A)\beta\). All the coefficients remain Gaussian integers by closure under multiplication and subtraction. Induction proves both identities throughout the calculation, including the final surviving row.</p>
+        <h4>3. The process must reach a zero row.</h4>
+        <p>Consider \(S=N(A)+N(B)\), a nonnegative integer. Each update strictly decreases one norm and leaves the other unchanged, so it strictly decreases \(S\). An infinite strictly decreasing sequence of nonnegative integers is impossible: each decrease is at least \(1\), so there can be at most the initial value of \(S\) updates. Whenever both rows are nonzero the preceding theorem supplies a reducing choice. Therefore the mathematical procedure can stop only when at least one row is zero.</p>
+        <h4>4. The surviving row satisfies both requirements of a GCD.</h4>
+        <p>If the original inputs are not both zero, the two rows cannot both become zero: during any update the other, nonzero row is left unchanged. Let \(d_{\mathrm{raw}}\ne0\) be the surviving row. The final pair is either \((d_{\mathrm{raw}},0)\) or \((0,d_{\mathrm{raw}})\). This raw GCD divides both final rows, and hence divides both original inputs by the common-divisor invariant. Every common divisor of the original inputs divides both final rows, so in particular divides \(d_{\mathrm{raw}}\). These two statements are exactly the definition of a GCD. Part 2 gives \(d_{\mathrm{raw}}=s_{\mathrm{raw}}\alpha+t_{\mathrm{raw}}\beta\).</p>
+        <h4>5. Normalization preserves the answer and its certificate.</h4>
+        <p>By <a href="#proof-normalization">Section 6</a>, there is exactly one unit \(\eta\) for which \(d=\eta d_{\mathrm{raw}}\) has positive real part and nonnegative imaginary part. Define \(s=\eta s_{\mathrm{raw}}\) and \(t=\eta t_{\mathrm{raw}}\). Multiplying the raw identity by \(\eta\) gives \(d=s\alpha+t\beta\). Since \(\eta\) is invertible, \(d\) has the same divisibility properties as \(d_{\mathrm{raw}}\), so it is still a GCD. The unit \(\eta\) chosen here is a final normalization unit; it need not equal any of the units \(\varepsilon\) used in earlier subtractions.</p>
+        <h4>6. Inputs already containing zero need no subtraction.</h4>
+        <p>If exactly one input is zero, the other is already the raw GCD. Its initial coefficient pair is \((1,0)\) when the surviving row is \(A\), or \((0,1)\) when it is \(B\). Normalize as above. If both inputs are zero, the tutor's explicit convention is \(d=0\), \((s,t)=(1,0)\). The identity \(0=1\cdot0+0\cdot0\) holds; zero divides both zero inputs, and every Gaussian integer divides zero, so the divisibility definition also holds. There is no nonzero row to normalize in this case.</p>
+      </div>
+
+      <h4>Worked example · Lecture 15, pp. 5–6</h4>
+      <p>Take \(\alpha=11+7i\) and \(\beta=7-6i\). Keep these original values fixed when interpreting every coefficient. The following six substitutions reproduce the lecture's row values:</p>
+      <div class="table-scroll">
+        <table class="walkthrough-table">
+          <caption>Each row records the values after one unit subtraction.</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">Substitution</th><th scope="col">New \(A\)</th><th scope="col">New \(B\)</th><th scope="col">Selected norm</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Initialize</td><td>\(11+7i\)</td><td>\(7-6i\)</td><td>\(170,85\)</td></tr>
+            <tr><td>1</td><td>\(A\leftarrow A-iB\)</td><td>\(5\)</td><td>\(7-6i\)</td><td>\(170\to25\)</td></tr>
+            <tr><td>2</td><td>\(B\leftarrow B-A\)</td><td>\(5\)</td><td>\(2-6i\)</td><td>\(85\to40\)</td></tr>
+            <tr><td>3</td><td>\(B\leftarrow B-(-i)A\)</td><td>\(5\)</td><td>\(2-i\)</td><td>\(40\to5\)</td></tr>
+            <tr><td>4</td><td>\(A\leftarrow A-B\)</td><td>\(3+i\)</td><td>\(2-i\)</td><td>\(25\to10\)</td></tr>
+            <tr><td>5</td><td>\(A\leftarrow A-B\)</td><td>\(1+2i\)</td><td>\(2-i\)</td><td>\(10\to5\)</td></tr>
+            <tr><td>6</td><td>\(A\leftarrow A-iB\)</td><td>\(0\)</td><td>\(2-i\)</td><td>\(5\to0\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For instance, at step 3 the unit is \(-i\), so subtracting \((-i)A\) means adding \(iA\): \((2-6i)+5i=2-i\). At step 6 the row norms are equal, so this tutor reduces \(A\), and \(i(2-i)=1+2i\) makes the new value zero.</p>
+      <div class="content-proof">
+        <p class="type-label">Verification · Coefficients and final normalization</p>
+        <p>Follow the coefficient updates for the surviving row \(B\). At step 1, \(A=\alpha-i\beta\). At step 2, \(B=\beta-A=-\alpha+(1+i)\beta\). At step 3, using the current \(A\),</p>
+        <p class="proof-equation">\[\begin{aligned}
+B_{\mathrm{new}}
+ &amp;=\bigl[-\alpha+(1+i)\beta\bigr]+i(\alpha-i\beta)\\
+ &amp;=(-1+i)\alpha+(2+i)\beta\\
+ &amp;=2-i.
+\end{aligned}\]</p>
+        <p>Steps 4–6 change only \(A\), so the surviving \(B\) keeps those coefficients. Direct multiplication verifies</p>
+        <p class="proof-equation">\[(-1+i)(11+7i)+(2+i)(7-6i)=(-18+4i)+(20-5i)=2-i.\]</p>
+        <p>Multiplication by the final unit \(i\) gives \(d=1+2i\), \(s=-1-i\), and \(t=-1+2i\). Consequently</p>
+        <p class="proof-equation">\[(-1-i)(11+7i)+(-1+2i)(7-6i)=1+2i.\]</p>
+        <p>The divisibility checks are \(\alpha/(1+2i)=5-3i\) and \(\beta/(1+2i)=-1-4i\), both Gaussian integers. These checks together with the identity independently certify the displayed GCD.</p>
+      </div>
+      <p>The lecture allows any unit subtraction that decreases the selected norm. Different allowable choices, including ties, can produce different intermediate rows or Bézout coefficients. They still produce a valid GCD. The quotient algorithm also produces a GCD, so <a href="#proof-normalization">uniqueness up to a unit</a> shows that both methods give the same canonical GCD, even when their paths and coefficient pairs differ.</p>
+      <p class="content-strategy"><strong>Strategy · When to choose this method.</strong> Unit subtraction can be convenient when adding, subtracting, or rotating one small Gaussian integer makes a useful cancellation. A large imbalance between the two row sizes can require many subtractions. The quotient method can combine a large Gaussian-integer multiple into one division step. Choose the method whose calculations you can carry out clearly; the validity proofs apply to both.</p>
+      <p><strong>Practical trace limit.</strong> This tutor displays at most \(200\) unit-subtraction updates for one calculation. If another update would be necessary, it stops with an explanation and lets you choose the division method. It does not present a partial row as a completed GCD or silently change algorithms. This display limit is separate from the theorem: the unrestricted mathematical procedure always terminates, but it may require more than \(200\) updates.</p>
+      <p class="back-link no-print"><a href="#proof-contents">Back to contents</a> · <a href="./index.html#calculator">Try the lecture method</a></p>
     </section>
 
     </section><section id="reference-factorization" class="reference-part" aria-labelledby="reference-factorization-heading"><header class="reference-part-heading"><h2 id="reference-factorization-heading">Part C · Factorization</h2>
@@ -644,7 +771,7 @@ t-i=Ap(t-i)+B(t^2+1).
         <li>
 <strong>Division by zero:</strong> the division theorem requires a nonzero current divisor. The engine rejects division by zero; the Euclidean loop stops before attempting it.</li>
         <li>
-<strong>Exactly one GCD input is zero:</strong> a GCD is any associate of the nonzero input. The displayed answer is its canonical associate. For \(\beta = 0, \alpha \ne 0\), the raw coefficient pair is \((1,0)\). For \(\alpha = 0, \beta \ne 0\), one zero-quotient division gives the raw pair \((0,1)\). The selected unit multiplies that pair.</li>
+<strong>Exactly one GCD input is zero:</strong> a GCD is any associate of the nonzero input. The displayed answer is its canonical associate. For \(\beta = 0, \alpha \ne 0\), the raw coefficient pair is \((1,0)\). For \(\alpha = 0, \beta \ne 0\), the raw pair is \((0,1)\). The quotient method obtains it after a zero-quotient division; the unit-subtraction method stops immediately with the initial nonzero row. The selected normalization unit multiplies that pair.</li>
         <li>
 <strong>Both GCD inputs are zero:</strong> the tutor displays \(\gcd(0,0) = 0\), with coefficients \((1,0)\). This fits the divisibility definition: zero divides both zero inputs, and every Gaussian integer divides zero. There is no nonzero last remainder and no unique nonzero canonical associate to select. It would be inappropriate to define this case by a largest common-divisor norm, since every Gaussian integer is a common divisor.</li>
         <li>
@@ -652,7 +779,7 @@ t-i=Ap(t-i)+B(t^2+1).
         <li>
 <strong>Factoring a unit:</strong> its norm is \(1\), the rational-prime list is empty, and no Gaussian factors are removed. The original unit is retained. The empty prime product is defined to be \(1\).</li>
         <li>
-<strong>Input limits:</strong> the interface currently accepts at most \(100\) decimal digits per GCD coordinate and limits each factorization coordinate to absolute value at most \(1{,}000{,}000\). These are implementation limits; they are not exceptions to the mathematical theorems.</li>
+<strong>Input limits:</strong> the interface currently accepts at most \(100\) decimal digits per GCD coordinate and limits each factorization coordinate to absolute value at most \(1{,}000{,}000\). The lecture method also limits a displayed trace to \(200\) unit subtractions and reports when this limit is reached. These are implementation limits; they are not exceptions to the mathematical theorems.</li>
       </ul>
       <p class="back-link no-print"><a href="#proof-contents">Back to contents</a></p>
     </section>
@@ -667,12 +794,12 @@ t-i=Ap(t-i)+B(t^2+1).
 
     <section id="proof-sources" aria-labelledby="sources-heading" class="proof-section">
       <h3 id="sources-heading">Sources and connection to the code</h3>
-      <p>These explanations are organized for the algorithms in <a href="./gaussian.js">the tutor's arithmetic engine, gaussian.js</a>. The rounding convention, canonical representative, exact integer-factor loop, and sum-of-squares search above match that code.</p>
+      <p>These explanations are organized for the algorithms in <a href="./gaussian.js">the tutor's arithmetic engine, gaussian.js</a> and <a href="./subtraction.js">the unit-subtraction engine, subtraction.js</a>. The rounding convention, canonical representative, exact integer-factor loop, and sum-of-squares search match gaussian.js. The four-candidate comparisons, tie order, and row coefficient updates in Section 6A match subtraction.js.</p>
       <ul>
         <li>Keith Conrad, <a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf">The Gaussian Integers (PDF)</a>, is a further reference for the norm, division, Euclidean algorithm, unique factorization, and Gaussian primes. For the <a href="#proof-coordinate-classification">complete coordinate classification</a>, see §9, especially Theorems 9.7 and 9.9 (pp. 32–33) and the discussion following Theorem 9.9.</li>
         <li>The project also follows the supplied abstract algebra materials named in <a href="./index.html#about">the calculator's About section</a>: Lectures 15 (Gaussian integers), 20 (Euclidean domains), and 21 (unique factorization), together with Homework 7, Quiz 4, and the Midterm 2 preparation sheet. Those materials provide the course context and examples; the expanded proofs here explain the tutor's chosen procedures.</li>
       </ul>
-      <p class="source-note reference-source">The examples used inside these proofs illustrate the stated arguments. No additional course exercise numbers or page references are asserted here.</p>
+      <p class="source-note reference-source">The six-update example in <a href="#proof-subtraction">Section 6A</a> is from Lecture 15, <em>Number theory in the Gaussian integers</em>, pp. 5–6 of the supplied nine-page PDF. Its expanded norm-decrease and coefficient proofs are written here for the tutor. The other examples illustrate their stated arguments; no additional course exercise numbers or page references are asserted.</p>
       <p class="back-link no-print"><a href="#proof-contents">Back to the contents</a> · <a href="./index.html#calculator">Return to the calculator</a></p>
     </section>
   </section></main>

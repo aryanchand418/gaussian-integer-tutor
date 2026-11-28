@@ -1,11 +1,44 @@
 GAUSSIAN INTEGER TUTOR
-Ready-to-upload static website — version 1.3.0
+Ready-to-upload static website — version 1.4.0
 Created by Aryan Chand
+
+DARK / LIGHT MODE AND TWO GCD METHODS
+
+The Light and Dark buttons at the top of both pages remember your choice in
+your browser. Before you choose, the tutor follows your device preference.
+Definitions remain yellow, theorems blue, proofs/checks sage, and strategy
+lavender in light mode; dark mode uses subdued variants with readable text.
+Printing uses the light palette.
+
+Under GCD & Bézout, choose a GCD method:
+- Division & rounding: the original quotient-based extended Euclidean algorithm.
+- Lecture method: unit subtraction, from Lecture 15, pages 5–6.
+
+The lecture method compares the two row norms, tries the four units 1,i,-1,-i,
+selects the smallest candidate norm, and subtracts that single unit multiple.
+It displays every candidate and both Bézout coefficient updates. Equal row
+norms select A; equal candidate norms use the displayed unit order. No batched
+subtractions, quotient rounding, or automatic switch of method is hidden.
+
+To try it, expand Try a worked example, select Lecture 15 subtraction:
+11 + 7i and 7 − 6i, click Load example, then Find GCD. There are six literal
+subtractions and eleven teaching stages including setup and verification.
+The canonical GCD is 1 + 2i, with s = -1 - i and t = -1 + 2i. The comparison
+example uses the same inputs with three divisions.
+
+Section 6A on Definitions & Proofs explains the norm-decreasing choice, common
+divisors, coefficient invariants, termination, zero cases, and normalization.
+It includes the exact lecture example and source pages.
+
+Lecture mode displays up to 200 subtractions. If another subtraction is needed,
+the calculation stops without a final result. Use the explicit button to
+calculate the same inputs with division instead. This is a teaching limit,
+not a failure of the termination theorem.
 
 ORDERED WALKTHROUGHS AND REFERENCE ORGANIZATION
 
-This version retains the simple Arial/white-page appearance, with gentle labeled
-colors for definitions, theorems, proofs/checks, and strategy explanations.
+This version retains the simple Arial layout, with gentle labeled colors for
+definitions, theorems, proofs/checks, and strategy explanations in both themes.
 
 The main navigation has five destinations: Calculate, Learn & Understand,
 Definitions & Proofs, Practice, and About. Learn & Understand has shared
@@ -23,10 +56,10 @@ comparisons and explicitly states how many repetitive middle comparisons are
 omitted. Every candidate construction stage, every successful Gaussian division,
 and every failed candidate test ending a multiplicity is still included.
 
-When updating an existing site, upload all files listed in the accompanying
-START_HERE.txt together, at the same level as the existing index.html. The two
-new runtime files walkthrough.js and walkthrough-ui.js must be uploaded with
-app.js. Keep all other existing site files in place.
+When updating an existing site, upload the CONTENTS of UPLOAD_THESE_FILES
+together, at the same level as the existing index.html. Include the new
+subtraction.js, subtraction-teaching.js, subtraction-ui.js, theme.js and theme.css
+files. The accompanying START_HERE.txt gives the exact upload steps.
 
 WHAT YOU HAVE
 
@@ -154,24 +187,31 @@ RUN THE TESTS (OPTIONAL FOR PUBLISHING, RECOMMENDED AFTER CODE CHANGES)
 
 With a supported Node.js installed, open a terminal in this folder and run:
 
-node --test gaussian.test.mjs practice.test.mjs teaching.test.mjs math.test.mjs walkthrough.test.mjs
+npm test
 
-Or run npm test. There are no packages to install. package.json sets type=module
+There are no packages to install. package.json sets type=module
 for the .js files. The website itself does not read package.json.
 
-The complete suite has 34 tests. The arithmetic tests cover 8,112 division pairs,
+The arithmetic tests cover 8,112 division pairs,
 6,561 GCD pairs, 624 nonzero factorization inputs, and edge cases. The walkthrough
 tests additionally check chronological stages, all candidate tests, exact
 coefficient updates, negative/tied rounding, zero/unit cases, 100-digit inputs,
 compressed trial traces, and bounded storage for long sum-of-squares searches.
-The other tests cover teaching helpers, practice, and LaTeX rendering. Run the
-browser interface after publication as well as the automated checks.
+New tests additionally cover the literal lecture trace, 2,401 subtraction-input
+pairs, tie/zero/unit cases, corrupted-trace rejection, the teaching limit, worker
+dispatch, complete text exports, and theme preferences. The other tests cover
+teaching helpers, practice, and LaTeX rendering. Run the browser interface after
+publication as well as the automated checks.
 
 WHAT IS IMPLEMENTED
 
 - Exact BigInt arithmetic; no floating-point arithmetic in mathematical results.
 - Extended Euclidean algorithm, canonical GCD, Bezout coefficients, every division
   identity, remainder norm decrease, and common-divisibility certificate.
+- Literal unit-subtraction GCD with all four choices, exact Bézout coefficient
+  updates, a chronological transcript, and complete correctness proofs.
+- Dark/Light controls across both pages, persistent preference, keyboard access,
+  a text/checkmark selected state, and light-mode printing.
 - Prime factorization with the leading unit, rational norm factorization, split/
   inert/ramified cases, successful exact divisions, and exact reconstruction.
 - Complete ordered stages with Previous step, Next step, Go to any step, and
@@ -196,6 +236,9 @@ LIMITS AND MATHEMATICAL CONVENTIONS
 
 Input: signed decimal integers only, with at most 100 digits per coordinate.
 GCD: both inputs may be zero; the display convention is gcd(0,0)=0.
+Lecture subtraction: at most 200 updates; longer runs return no final answer.
+Choose division explicitly for such inputs. The mathematical method terminates
+for every finite Gaussian-integer pair; the cap only bounds the teaching trace.
 Factorization: each coordinate has absolute value at most 1,000,000. This bound
 keeps the transparent trial-division and sum-of-two-squares searches practical.
 Zero has no Gaussian-prime factorization. A unit has an empty prime product.
@@ -206,7 +249,8 @@ Worked rounding: exact half-integer ties go toward positive infinity; for exampl
 1/2 rounds to 1, -1/2 to 0, and -3/2 to -1. Practice accepts any quotient whose
 remainder satisfies the exact division identity and the strict norm bound.
 
-Step s,t values certify that step's REMAINDER, not its dividend or its quotient.
+In division mode, step s,t values certify that step's REMAINDER. In subtraction
+mode, each row has its own s,t coefficients certifying that row's current value.
 Final normalized s,t values certify the normalized GCD. The plot converts only
 bounded local offsets to Number; those approximations never enter the arithmetic.
 Worker messages preserve BigInt by structured clone. JSON exports convert exact
@@ -215,13 +259,15 @@ integers to decimal strings and identify that encoding in the exported object.
 TROUBLESHOOTING
 
 - Loading message stays visible: do not use file://. Check that app.js, practice.js,
-  worker.js, gaussian.js, walkthrough.js, walkthrough-ui.js, teaching.js,
+  worker.js, gaussian.js, subtraction.js, subtraction-teaching.js, subtraction-ui.js,
+  walkthrough.js, walkthrough-ui.js, teaching.js,
   teaching-ui.js, math.js, and katex.mjs were uploaded beside index.html
   with exact case.
 - The public address shows 404: check Settings > Pages, main and /(root), and make
   sure index.html is at the top level rather than inside a nested site folder.
-- Page appears without its style: verify styles.css and its exact filename.
-- Worker cannot load: verify worker.js and gaussian.js. Do not remove type=module
+- Page appears without its style: verify styles.css and theme.css.
+- Theme controls are absent: verify theme.js was uploaded beside index.html.
+- Worker cannot load: verify worker.js, gaussian.js, and subtraction.js. Do not remove type=module
   from the script tag or worker constructor. Use the public HTTPS site address.
 - Errors mention a JavaScript MIME type: in browser developer tools, inspect the
   failed file request. A wrong filename often returns an HTML 404 page instead
@@ -243,11 +289,15 @@ index.html             Main page structure, learning paths, author credit.
 proofs.html            Detailed definitions, theorem statements, proofs, sources.
 styles.css             Shared styling, semantic colors, responsive/print rules.
 proofs.css             Reference-page layout and grouped contents.
+theme.js / theme.css   Remembered theme choice and complete light/dark styling.
 app.js                 Inputs, examples, result navigation, lattice, exports.
 walkthrough.js         Exact chronological stage model and text transcripts.
 walkthrough-ui.js      Visible explanation of each ordered stage.
 worker.js              Background calculation; sends raw BigInt results.
 gaussian.js            Exact Gaussian-integer arithmetic engine.
+subtraction.js         Literal unit-subtraction algorithm and exact verifier.
+subtraction-teaching.js Chronological stages and complete subtraction transcript.
+subtraction-ui.js      Four-candidate tables and visible coefficient updates.
 teaching.js            Exact rounding and coefficient explanation helpers.
 teaching-ui.js         Supporting lattice and earlier teaching renderers.
 practice.js            Practice questions, feedback, hints, worked solutions.
@@ -261,6 +311,10 @@ practice.test.mjs      Practice tests.
 teaching.test.mjs      Exact explanation helper tests.
 math.test.mjs          Static/practice typesetting tests.
 walkthrough.test.mjs   Chronology, invariants, edge cases, and export tests.
+subtraction.test.mjs   Exact literal method and 2,401 comparison cases.
+subtraction-teaching.test.mjs  Subtraction chronology, exports, and rendered math.
+worker.test.mjs        Both GCD methods, factorization, and error dispatch.
+theme.test.mjs         Device preference, saved choice, and cross-tab behavior.
 package.json           Enables ES modules in Node and defines npm test.
 README.md              Short repository introduction.
 README.txt             These instructions.

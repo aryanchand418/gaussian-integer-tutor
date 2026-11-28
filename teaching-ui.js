@@ -315,8 +315,8 @@ export function renderQuotientDiagram({host,title,equation,explanation,mode,step
   const svg=svgEl('svg',{viewBox:`0 0 ${width} ${height}`,width,height,role:'img','aria-labelledby':'quotient-diagram-title quotient-diagram-description'});
   svg.append(svgEl('title',{id:'quotient-diagram-title'},relative?'Distances from the chosen Gaussian quotient':'Gaussian integer grid with actual complex coordinates'));
   svg.append(svgEl('desc',{id:'quotient-diagram-description'},`Step ${index+1}. The exact quotient has real part ${fraction(step.A,step.D)} and imaginary part ${fraction(step.B,step.D)}. Chosen q has real part ${q.re} and imaginary part ${q.im}. The exact quotient is displaced by ${dxText} horizontally and ${dyText} vertically from q. ${relative?'The tick marks measure offsets from q, which is at the center.':'The tick marks are actual coordinates; this is a zoom around q.'} The shaded square extends one half unit in each coordinate from q.`));
-  svg.append(svgEl('rect',{x:X(-.5),y:Y(.5),width:unit,height:unit,fill:'#e3f0e9',stroke:'#4b8062','stroke-dasharray':'5 4'}));
-  svg.append(svgEl('rect',{x:margin,y:top,width:side,height:side,fill:'none',stroke:'#b9b9b9'}));
+  svg.append(svgEl('rect',{x:X(-.5),y:Y(.5),width:unit,height:unit,fill:'var(--lattice-cell)',stroke:'var(--lattice-cell-border)','stroke-dasharray':'5 4'}));
+  svg.append(svgEl('rect',{x:margin,y:top,width:side,height:side,fill:'none',stroke:'var(--lattice-border)'}));
   const maxChars=Math.max(3,Math.floor((side/2-14)/8));
   const symbolicX=!relative&&[-2n,0n,2n].some(o=>(q.re+o).toString().length>maxChars);
   const symbolicY=!relative&&[-2n,0n,2n].some(o=>(q.im+o).toString().length>(width<400?3:6));
@@ -324,26 +324,26 @@ export function renderQuotientDiagram({host,title,equation,explanation,mode,step
   for(let i=-2;i<=2;i++) {
     const verticalOrigin=relative?i===0:q.re+BigInt(i)===0n;
     const horizontalOrigin=relative?i===0:q.im+BigInt(i)===0n;
-    svg.append(svgEl('line',{x1:X(i),y1:top,x2:X(i),y2:top+side,stroke:verticalOrigin?'#777':'#d8d8d8','stroke-width':verticalOrigin?1.5:1}));
-    svg.append(svgEl('line',{x1:margin,y1:Y(i),x2:margin+side,y2:Y(i),stroke:horizontalOrigin?'#777':'#d8d8d8','stroke-width':horizontalOrigin?1.5:1}));
-    for(let j=-2;j<=2;j++)svg.append(svgEl('circle',{cx:X(i),cy:Y(j),r:2.8,fill:'#777'}));
+    svg.append(svgEl('line',{x1:X(i),y1:top,x2:X(i),y2:top+side,stroke:verticalOrigin?'var(--lattice-axis)':'var(--lattice-grid)','stroke-width':verticalOrigin?1.5:1}));
+    svg.append(svgEl('line',{x1:margin,y1:Y(i),x2:margin+side,y2:Y(i),stroke:horizontalOrigin?'var(--lattice-axis)':'var(--lattice-grid)','stroke-width':horizontalOrigin?1.5:1}));
+    for(let j=-2;j<=2;j++)svg.append(svgEl('circle',{cx:X(i),cy:Y(j),r:2.8,fill:'var(--lattice-dot)'}));
     if(i%2===0) {
-      svg.append(svgEl('text',{x:X(i),y:top+side+21,fill:'#222','font-size':13,'text-anchor':'middle'},tick(q.re,i,'x₀',symbolicX)));
-      svg.append(svgEl('text',{x:margin-10,y:Y(i)+4,fill:'#222','font-size':13,'text-anchor':'end'},tick(q.im,i,'y₀',symbolicY)));
+      svg.append(svgEl('text',{x:X(i),y:top+side+21,fill:'var(--ink)','font-size':13,'text-anchor':'middle'},tick(q.re,i,'x₀',symbolicX)));
+      svg.append(svgEl('text',{x:margin-10,y:Y(i)+4,fill:'var(--ink)','font-size':13,'text-anchor':'end'},tick(q.im,i,'y₀',symbolicY)));
     }
   }
   const px=X(dx),py=Y(dy);
-  svg.append(svgEl('line',{x1:cx,y1:cy,x2:px,y2:py,stroke:'#a24724','stroke-width':2,'stroke-dasharray':'4 3'}));
-  svg.append(svgEl('circle',{cx,cy,r:6,fill:'#126e72'}));
-  svg.append(svgEl('circle',{cx:px,cy:py,r:8,fill:'none',stroke:'#a24724','stroke-width':2.5}));
-  const label=(x,y,text,anchor='middle')=>svg.append(svgEl('text',{x,y,fill:'#222',stroke:'white','stroke-width':4,'paint-order':'stroke','font-size':14,'font-weight':'bold','text-anchor':anchor},text));
+  svg.append(svgEl('line',{x1:cx,y1:cy,x2:px,y2:py,stroke:'var(--lattice-exact)','stroke-width':2,'stroke-dasharray':'4 3'}));
+  svg.append(svgEl('circle',{cx,cy,r:6,fill:'var(--lattice-quotient)'}));
+  svg.append(svgEl('circle',{cx:px,cy:py,r:8,fill:'none',stroke:'var(--lattice-exact)','stroke-width':2.5}));
+  const label=(x,y,text,anchor='middle')=>svg.append(svgEl('text',{x,y,fill:'var(--ink)',stroke:'var(--card)','stroke-width':4,'paint-order':'stroke','font-size':14,'font-weight':'bold','text-anchor':anchor},text));
   if(exact)label(cx,cy-21,'Exact quotient = q');
   else {
     label(cx,cy+(dy>0?27:-21),'Chosen q');
     label(px,py+(dy>0?-21:29),'Exact quotient');
   }
-  svg.append(svgEl('text',{x:margin+side/2,y:height-15,fill:'#222','font-size':14,'text-anchor':'middle'},relative?'Real offset from q':'Real coordinate'));
-  svg.append(svgEl('text',{x:18,y:top+side/2,transform:`rotate(-90 18 ${top+side/2})`,fill:'#222','font-size':14,'text-anchor':'middle'},relative?'Imaginary offset from q':'Imaginary coordinate'));
+  svg.append(svgEl('text',{x:margin+side/2,y:height-15,fill:'var(--ink)','font-size':14,'text-anchor':'middle'},relative?'Real offset from q':'Real coordinate'));
+  svg.append(svgEl('text',{x:18,y:top+side/2,transform:`rotate(-90 18 ${top+side/2})`,fill:'var(--ink)','font-size':14,'text-anchor':'middle'},relative?'Imaginary offset from q':'Imaginary coordinate'));
   host.append(svg);
   p(explanation,relative
     ? `This view subtracts ${math('q')} from every coordinate. The center labeled ${math('(0,0)')} represents ${math(`q=${texGaussian(q)}`)}. ${isZero(q) ? `In this particular step ${math('q=0')}, so the center also happens to be the ordinary origin.` : 'These are offset labels; the center is not the ordinary origin.'} The exact quotient is at offset ${math(String.raw`\left(${dxTex},${dyTex}\right)`)}.`
