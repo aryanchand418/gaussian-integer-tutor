@@ -30,10 +30,10 @@
 <p class="reference-intro">This is the detailed reference for <a href="./index.html#learn">Learn &amp; Understand</a>. The calculator shows each algorithm in the order you carry it out; this page explains the definitions and proves why those steps are valid.</p>
 <p>Start with the shared foundations, then choose GCD &amp; Bézout or factorization. The numbered sections keep the mathematical dependencies clear. Each contents link goes directly to its topic.</p>
 <div class="reference-key" aria-label="Color and label key">
-<span class="content-definition"><strong>Definition</strong> · meaning of a term</span>
-<span class="content-theorem"><strong>Theorem</strong> · claim to establish</span>
-<span class="content-proof"><strong>Proof</strong> · logical justification</span>
-<span class="content-strategy"><strong>Strategy</strong> · why this approach helps</span>
+<span class="content-definition"><strong>Definition</strong> Meaning of a term</span>
+<span class="content-theorem"><strong>Theorem</strong> Claim to establish</span>
+<span class="content-proof"><strong>Proof / verification</strong> Logical justification or a check</span>
+<span class="content-strategy"><strong>Strategy</strong> Why this approach helps</span>
 </div>
 <nav id="proof-contents" class="proof-toc no-print" aria-labelledby="contents-heading">
 <h2 id="contents-heading">Contents</h2>
@@ -72,7 +72,7 @@
 <p>These definitions apply to both algorithms. Read them once, then use the GCD or factorization part below.</p>
 <p class="part-links no-print"><a href="#proof-contents">Contents</a> · <a href="./index.html#calculator">Return to calculator</a></p></header><section id="proof-background" aria-labelledby="background-heading" class="proof-section">
       <h3 id="background-heading">Background: the objects and the language of the proofs</h3>
-      <p class="reference-route">The first two groups define the objects and terminology. The last group explains how to read an algorithm proof. The blue boxes are definitions; their mathematical properties are proved in the later numbered sections.</p>
+      <p class="reference-route">The first two groups define the objects and terminology. The last group explains how to read an algorithm proof. Boxes labeled “Definition” explain terminology. The associated mathematical properties are proved in the later numbered sections.</p>
 <p>These proofs follow the actual arithmetic in the tutor. The original GCD inputs are called \(\alpha\) and \(\beta\); the original factorization input is called \(\alpha\). They stay fixed while the algorithms update their intermediate values. Variables used for a single division are introduced separately.</p>
     <p>A <strong>Gaussian integer</strong> is \(a + bi\) with integers \(a,b\) and \(i^{2} = -1\). The set of all Gaussian integers is \(\mathbb{Z}[i]\). We use ordinary integer arithmetic, the fact that a nonempty set of nonnegative integers has a least member, and elementary complex multiplication. Longer arguments can be expanded below. Printing this page includes all arguments; your open and closed sections are restored afterward.</p>
 
@@ -144,7 +144,8 @@
       <p class="content-definition"><strong>Definition.</strong> For \(u = a + bi\), its conjugate is \(\overline{u} = a - bi\), its magnitude is \(\lvert u\rvert = \sqrt{a^{2} + b^{2}}\), and its norm is \(N(u) = u\overline{u} = a^{2} + b^{2}\). The norm is the <em>square</em> of the distance from the origin. On Gaussian integers it is a nonnegative integer, and it is zero exactly when the Gaussian integer is zero.</p>
       <p class="content-theorem"><strong>Theorem.</strong> For Gaussian integers \(u,v\), \(N(uv) = N(u)N(v)\).</p>
       <div class="content-proof">
-<p><strong>Proof.</strong> Write \(u = a + bi\) and \(v = c + di\). Their product is \((ac - bd) + (ad + bc)i\). Expanding the norm gives</p>
+<p class="type-label">Proof</p>
+<p>Write \(u = a + bi\) and \(v = c + di\). Their product is \((ac - bd) + (ad + bc)i\). Expanding the norm gives</p>
       <p class="proof-equation">
 \[
 \begin{aligned}
@@ -297,7 +298,8 @@
       <p class="content-strategy"><strong>Strategy. Why this choice?</strong> The algebra determines a nonzero GCD only up to a unit. A consistent quadrant convention makes repeated calculations display the same representative. Adjusting the coefficients by the same unit preserves the certificate instead of changing the underlying mathematical answer.</p>
       <p class="content-theorem"><strong>Theorem.</strong> Every nonzero Gaussian integer has exactly one associate with positive real part and nonnegative imaginary part.</p>
       <div class="content-proof">
-<p><strong>Proof.</strong> For \(a + bi \ne 0\), the four unit multiples have coordinate pairs \((a,b), (-b,a), (-a,-b), (b,-a)\). If both coordinates are nonzero, these four pairs occupy the four different open quadrants, so exactly one has both coordinates positive. If one coordinate is zero, the four associates lie on the four axes; exactly one is a positive real number. Thus precisely one satisfies \(\operatorname{Re} &gt; 0\) and \(\operatorname{Im} \ge 0\). The positive imaginary axis is excluded by the strict inequality on the real part.</p>
+<p class="type-label">Proof</p>
+<p>For \(a + bi \ne 0\), the four unit multiples have coordinate pairs \((a,b), (-b,a), (-a,-b), (b,-a)\). If both coordinates are nonzero, these four pairs occupy the four different open quadrants, so exactly one has both coordinates positive. If one coordinate is zero, the four associates lie on the four axes; exactly one is a positive real number. Thus precisely one satisfies \(\operatorname{Re} &gt; 0\) and \(\operatorname{Im} \ge 0\). The positive imaginary axis is excluded by the strict inequality on the real part.</p>
       <p>If \(\varepsilon\) is the selected unit, the displayed GCD is \(d = \varepsilon d_{\mathrm{raw}}\). A unit is invertible, so the divisibility properties of the GCD are unchanged. Multiply the entire Bézout identity by this same unit:</p>
       <p class="proof-equation">
 \[
@@ -428,7 +430,8 @@ t-i=Ap(t-i)+B(t^2+1).
       <section id="proof-coordinate-classification" aria-labelledby="coordinate-classification-heading">
         <h4 id="coordinate-classification-heading">Complete classification of Gaussian primes</h4>
         <div class="proof-statement content-theorem">
-          <p class=""><strong>Theorem.</strong> Let \(a,b\in\mathbb{Z}\), and let \(\pi=a+bi\). Here \(\pi\) names the number being tested; we have not yet assumed it is prime. Then \(\pi\) is a Gaussian prime if and only if exactly one of the following conditions holds.</p>
+          <p class="type-label">Theorem</p>
+          <p>Let \(a,b\in\mathbb{Z}\), and let \(\pi=a+bi\). Here \(\pi\) names the number being tested; we have not yet assumed it is prime. Then \(\pi\) is a Gaussian prime if and only if exactly one of the following conditions holds.</p>
           <ol>
             <li>
 <strong>Both coordinates are nonzero:</strong> \(a\ne0\), \(b\ne0\), and \(a^2+b^2\) is an ordinary positive prime.</li>
@@ -625,7 +628,8 @@ t-i=Ap(t-i)+B(t^2+1).
       <h3 id="uniqueness-heading">12. Why the prime factorization is unique</h3>
       <p class="content-theorem"><strong>Theorem.</strong> A nonzero Gaussian integer has a factorization into a unit and Gaussian primes, unique up to reordering the primes and replacing them by associates.</p>
       <div class="content-proof">
-<p><strong>Proof.</strong> Existence was proved by norm descent, and the implemented algorithm was just shown to produce such a factorization. Suppose two prime factorizations represent the same nonzero number. A prime on the first side divides the product on the second. It cannot divide the second side's unit, because its norm is greater than \(1\). Repeated use of the prime property makes it divide one of the second side's prime factors. Since that factor is irreducible, the two prime factors are associates.</p>
+<p class="type-label">Proof</p>
+<p>Existence was proved by norm descent, and the implemented algorithm was just shown to produce such a factorization. Suppose two prime factorizations represent the same nonzero number. A prime on the first side divides the product on the second. It cannot divide the second side's unit, because its norm is greater than \(1\). Repeated use of the prime property makes it divide one of the second side's prime factors. Since that factor is irreducible, the two prime factors are associates.</p>
       <p>Move the matching factor to the front, absorb its unit multiplier into the leading unit, and cancel the common nonzero prime. Repeat this argument on the shorter products. If one side ran out of prime factors first, a unit would equal a product containing a nonunit prime, which is impossible on taking norms. Thus all prime factors match, with multiplicity. This finite induction proves uniqueness. After every prime is replaced by its canonical associate, the multiset of displayed primes is unique; the exact product identity also determines the remaining leading unit.</p>
       <p>The logical source of uniqueness is the Euclidean algorithm's Bézout identity, which proved the prime property in <a href="#proof-prime-property">Section 7</a>. Uniqueness was not assumed to justify the sum-of-squares search or the trial-division routine.</p>
       </div>

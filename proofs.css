@@ -8,7 +8,7 @@
 .proof-page :is(section, div, p) { min-width: 0; }
 .reference-intro { max-width: 75ch; }
 .reference-key { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 20px 0; }
-.reference-key > span { display: block; padding: 9px 12px; border-left-width: 4px; border-left-style: solid; font-size: .9rem; }
+.reference-key > span { display: block; font-size: .9rem; }
 .proof-page .proof-toc { margin: 24px 0 34px; padding: 18px; border: 1px solid #bdbdbd; background: #fafafa; }
 .proof-toc > h2 { font-size: 1.2rem; margin-bottom: 18px; }
 .contents-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 30px; }
@@ -26,20 +26,20 @@
 .proof-section h4 { font-size: 1.1rem; margin: 24px 0 12px; }
 .proof-section h5 { font-size: 1rem; margin: 22px 0 12px; }
 .proof-page .reference-route { color: #454d56; }
-.proof-page :is(.content-definition,.content-theorem,.content-proof,.content-strategy) { margin-top: 16px; margin-bottom: 18px; padding: 14px 16px; border-left-width: 4px; border-left-style: solid; }
-.proof-page .reference-key :is(.content-definition,.content-theorem,.content-proof,.content-strategy) { margin: 0; padding: 9px 12px; }
-.proof-page .content-proof .content-proof { border-left-width: 2px; }
+.proof-page :is(.content-definition,.content-theorem,.content-proof,.content-strategy) { margin-top: 16px; margin-bottom: 18px; }
+.proof-page .reference-key :is(.content-definition,.content-theorem,.content-proof,.content-strategy) { --panel-pad-y: 9px; --panel-pad-x: 12px; margin: 0; }
 .proof-page .definition-section > h4 { margin-top: 0; }
-.proof-page .type-label { margin: 0 0 8px; }
 .proof-page dt { font-weight: bold; margin: 18px 0 5px; }
 .proof-page dt:first-child { margin-top: 0; }
 .proof-page dd { margin: 0 0 14px; }
 .proof-equation { margin: 14px 0; padding: 10px 12px; border-left: 2px solid #9ba4ab; background: #fff; overflow-x: auto; overflow-y: hidden; }
 .proof-equation .katex-display { margin: 0; text-align: left; }
 .proof-equation .katex-display > .katex { text-align: left; }
-.proof-page details { border: 1px solid #b5c8b9; margin: 16px 0; }
-.proof-page details.proof-disclosure { padding: 0; border-left: 4px solid #88a78e; }
+.proof-page details { border: 1px solid var(--proof-border); margin: 16px 0; }
+.proof-page details.proof-disclosure { padding: 0; border: 1px solid var(--proof-border); }
 .proof-page details > summary { padding: 12px 14px; font-size: 1rem; }
+.proof-page details.proof-disclosure > summary { background: var(--proof-header); color: var(--proof-heading); }
+.proof-page details.proof-disclosure[open] > summary { border-bottom-color: var(--proof-border); }
 .proof-page .proof-body { padding: 14px; }
 .proof-page .proof-body > :last-child { margin-bottom: 0; }
 .proof-page .proof-body h4:first-child { margin-top: 0; }
@@ -55,7 +55,7 @@
   .proof-page { padding: 22px 12px 36px; }
   .reference-key, .contents-groups { grid-template-columns: minmax(0,1fr); }
   .proof-page .proof-toc { padding: 14px; }
-  .proof-page :is(.content-definition,.content-theorem,.content-proof,.content-strategy) { padding: 12px; }
+  .proof-page :is(.content-definition,.content-theorem,.content-proof,.content-strategy) { --panel-pad-y: 12px; --panel-pad-x: 12px; }
   .proof-page details.proof-disclosure { padding: 0; }
   .proof-page .proof-body { padding: 12px; }
   .proof-section > h3 { font-size: 1.2rem; }
@@ -69,4 +69,5 @@
   .proof-page details, .proof-page .proof-body, .proof-page .content-proof { break-inside: auto; }
   .proof-page h2, .proof-page h3, .proof-page h4, .proof-page summary { break-after: avoid; }
   .proof-page .proof-toc, .proof-page .back-link, .reference-key, .part-links { display: none; }
+  .proof-page details.proof-disclosure > summary { background: white; color: black; }
 }
