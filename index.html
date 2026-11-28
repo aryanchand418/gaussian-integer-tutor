@@ -23,9 +23,8 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="#calculator">Calculate</a>
-        <a href="./proofs.html#proof-background">Definitions</a>
-        <a href="#learn">Learn</a>
-        <a href="./proofs.html">Proofs</a>
+        <a href="#learn">Learn &amp; Understand</a>
+        <a href="./proofs.html">Definitions &amp; Proofs</a>
         <a href="#practice">Practice</a>
         <a href="#about">About</a>
       </nav>
@@ -52,9 +51,9 @@
     <div id="boot-message" class="callout no-print" role="status">Loading the tutor… If this message stays here, open the site through its public web address or the local server described in <a href="./README.txt">README.txt</a>. Opening the HTML file directly may prevent modules from loading.</div>
 
     <section id="calculator" class="section-block" aria-labelledby="calculator-heading">
-      <div class="section-heading no-print"><div><p class="eyebrow">01 / CALCULATE</p><h2 id="calculator-heading">Choose an algorithm and enter your numbers.</h2></div><p>See the answer, then work through the steps. Open an explanation whenever you need more detail.</p></div>
+      <div class="section-heading no-print"><div><p class="eyebrow">01 / CALCULATE</p><h2 id="calculator-heading">Choose an algorithm and enter your numbers.</h2></div><p>Choose GCD &amp; Bézout or Factorization. After calculating, follow every stage from the starting inputs to the final check.</p></div>
       <details class="notation-guide no-print" id="notation-guide">
-        <summary id="notation-heading">Symbols and how to follow the steps</summary>
+        <summary id="notation-heading">Optional introduction: Gaussian integers and notation</summary>
         <div class="notation-body">
         <p>A <strong>Gaussian integer</strong> is \(a+bi\), where \(a\) and \(b\) are integers and \(i^2=-1\). New to this notation? Read the <a href="./proofs.html#proof-background">background definitions before calculating</a>.</p>
         <div id="gcd-notation">
@@ -128,37 +127,33 @@
             <div class="result-heading"><div><p class="eyebrow" id="result-kicker">VERIFIED CALCULATION</p><h2 id="result-title" tabindex="-1">Result</h2></div><span id="verified-badge" class="verified-badge">Verified exactly</span></div>
             <p id="result-stale" class="callout no-print" role="status" hidden>Your inputs have changed. Calculate again to update the result below.</p>
             <div id="result-summary"></div>
-            <details id="certificate-disclosure" class="result-disclosure">
-              <summary id="certificate-summary">Verify the answer</summary>
-              <div id="certificate-panel" class="certificate-panel"></div>
-            </details>
-            <details id="overview-disclosure" class="result-disclosure">
-              <summary><span id="overview-summary">How the answer is found</span><span id="overview-hint" class="help disclosure-hint"></span></summary>
-              <div id="prime-panel" class="details-content"></div>
-            </details>
-            <div class="trace-heading">
-              <div><h3 id="trace-title">Follow the steps</h3><p id="trace-progress" class="help" role="status" aria-live="polite"></p></div>
+            <div id="trace-heading" class="trace-heading">
+              <h3 id="trace-title">Start-to-finish steps</h3>
+              <p id="trace-path" class="walkthrough-route"></p>
               <div class="trace-controls no-print">
-                <p id="trace-controls-help" class="help">Each step has optional explanations for the arithmetic and reasoning.</p>
+                <p id="trace-controls-help">Begin at step 1 and use <strong>Next step</strong>, or choose <strong>Show all steps</strong>. The arithmetic and reasoning for each stage are written directly in that step.</p>
+                <div id="step-selector">
+                  <label for="step-select">Go to any step in this calculation</label>
+                  <select id="step-select" aria-controls="trace-list" aria-describedby="trace-controls-help"></select>
+                </div>
                 <div class="button-row" role="group" aria-label="Step navigation and display">
                   <button id="previous-step" type="button" class="btn btn-secondary btn-small" aria-controls="trace-list">Previous step</button>
-                  <button id="next-step" type="button" class="btn btn-secondary btn-small" aria-controls="trace-list">Next step</button>
-                  <button id="all-steps" type="button" class="btn btn-secondary btn-small" aria-controls="trace-list">Show all</button>
-                  <button id="selected-step-only" type="button" class="btn btn-secondary btn-small" aria-controls="trace-list">Show selected step</button>
+                  <button id="next-step" type="button" class="btn btn-primary btn-small" aria-controls="trace-list">Next step</button>
+                  <button id="all-steps" type="button" class="btn btn-secondary btn-small" aria-controls="trace-list">Show all steps</button>
+                  <button id="selected-step-only" type="button" class="btn btn-secondary btn-small" aria-controls="trace-list" hidden>Show selected step</button>
                 </div>
-                <details id="step-options" class="step-options">
-                  <summary>Jump to a step or hide the walkthrough</summary>
-                  <div class="step-options-body">
-                    <div id="step-selector">
-                      <label for="step-select">Choose a division step</label>
-                      <select id="step-select" aria-controls="trace-list" aria-describedby="trace-controls-help"></select>
-                    </div>
-                    <button id="restart-steps" type="button" class="btn btn-quiet btn-small" aria-controls="trace-list">Hide steps</button>
-                  </div>
-                </details>
               </div>
+              <p id="trace-progress" class="help" role="status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <div id="trace-list" class="trace-list"></div>
+            <div class="walkthrough-footer no-print">
+              <p id="walkthrough-end" class="help"></p>
+              <div class="button-row">
+                <button id="previous-step-bottom" type="button" class="btn btn-secondary btn-small" aria-controls="trace-list">Previous step</button>
+                <button id="next-step-bottom" type="button" class="btn btn-primary btn-small" aria-controls="trace-list">Next step</button>
+                <span id="step-position-bottom" class="help"></span>
+              </div>
+            </div>
             <details id="lattice-disclosure" class="result-disclosure" hidden>
               <summary>Why this quotient? View the lattice</summary>
             <section id="lattice-panel" class="lattice-panel" aria-labelledby="lattice-title" hidden>
@@ -197,15 +192,76 @@
     </section>
 
     <section id="learn" class="section-block no-print" aria-labelledby="learn-heading">
-      <div class="section-heading"><div><p class="eyebrow">02 / UNDERSTAND</p><h2 id="learn-heading">The ideas behind the arithmetic.</h2></div></div>
-      <p>For a first introduction, start with the <a href="./proofs.html#proof-background">background definitions and notation</a>. The notes below explain the choices you see in the calculator.</p>
-      <div class="learning-grid">
-        <details class="learning-card learning-disclosure"><summary>The norm is the square of the magnitude.</summary><div class="details-content"><p>For a Gaussian integer \(a+bi\), the norm is \(N(a+bi)=a^2+b^2\). Its magnitude (distance from the origin) is \(\lvert a+bi\rvert=\sqrt{a^2+b^2}\). For example, \(3+4i\) has magnitude \(5\) and norm \(25\).</p><p>The norm is a nonnegative integer, and the norm of a product equals the product of the norms. The only units are \(1,-1,i,-i\): exactly the Gaussian integers with norm \(1\).</p></div></details>
-        <details class="learning-card learning-disclosure"><summary>Round both coordinates, including negative ones.</summary><div class="details-content"><p>First divide the current dividend by the nonzero current divisor as complex numbers. Round the real coordinate and the imaginary coordinate separately to the nearest integers; together they give \(q\). For a negative example, \(-\frac85\) rounds to \(-2\), while \(-\frac75\) rounds to \(-1\).</p><p>At an exact halfway tie, this tutor chooses the larger integer: \(\frac12\mapsto 1\) and \(-\frac12\mapsto 0\). The rule is the same for both coordinates.</p><p>Set the new remainder to \[r=\text{current dividend}-q\cdot\text{current divisor}.\] Each coordinate of the rounding error has absolute value at most \(\frac12\), so \[N(r)\leq\frac{N(\text{current divisor})}{2}&lt;N(\text{current divisor}).\] The successive nonzero divisor norms are decreasing positive integers, so the algorithm stops.</p><p class="proof-link"><a href="./proofs.html#proof-division">Read the division proof</a> · <a href="./proofs.html#proof-euclid">Read the Euclidean algorithm proof</a></p></div></details>
-        <details class="learning-card learning-disclosure"><summary>A certificate connects the answer to the original inputs.</summary><div class="details-content"><p>For inputs that are not both zero, the last nonzero entry in the Euclidean chain is a GCD, called the <strong>raw GCD</strong> here. Multiplying it by any unit gives an equally valid GCD. The extended algorithm also finds Gaussian integers \(s,t\in\mathbb{Z}[i]\) with \(s\alpha+t\beta=d\), where \(\alpha\) and \(\beta\) are still the original inputs.</p><p>To certify \(d\), check this identity <em>and</em> that \(d\) divides both inputs. This tutor checks all three facts. It then displays the canonical GCD described below, with consistently adjusted coefficients.</p><p class="proof-link"><a href="./proofs.html#proof-bezout">Read the Bézout coefficient proof</a></p></div></details>
-      </div>
-      <article id="gaussian-prime-theorem" class="learning-card" aria-labelledby="gaussian-prime-theorem-heading">
-        <h3 id="gaussian-prime-theorem-heading">Complete classification of Gaussian primes</h3>
+      <div class="section-heading"><p class="eyebrow">02 / LEARN &amp; UNDERSTAND</p><h2 id="learn-heading">Learn &amp; Understand</h2></div>
+      <p>This section explains how to think through the calculations. The separate <a href="./proofs.html">Definitions &amp; Proofs</a> page is its detailed mathematical reference, with complete definitions, rigorous proofs, and sources.</p>
+      <nav class="learning-contents" aria-label="Learning paths">
+        <strong>Read in this order:</strong>
+        <a href="#learn-foundations">Shared foundations</a>
+        <span>then choose</span>
+        <a href="#learn-gcd">GCD &amp; Bézout</a>
+        <span>or</span>
+        <a href="#learn-factorization">Factorization</a>
+      </nav>
+      <ul class="content-legend" aria-label="Meaning of the colored labels">
+        <li class="content-definition"><span class="type-label">Definition</span> What a term means</li>
+        <li class="content-theorem"><span class="type-label">Theorem</span> A mathematical result</li>
+        <li class="content-proof"><span class="type-label">Proof / check</span> Why a claim holds</li>
+        <li class="content-strategy"><span class="type-label">Strategy</span> Why we take a step</li>
+      </ul>
+
+      <section id="learn-foundations" class="learning-path" aria-labelledby="foundations-heading">
+        <p class="path-label">FOR BOTH ALGORITHMS</p>
+        <h3 id="foundations-heading">Shared foundations</h3>
+        <div class="content-definition">
+          <p class="type-label">Definitions · Numbers and size</p>
+          <p>A <strong>Gaussian integer</strong> is \(a+bi\), where \(a,b\in\mathbb{Z}\) and \(i^2=-1\). Its <strong>norm</strong> is \(N(a+bi)=a^2+b^2\), the square of its distance from the origin. Its magnitude is \(\lvert a+bi\rvert=\sqrt{a^2+b^2}\). Thus \(3+4i\) has magnitude \(5\) and norm \(25\).</p>
+          <p>The norm is a nonnegative integer, and \(N(uv)=N(u)N(v)\). The <strong>units</strong> are \(1,-1,i,-i\): exactly the Gaussian integers with norm \(1\). Each has a multiplicative inverse in \(\mathbb{Z}[i]\).</p>
+        </div>
+        <div class="content-definition">
+          <p class="type-label">Definitions · Divisibility and associates</p>
+          <p>For a nonzero Gaussian integer \(v\), <strong>\(v\) divides \(u\)</strong> when the exact quotient \(u/v\) is again a Gaussian integer: both of its coordinates are integers. This is written \(v\mid u\).</p>
+          <p>Two numbers are <strong>associates</strong> if one is a unit times the other. For example, \(i(1-i)=1+i\), so \(1-i\) and \(1+i\) are associates. Multiplication by a unit preserves divisibility and the norm.</p>
+        </div>
+        <p class="proof-link"><a href="./proofs.html#proof-background">Complete definitions</a> · <a href="./proofs.html#proof-norm">Proof of norm multiplicativity</a> · <a href="./proofs.html#proof-units">Proof of the unit classification</a></p>
+      </section>
+
+      <section id="learn-gcd" class="learning-path" aria-labelledby="learn-gcd-heading">
+        <p class="path-label">ALGORITHM 1</p>
+        <h3 id="learn-gcd-heading">GCD &amp; Bézout</h3>
+        <div class="content-definition">
+          <p class="type-label">Definitions · The output we want</p>
+          <p>The original inputs are \(\alpha\) and \(\beta\). A <strong>greatest common divisor</strong> \(d\) divides both inputs, and every common divisor of the inputs divides \(d\). “Greatest” refers to this divisibility property; it does not order complex numbers by size.</p>
+          <p><strong>Bézout coefficients</strong> are Gaussian integers \(s,t\) satisfying \(s\alpha+t\beta=d\). The original inputs stay fixed throughout the calculation, even when the current dividend and divisor change.</p>
+        </div>
+        <ol class="learning-sequence">
+          <li><h4>Initialize the two coefficient rows.</h4><p>The first dividend is \(\alpha=1\alpha+0\beta\); the first divisor is \(\beta=0\alpha+1\beta\). Thus the initial coefficient pairs are \((1,0)\) and \((0,1)\). If the divisor is already zero, skip division and proceed to the stopping step.</p></li>
+          <li><h4>Divide, then round each coordinate.</h4><p>Divide the current dividend by the nonzero current divisor as complex numbers. Round the real and imaginary coordinates separately to their nearest integers; together they form the Gaussian quotient \(q\). Compare the exact distances to the two neighboring integers. For instance, \(-8/5\) is closer to \(-2\), while \(-7/5\) is closer to \(-1\).</p><p>At an exact halfway tie, the tutor chooses the larger integer: \(1/2\) rounds to \(1\), and \(-1/2\) rounds to \(0\). Both choices at a tie are mathematically valid; this rule makes the displayed calculation consistent.</p></li>
+          <li><h4>Compute the remainder and its coefficients.</h4><p>For the current dividend \(u\) and divisor \(v\), compute \(r=u-qv\). These temporary names describe the two numbers in this division, while \(\alpha,\beta\) still mean the original inputs. If \(u=s_u\alpha+t_u\beta\) and \(v=s_v\alpha+t_v\beta\), then</p><p class="equation">\[r=(s_u-qs_v)\alpha+(t_u-qt_v)\beta.\]</p><p>So subtract \(q\) times the divisor’s coefficient pair from the dividend’s pair. The calculator shows both substitutions and the resulting coefficients in each division step.</p><div class="content-strategy"><p class="type-label">Strategy · Why rounding helps</p><p>Each coordinate of \(u/v-q\) has absolute value at most \(1/2\). Consequently, \(N(r)\le N(v)/2&lt;N(v)\). The remainder is small enough for the Euclidean algorithm to make progress.</p></div></li>
+          <li><h4>Advance the pair and repeat until the divisor is zero.</h4><p>The old divisor becomes the next dividend, and the remainder becomes the next divisor. Carry their coefficient pairs with them. The nonzero divisor norms decrease through positive integers, so the process stops. Unless both original inputs are zero, the last nonzero entry is the <strong>raw GCD</strong>. Its coefficient pair gives a Bézout identity.</p></li>
+          <li><h4>Choose the displayed associate.</h4><p>For a nonzero raw GCD, choose the unique unit multiple with positive real part and nonnegative imaginary part. This is the <strong>canonical GCD</strong>. For example, multiplying \(1-i\) by \(i\) gives \(1+i\). Multiply <em>both</em> raw Bézout coefficients by the same unit so the identity remains correct. The positive real axis is included; when both inputs are zero, the separate convention is \(\gcd(0,0)=0\).</p></li>
+          <li><h4>Verify the answer against the original inputs.</h4><p>Check \(s\alpha+t\beta=d\) by exact multiplication and addition. For nonzero \(d\), check that both \(\alpha/d\) and \(\beta/d\) have integer coordinates. These checks prove the GCD property: any common divisor divides every linear combination of the inputs, hence divides \(d\).</p></li>
+        </ol>
+        <p><strong>Reading the lattice:</strong> the filled dot marks \(q\), the open circle marks the unrounded complex quotient, and each grid point is a Gaussian integer. The shaded square extends one half unit in each coordinate from \(q\). The directed displacement from \(q\) to the unrounded quotient is the complex rounding error \(u/v-q\); multiplying that error by the current divisor gives the remainder. The actual-coordinate view uses the usual complex coordinates, while the offset view measures from \(q\).</p>
+        <p class="proof-link"><a href="./proofs.html#proof-division">Rounding and division proof</a> · <a href="./proofs.html#proof-euclid">GCD correctness proof</a> · <a href="./proofs.html#proof-bezout">Bézout recurrence proof</a> · <a href="./proofs.html#proof-normalization">Normalization proof</a></p>
+        <p class="help">Practice accepts other valid quotients and Bézout coefficients. A division answer must satisfy the division identity and the strictly smaller remainder-norm condition.</p>
+        <p class="back-link"><a href="#learn">Back to the learning paths</a> · <a href="#calculator">Try the calculator</a></p>
+      </section>
+
+      <section id="learn-factorization" class="learning-path" aria-labelledby="learn-factorization-heading">
+        <p class="path-label">ALGORITHM 2</p>
+        <h3 id="learn-factorization-heading">Factorization</h3>
+        <p>The input is one nonzero Gaussian integer \(\alpha\). The goal is to write it as a unit times Gaussian prime factors. The current unfactored part, written \(\rho\) in the reference, changes as factors are removed; \(\alpha\) remains fixed.</p>
+        <ol class="learning-sequence">
+          <li><h4>Calculate the norm.</h4><p>For \(\alpha=a+bi\), compute \(N(\alpha)=a^2+b^2\). Norm \(1\) means the input is already a unit and has no prime factors. Zero has no factorization into Gaussian primes.</p></li>
+          <li><h4>Factor that norm as an ordinary positive integer.</h4><p>Use ordinary integer factorization. For example, \(N(-9+2i)=85=5\cdot17\). These ordinary primes tell us which Gaussian primes can occur; they are the starting list from which candidates are built.</p></li>
+          <li><h4>Construct the Gaussian candidates for the next ordinary prime.</h4><p>Take one ordinary prime \(p\) from the norm factorization and apply its case:</p><ul><li>If \(p=2\), test \(1+i\), since \(2=-i(1+i)^2\).</li><li>If \(p\equiv1\pmod4\), find positive integers \(u,v\) with \(p=u^2+v^2\), then use \(u+vi\) and \(u-vi\). The tutor normalizes them to unit multiples with positive real part and nonnegative imaginary part, and tests both.</li><li>If \(p\equiv3\pmod4\), test \(p\) itself: it remains Gaussian prime.</li></ul><p>The classification theorem below proves that these candidates are Gaussian primes. Candidate construction and testing are then repeated for the remaining ordinary primes, in order.</p></li>
+          <li><h4>Test a candidate by exact division and remove every copy.</h4><p>Divide the current unfactored part by the candidate. A factor is present exactly when <em>both</em> quotient coordinates are integers. Record a successful division, replace the current part by that quotient, and test the same prime again. The first failed test ends its multiplicity; continue to the next candidate.</p><div class="content-strategy"><p class="type-label">Strategy · Exact divisibility</p><p>Factorization uses the exact quotient. Rounding belongs to Euclidean division; a rounded quotient does not show that a candidate is a factor. Being Gaussian prime and dividing this particular input are two separate facts to check.</p></div></li>
+          <li><h4>Keep the unit that remains and collect equal factors.</h4><p>After every candidate has been exhausted, the remaining part has norm \(1\) and is one of \(1,-1,i,-i\). This unit is part of the answer. Group repeated equal Gaussian primes into powers. Using canonical associates for the primes can change the leading unit, so it must be retained.</p></li>
+          <li><h4>Multiply back to the original input.</h4><p>Multiply the unit and all prime powers exactly. The product must equal \(\alpha\). Check the product of the norms as well; matching norms alone is not enough to identify a complex number.</p></li>
+        </ol>
+      <article id="gaussian-prime-theorem" class="content-theorem learning-theorem" aria-labelledby="gaussian-prime-theorem-heading">
+        <p class="type-label">Theorem · Factorization</p>
+        <h4 id="gaussian-prime-theorem-heading">Complete classification of Gaussian primes</h4>
         <p>A <strong>Gaussian prime</strong> is a nonzero nonunit that cannot be written as a product of two nonunits in \(\mathbb{Z}[i]\). This factorization definition is equivalent to the prime divisibility property, as proved on the <a href="./proofs.html#proof-prime-property">proofs page</a>. An <strong>ordinary prime</strong> means a positive prime integer, such as \(2,3,5,7,11\).</p>
         <p><strong>Theorem.</strong> Let \(a,b\in\mathbb{Z}\). The Gaussian integer \(a+bi\) is prime <strong>if and only if</strong> exactly one of the following two cases applies:</p>
         <ol>
@@ -217,25 +273,15 @@
         <p><strong>How this helps factorization.</strong> Apply the theorem to decide whether a proposed factor is prime. Then check separately that it divides the current unfactored part: the exact complex quotient must have two integer coordinates. A prime norm certifies primality, but does not by itself establish divisibility into your input.</p>
         <p class="proof-link"><a href="./proofs.html#proof-coordinate-classification">Read the full theorem and proof of both directions</a> · <a href="./proofs.html#coordinate-examples">See worked prime and nonprime examples</a></p>
       </article>
-      <div class="details-grid">
-        <details class="card"><summary aria-label="How rational primes behave in Z[i]">How rational primes behave in \(\mathbb{Z}[i]\)</summary><div class="details-content"><p>Here \(p\) means a positive ordinary prime integer.</p><p><strong>\(2\) ramifies:</strong> \(2=-i(1+i)^2\).</p><p><strong>\(p\equiv 1\pmod4\) splits:</strong> write \(p=u^2+v^2\), then \(p=(u+vi)(u-vi)\). Both conjugate factors must be tested when factoring the input.</p><p><strong>\(p\equiv 3\pmod4\) stays prime:</strong> for example, \(3\) is Gaussian prime even though \(N(3)=9\).</p><p>With both coordinates nonzero, a Gaussian integer is prime exactly when its norm is an ordinary rational prime. On an axis, its nonzero coordinate must have prime absolute value congruent to \(3\) modulo \(4\).</p><p class="proof-link"><a href="./proofs.html#proof-prime-classification">Read the Gaussian prime classification proof</a> · <a href="./proofs.html#proof-factorization">Read why the factorization algorithm is complete</a></p></div></details>
-        <details class="card"><summary>Raw GCD, canonical GCD, and equally correct answers</summary><div class="details-content"><p>Multiplying by a unit gives an <strong>associate</strong>. For a nonzero raw GCD, this tutor chooses the unique associate whose real part is positive and whose imaginary part is nonnegative: \(\operatorname{Re}(d)>0\) and \(\operatorname{Im}(d)\geq0\). This is the <strong>canonical GCD</strong>. The positive real axis is included. When both inputs are zero, the displayed convention is \(\gcd(0,0)=0\); the nonzero normalization rule does not apply.</p><p>If the raw GCD is multiplied by a unit, both of its Bézout coefficients must be multiplied by that same unit to preserve the identity with the original \(\alpha\) and \(\beta\). When prime factors are normalized, the leading unit records the change so their product still equals the input.</p><p>Different valid Euclidean quotients and Bézout coefficients are accepted in practice. The worked algorithm uses the halfway-tie rule above; division practice accepts any quotient with a correct division identity and a strictly smaller remainder norm.</p><p class="proof-link"><a href="./proofs.html#proof-normalization">Read the normalization proof</a></p></div></details>
-      </div>
-    </section>
+        <p class="proof-link"><a href="./proofs.html#proof-prime-classification">Why the candidate cases are exhaustive</a> · <a href="./proofs.html#proof-sum-search">Why the sum-of-squares search works</a> · <a href="./proofs.html#proof-factorization">Factorization correctness proof</a> · <a href="./proofs.html#proof-uniqueness">Uniqueness proof</a></p>
+        <p class="back-link"><a href="#learn">Back to the learning paths</a> · <a href="#calculator">Try the calculator</a></p>
+      </section>
 
-    <section id="proof-guide" class="section-block no-print" aria-labelledby="proof-guide-heading">
-      <div class="section-heading"><div><p class="eyebrow">WHY THE ALGORITHMS WORK</p><h2 id="proof-guide-heading">Match each calculation with its proof.</h2></div></div>
-      <p>The <a href="./proofs.html">proofs page</a> gives the mathematical arguments behind the calculator, with the assumptions and notation stated before they are used.</p>
-      <ul class="proof-guide-list">
-        <li><strong>Start with the vocabulary:</strong> <a href="./proofs.html#proof-background">background definitions and notation</a> introduces the terms used in the calculations and proofs.</li>
-        <li><strong>Choosing each quotient:</strong> <a href="./proofs.html#proof-division">Gaussian division and nearest rounding</a> explains the smaller-remainder bound.</li>
-        <li><strong>Finding a GCD:</strong> <a href="./proofs.html#proof-euclid">the Euclidean algorithm</a> explains termination and why the last nonzero entry is a GCD.</li>
-        <li><strong>Finding \(s\) and \(t\):</strong> <a href="./proofs.html#proof-bezout">Bézout coefficients</a> explains the updates that keep every remainder a combination of the fixed original inputs.</li>
-        <li><strong>Choosing one displayed answer:</strong> <a href="./proofs.html#proof-normalization">canonical normalization</a> explains the unit and coefficient adjustments.</li>
-        <li><strong>Recognizing a Gaussian prime:</strong> <a href="./proofs.html#proof-coordinate-classification">the complete coordinate classification</a> proves both directions of the off-axis and axis tests.</li>
-        <li><strong>Building the candidate list:</strong> <a href="./proofs.html#proof-prime-classification">the rational-prime splitting cases</a> explain what happens to \(2\), primes congruent to \(1\), and primes congruent to \(3\) modulo \(4\).</li>
-        <li><strong>Finishing a factorization:</strong> <a href="./proofs.html#proof-factorization">the factorization algorithm</a> explains why the norm supplies all candidate primes and why exact division finds every factor.</li>
-      </ul>
+      <aside id="proof-guide" class="reference-callout" aria-labelledby="proof-guide-heading">
+        <h3 id="proof-guide-heading">Continue to Definitions &amp; Proofs</h3>
+        <p>The reference follows the same organization: shared foundations, GCD &amp; Bézout, then factorization. It includes the rigorous arguments behind every step, boundary cases, and mathematical sources.</p>
+        <p><a href="./proofs.html#proof-contents">Open the organized contents</a> · <a href="./proofs.html#proof-sources">See the sources</a></p>
+      </aside>
     </section>
 
     <section id="practice" class="section-block no-print" aria-labelledby="practice-heading">

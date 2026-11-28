@@ -1,15 +1,32 @@
 GAUSSIAN INTEGER TUTOR
-Ready-to-upload static website — version 1.0.0
+Ready-to-upload static website — version 1.3.0
 Created by Aryan Chand
 
-VISUAL REVISION
+ORDERED WALKTHROUGHS AND REFERENCE ORGANIZATION
 
-This version uses a simple student-project layout: Arial text, a white page,
-blue links, ordinary gray buttons, thin borders, and stacked sections. The
-arithmetic, practice questions, worker, and export code are unchanged.
-The accompanying beginner PDF still applies; the button labels are unchanged.
-If you already published the earlier version, replace styles.css and index.html
-with these versions, commit the change, wait for deployment, and refresh the site.
+This version retains the simple Arial/white-page appearance, with gentle labeled
+colors for definitions, theorems, proofs/checks, and strategy explanations.
+
+The main navigation has five destinations: Calculate, Learn & Understand,
+Definitions & Proofs, Practice, and About. Learn & Understand has shared
+foundations followed by separate GCD/Bézout and factorization paths. The detailed
+Definitions & Proofs reference uses the same grouping and visible contents.
+
+Both calculator walkthroughs now include the entire algorithm in chronological
+order. Required arithmetic and reasoning appear directly in each step. The
+optional lattice is a supporting picture; no necessary stage is hidden in it.
+Use Next step, Previous step, the always-visible step selector, or Show all steps.
+
+For long ordinary trial divisions, consecutive failed trials are grouped into
+exact ranges. A long sum-of-squares search shows its first six and last six
+comparisons and explicitly states how many repetitive middle comparisons are
+omitted. Every candidate construction stage, every successful Gaussian division,
+and every failed candidate test ending a multiplicity is still included.
+
+When updating an existing site, upload all files listed in the accompanying
+START_HERE.txt together, at the same level as the existing index.html. The two
+new runtime files walkthrough.js and walkthrough-ui.js must be uploaded with
+app.js. Keep all other existing site files in place.
 
 WHAT YOU HAVE
 
@@ -27,13 +44,16 @@ serves the static files. A modern browser with JavaScript and BigInt is required
 FASTEST FIRST TRY
 
 After opening the published website, the four GCD coordinates are already filled
-with 35, 5, 12, and -12. Click "Find GCD". You should see d = 1 + i, a Bezout
-certificate, the first division, and the quotient lattice. Click "Reveal next
-step" or "Show all" to continue.
+with 35, 5, 12, and -12. Click "Find GCD". You should see d = 1 + i and final
+coefficients s = -4 + 3i, t = 10 + 3i. The walkthrough begins at step 1: original
+inputs and goal. There are 9 stages for this example. Use Next step to see initial
+coefficient records, all four divisions, stopping, normalization, and verification.
 
-To try factorization, choose "Factor with a unit: -9 + 2i" from "Or explore an
-example", click "Load example", then click "Factor this number". The exact result
-has leading unit i and factors 1 + 2i and 4 + i (ordering is not important).
+To try factorization, open "Try a worked example", choose
+"Factor with a unit: -9 + 2i", click "Load example", then "Factor this number".
+The answer is i(1 + 2i)(4 + i). Its 14-stage walkthrough includes factoring the norm
+85 = 5 * 17, constructing the candidates, successful and failed exact tests,
+the leading unit, collecting prime powers, and exact verification.
 
 PUBLISH IT FOR FREE ON GITHUB PAGES
 
@@ -56,11 +76,9 @@ The files are ordinary static files and can also be moved to another static host
    Commit the uploaded files to main. A message such as "Add Gaussian tutor"
    is sufficient. Include practice.js; the application imports it.
 
-4. Make sure an empty file named .nojekyll exists at the same level as index.html.
-   It is already included in this folder, but your file picker may hide it. If it
-   did not upload, choose Add file > Create new file in GitHub, enter .nojekyll
-   as the filename, leave its content empty, and commit. It tells Pages to serve
-   these static files without Jekyll processing.
+4. If your existing Pages site already publishes successfully, keep that setup.
+   For a new static site, an empty .nojekyll file at the same level as index.html
+   can disable Jekyll processing. It is optional for these ordinary filenames.
 
 5. Open the repository's Settings, then Pages in the left sidebar. Under
    Build and deployment, choose Source: Deploy from a branch. Choose the branch
@@ -103,7 +121,7 @@ You can publish the site without editing any code.
   The same credit is at the top of this README.
 - SITE NAME: In index.html, the browser title follows EDIT SITE TITLE HERE.
   Search for "Gaussian Integer Tutor" to update the visible header and footer
-  too. Change the transcript heading in app.js if you rename the project.
+  too. Change the transcript heading in walkthrough.js if you rename the project.
 - EXAMPLES: In app.js, search for EDIT EXAMPLE LABELS / COORDINATES HERE.
   Example coordinates must remain quoted strings, such as ['35','5'].
 - COLORS: In styles.css, the first :root block defines the color variables.
@@ -136,15 +154,18 @@ RUN THE TESTS (OPTIONAL FOR PUBLISHING, RECOMMENDED AFTER CODE CHANGES)
 
 With a supported Node.js installed, open a terminal in this folder and run:
 
-node --test gaussian.test.mjs practice.test.mjs
+node --test gaussian.test.mjs practice.test.mjs teaching.test.mjs math.test.mjs walkthrough.test.mjs
 
 Or run npm test. There are no packages to install. package.json sets type=module
 for the .js files. The website itself does not read package.json.
 
-The unchanged engine suite has 10 tests, including 8,112 division pairs, 6,561
-GCD pairs, and 624 nonzero factorization inputs, plus edge cases. The additional
-practice suite has 4 focused tests. Passing engine tests do not replace checking
-the interface in a browser after publication.
+The complete suite has 34 tests. The arithmetic tests cover 8,112 division pairs,
+6,561 GCD pairs, 624 nonzero factorization inputs, and edge cases. The walkthrough
+tests additionally check chronological stages, all candidate tests, exact
+coefficient updates, negative/tied rounding, zero/unit cases, 100-digit inputs,
+compressed trial traces, and bounded storage for long sum-of-squares searches.
+The other tests cover teaching helpers, practice, and LaTeX rendering. Run the
+browser interface after publication as well as the automated checks.
 
 WHAT IS IMPLEMENTED
 
@@ -153,8 +174,9 @@ WHAT IS IMPLEMENTED
   identity, remainder norm decrease, and common-divisibility certificate.
 - Prime factorization with the leading unit, rational norm factorization, split/
   inert/ramified cases, successful exact divisions, and exact reconstruction.
-- Reveal next step, Show all, Hide steps, and a quotient lattice for any revealed
-  GCD division. The picture alone is approximate; its coordinate labels are exact.
+- Complete ordered stages with Previous step, Next step, Go to any step, and
+  Show all steps. The optional GCD lattice uses approximate positions and exact
+  coordinate labels. Essential calculations are visible directly in each stage.
 - Course examples, unit and zero behavior, and a larger bounded example.
 - Dedicated background worker, responsive cancellation, fresh worker after cancel,
   and request IDs that keep stale answers from overwriting current work.
@@ -193,7 +215,9 @@ integers to decimal strings and identify that encoding in the exported object.
 TROUBLESHOOTING
 
 - Loading message stays visible: do not use file://. Check that app.js, practice.js,
-  worker.js, and gaussian.js were uploaded beside index.html with exact case.
+  worker.js, gaussian.js, walkthrough.js, walkthrough-ui.js, teaching.js,
+  teaching-ui.js, math.js, and katex.mjs were uploaded beside index.html
+  with exact case.
 - The public address shows 404: check Settings > Pages, main and /(root), and make
   sure index.html is at the top level rather than inside a nested site folder.
 - Page appears without its style: verify styles.css and its exact filename.
@@ -215,17 +239,31 @@ TROUBLESHOOTING
 
 FILES
 
-index.html          Page structure, readable teaching text, author credit.
-styles.css          Local styling, responsive layout, print rules.
-app.js              Interface, examples, result rendering, SVG, export controls.
-worker.js           Background calculation; sends raw BigInt results.
-gaussian.js         Unchanged exact arithmetic engine, copied from gaussian.mjs.
-practice.js         Practice questions, validation orchestration, hints, solutions.
-gaussian.test.mjs   Original engine tests; only the import filename was changed.
-practice.test.mjs   Focused tests of the new practice interface's pure logic.
-package.json        Enables ES modules in Node and provides the npm test command.
-.nojekyll           Empty file disabling Jekyll processing for static publication.
-README.txt          These instructions.
+index.html             Main page structure, learning paths, author credit.
+proofs.html            Detailed definitions, theorem statements, proofs, sources.
+styles.css             Shared styling, semantic colors, responsive/print rules.
+proofs.css             Reference-page layout and grouped contents.
+app.js                 Inputs, examples, result navigation, lattice, exports.
+walkthrough.js         Exact chronological stage model and text transcripts.
+walkthrough-ui.js      Visible explanation of each ordered stage.
+worker.js              Background calculation; sends raw BigInt results.
+gaussian.js            Exact Gaussian-integer arithmetic engine.
+teaching.js            Exact rounding and coefficient explanation helpers.
+teaching-ui.js         Supporting lattice and earlier teaching renderers.
+practice.js            Practice questions, feedback, hints, worked solutions.
+math.js                Safe local LaTeX formatting helpers.
+math-bootstrap.js      Typesets static math on both HTML pages.
+katex.mjs / katex.css  Packaged local typesetter and embedded fonts.
+KATEX_LICENSE.txt      KaTeX license.
+MATH_RENDERING.txt     Editing instructions for mathematical expressions.
+gaussian.test.mjs      Arithmetic tests.
+practice.test.mjs      Practice tests.
+teaching.test.mjs      Exact explanation helper tests.
+math.test.mjs          Static/practice typesetting tests.
+walkthrough.test.mjs   Chronology, invariants, edge cases, and export tests.
+package.json           Enables ES modules in Node and defines npm test.
+README.md              Short repository introduction.
+README.txt             These instructions.
 
 SOURCES AND ASSISTANCE
 

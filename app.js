@@ -6,11 +6,12 @@ import {
 import { mountPractice } from './practice.js';
 import { gcdTeaching } from './teaching.js';
 import { setRichText, inlineMath as M, displayMath as D, texGaussian as T, texParen as P } from './math.js';
-import { renderGcdNormalization, renderBezoutOverview, renderGcdStep, renderFactorOverview,
-  renderFactorStep, renderQuotientDiagram, teachingTranscript } from './teaching-ui.js';
+import { renderQuotientDiagram } from './teaching-ui.js';
+import { buildWalkthrough, walkthroughTranscript } from './walkthrough.js';
+import { renderWalkthroughStage } from './walkthrough-ui.js';
 
 const $ = id => document.getElementById(id);
-const state = { mode: 'gcd', worker: null, pending: null, sequence: 0, last: null, shown: 0, selected: 0, showAll: false, openStepDetails: {}, teaching: null, printSnapshot: null };
+const state = { mode: 'gcd', worker: null, pending: null, sequence: 0, last: null, shown: 0, selected: 0, showAll: false, openStepDetails: {}, teaching: null, stages: [], printSnapshot: null };
 
 // EDIT EXAMPLE LABELS / COORDINATES HERE. Coordinates remain strings, not Numbers.
 const examples = [
@@ -77,6 +78,7 @@ function setBusy(busy) {
 function resetResult() {
   state.last = null;
   state.teaching = null;
+  state.stages = [];
   state.shown = 0;
   state.selected = 0;
   state.showAll = false;
@@ -155,7 +157,8 @@ function makeWorker() {
     try {
       verifyResult(operation, data.result);
       state.last = { operation, result: data.result };
-      state.shown = Math.min(1, data.result.steps.length);
+      state.stages = buildWalkthrough(operation, data.result);
+      state.shown = 1;
       state.selected = 0;
       renderResult();
       setStatus('Calculation complete. The exact checks passed.');
@@ -230,71 +233,34 @@ function renderResult() {
   $('empty-result').hidden = true;
   $('result-content').hidden = false;
   $('result-summary').replaceChildren();
-  $('certificate-panel').replaceChildren();
-  $('prime-panel').replaceChildren();
   $('copy-fallback').hidden = true;
   $('export-status').textContent = '';
   $('result-title').textContent = operation === 'gcd' ? 'Greatest common divisor' : 'Prime factorization';
-  $('certificate-disclosure').open = false;
-  $('overview-disclosure').open = false;
   $('lattice-disclosure').open = false;
-  $('step-options').open = false;
-  $('certificate-summary').textContent = operation === 'gcd' ? 'Verify the GCD and Bézout identity' : 'Verify the factorization';
-  $('overview-summary').textContent = operation === 'gcd' ? 'How the Bézout coefficients are found' : 'How the Gaussian prime candidates are chosen';
-  $('overview-hint').textContent = operation === 'gcd' ? 'Update rule and complete coefficient table' : 'Norm factorization, prime tests, and exact divisibility';
   const summary = node('div', undefined, 'summary-box');
   if (operation === 'gcd') {
     state.teaching = gcdTeaching(result);
     paragraph($('result-summary'), `Inputs: ${M(`\\alpha = ${T(result.alpha)}`)}; ${M(`\\beta = ${T(result.beta)}`)}`, 'help equation');
-    paragraph(summary, result.bothZero ? 'Explicit both-zero convention' : 'Canonical greatest common divisor', 'summary-label');
+    paragraph(summary, result.bothZero ? 'Answer · explicit both-zero convention' : 'Answer · canonical greatest common divisor', 'summary-label');
     paragraph(summary, D(`d = ${T(result.gcd)}`), 'summary-answer');
-    const coefficientLine = paragraph(summary, `${M(`s = ${T(result.s)}`)}; ${M(`t = ${T(result.t)}`)}`, 'summary-coefficients');
-    coefficientLine.setAttribute('aria-label', 'Bézout coefficients for the original inputs');
-    paragraph(summary, `These coefficients satisfy ${M('s\\alpha+t\\beta=d')}. Open the verification below to check the identity.`, 'summary-note');
-    $('result-summary').append(summary);
-    const cert = $('certificate-panel');
-    cert.append(node('h3', 'Bézout identity: the final answer'));
-    paragraph(cert, `The coefficients ${M('s')} and ${M('t')} below multiply the fixed original inputs ${M('\\alpha')} and ${M('\\beta')}. The coefficient table and each division step explain how they were obtained.`);
-    paragraph(cert, `${M(`s = ${T(result.s)}`)}; ${M(`t = ${T(result.t)}`)}`, 'equation');
-    paragraph(cert, D(`\\begin{aligned}s\\alpha+t\\beta &= ${P(result.s)}${P(result.alpha)}\\\\&\\quad + ${P(result.t)}${P(result.beta)}\\\\&= ${T(result.gcd)}.\\end{aligned}`), 'equation');
-    paragraph(cert, `The linear combination equals ${M('d')} exactly.`, 'check-line');
-    if (result.bothZero) {
-      paragraph(cert, `Both inputs are zero. We display ${M('\\gcd(0,0)=0')}, with ${M('1\\cdot0+0\\cdot0=0')}. No division by zero is performed.`, 'help');
-    } else {
-      paragraph(cert, `${M(`\\frac{\\alpha}{d} = ${T(divExact(result.alpha, result.gcd))}`)}; ${M(`\\frac{\\beta}{d} = ${T(divExact(result.beta, result.gcd))}`)}. Both quotients lie in ${M('\\mathbb{Z}[\\mathrm{i}]')}.`, 'check-line');
-
-    }
-    renderGcdNormalization(cert, result);
-    renderBezoutOverview($('prime-panel'), result);
+    const coefficients = paragraph(summary, `${M(`s = ${T(result.s)}`)}; ${M(`t = ${T(result.t)}`)}`, 'summary-coefficients');
+    coefficients.setAttribute('aria-label', 'Bézout coefficients for the original inputs');
+    paragraph(summary, `These coefficients satisfy ${M('s\\alpha+t\\beta=d')}. The walkthrough below starts with your inputs, derives these coefficients, and ends by checking the answer.`, 'summary-note');
   } else {
     paragraph($('result-summary'), `Original input: ${M(`\\alpha = ${T(result.input)}`)}`, 'help equation');
-    paragraph(summary, 'Exact prime factorization', 'summary-label');
-    const answer = node('p', undefined, 'summary-answer'); renderFactorExpression(answer, result); summary.append(answer);
-    $('result-summary').append(summary);
-    const cert = $('certificate-panel');
-    cert.append(node('h3', 'Reconstruction certificate'));
-    paragraph(cert, D(`${factorExpressionTex(result)} = ${T(reconstruct(result))}`), 'equation');
-    paragraph(cert, `Exact multiplication reconstructs ${M(T(result.input))}.`, 'check-line');
-    paragraph(cert, `Leading unit: ${M(T(result.unit))}. Its norm is ${M(String(norm(result.unit)))}.`, 'check-line');
-    const productOfNorms = result.factors.reduce((v, {prime, exponent}) => v * norm(prime) ** exponent, norm(result.unit));
-    if (productOfNorms !== result.norm) throw new Error('The norm product failed.');
-    paragraph(cert, `The product of factor norms is ${M(`${productOfNorms} = N(\\alpha)`)}. Norm agreement supports the exact product check above.`, 'check-line');
-    if (!result.factors.length) paragraph(cert, 'The input is a unit, so there are no prime factors to remove. An empty product is 1; the leading unit retains the input.', 'help');
-    renderPrimeCases(result);
+    paragraph(summary, 'Answer · exact prime factorization', 'summary-label');
+    const answer = node('p', undefined, 'summary-answer');
+    renderFactorExpression(answer, result); summary.append(answer);
+    paragraph(summary, 'The walkthrough below starts with the norm, builds and tests the prime candidates in order, then finds the unit and checks the complete product.', 'summary-note');
   }
+  $('result-summary').append(summary);
   const stepSelect = $('step-select');
   stepSelect.replaceChildren();
-  result.steps.forEach((step,index) => {
-    const option = node('option', `${operation === 'gcd' ? 'Division' : 'Factor removal'} ${index+1}`);
+  state.stages.forEach((stage,index) => {
+    const option = node('option', `${index+1}. ${stage.title}`);
     option.value = String(index); stepSelect.append(option);
   });
-  $('step-selector').hidden = result.steps.length === 0;
-  $('step-options').hidden = result.steps.length === 0;
-  $('trace-controls-help').hidden = result.steps.length === 0;
   renderTrace();
-}
-function renderPrimeCases(result) {
-  renderFactorOverview($('prime-panel'), result);
 }
 function saveStepDisclosureState() {
   for (const card of $('trace-list').querySelectorAll('[data-step-index]'))
@@ -304,58 +270,66 @@ function renderTrace(remember = true) {
   if (!state.last) return;
   if (remember) saveStepDisclosureState();
   const { operation, result } = state.last;
-  const total = result.steps.length;
-  state.shown = Math.max(0, Math.min(state.shown, total));
-  $('trace-title').textContent = operation === 'gcd' ? 'Follow the Euclidean divisions' : 'Follow the exact prime divisions';
-  if (total) state.selected = Math.max(0, Math.min(state.selected, total-1));
-  $('trace-progress').textContent = !total ? 'No division steps are needed for this input.'
-    : state.shown === 0 ? `${total} steps available. Choose Next step to begin.`
-    : state.showAll ? `All ${total} steps shown.${operation === 'gcd' ? ` The lattice follows selected step ${state.selected+1}.` : ''}`
-    : `Step ${state.selected+1} of ${total}.`;
-  $('previous-step').disabled = !total || !state.shown || state.selected === 0;
-  $('next-step').disabled = !total || (state.shown > 0 && state.selected >= total-1);
-  $('all-steps').disabled = !total || state.showAll;
+  const total = state.stages.length;
+  state.shown = Math.max(1, Math.min(state.shown, total));
+  state.selected = Math.max(0, Math.min(state.selected, total-1));
+  $('trace-title').textContent = operation === 'gcd' ? 'GCD & Bézout: start-to-finish steps' : 'Factorization: start-to-finish steps';
+  $('trace-progress').textContent = state.showAll
+    ? `All ${total} steps are shown in order.`
+    : `Step ${state.selected+1} of ${total}: ${state.stages[state.selected].title}.`;
+  $('previous-step').disabled = state.selected === 0;
+  $('next-step').disabled = state.selected >= total-1;
+  $('all-steps').disabled = state.showAll;
   $('selected-step-only').hidden = !state.showAll;
-  $('restart-steps').disabled = state.shown === 0;
   $('step-select').value = String(state.selected);
-  document.querySelector('label[for="step-select"]').textContent = operation === 'gcd' ? 'Choose a division step' : 'Choose a factor-removal step';
+  $('trace-path').textContent = operation === 'gcd'
+    ? 'Inputs and goal · initial coefficient rows · divisions and coefficient updates · stopping · normalization · verification'
+    : 'Input and norm · ordinary prime factors · candidate construction and exact tests · remaining unit · final factorization · verification';
   const list = $('trace-list'); list.replaceChildren();
-  if (!total) {
-    paragraph(list, operation === 'gcd'
-      ? (result.bothZero ? 'There is no nonzero divisor. The both-zero convention is stated above.' : `The second input ${M('\\beta')} is zero, so the first input ${M('\\alpha')} is already a GCD, with raw coefficients ${M('s = 1')} and ${M('t = 0')}. The normalization explanation above shows how its chosen unit changes the displayed GCD and coefficients.`)
-      : 'There are no prime factors to divide out of a unit.', 'help');
-  } else if (!state.shown) paragraph(list, 'Choose “Next step” to start, or “Show all” to read the complete trace.', 'help');
-  const visibleIndices = !state.shown ? [] : state.showAll ? result.steps.map((_,i)=>i) : [state.selected];
+  const visibleIndices = state.showAll ? state.stages.map((_,i)=>i) : [state.selected];
   for (const i of visibleIndices) {
-    const step = result.steps[i];
-    const card = node('article', undefined, 'step-card');
+    const stage = state.stages[i];
+    const card = node('article', undefined, 'step-card walkthrough-stage');
     card.dataset.stepIndex = String(i);
-    if (operation === 'gcd' && i === state.selected) card.classList.add('selected');
+    card.dataset.stageKind = stage.kind;
+    card.id = `walkthrough-step-${i+1}`;
+    if (i === state.selected) card.classList.add('selected');
     const top = node('div', undefined, 'step-top');
-    top.append(node('span', `Step ${i + 1}`, 'step-index'));
-    if (operation === 'gcd') {
-      const inspect = node('button', 'Explain this quotient on the lattice', 'btn btn-quiet btn-small'); inspect.type = 'button';
-      inspect.setAttribute('aria-label', `Explain this quotient on the lattice, division step ${i + 1}`);
+    top.append(node('span', `Step ${i + 1} of ${total}`, 'step-index'));
+    card.append(top);
+    renderWalkthroughStage(card, stage, { operation, result, stages: state.stages, index: i, teaching: state.teaching });
+    if (operation === 'gcd' && Number.isInteger(stage.divisionIndex)) {
+      const inspect = node('button', 'View this rounding on the lattice', 'btn btn-secondary btn-small no-print'); inspect.type = 'button';
+      inspect.setAttribute('aria-label', `View rounding for walkthrough step ${i + 1} on the lattice`);
       inspect.addEventListener('click', () => {
-        state.selected = i; renderTrace();
+        state.selected = i;
+        $('step-select').value = String(i);
+        $('previous-step').disabled = i === 0;
+        $('next-step').disabled = i >= state.stages.length-1;
+        $('trace-list').querySelectorAll('[data-step-index]').forEach(item => item.classList.toggle('selected', Number(item.dataset.stepIndex) === i));
+        renderSelectedLattice();
         $('lattice-disclosure').open = true;
         $('lattice-title').focus({ preventScroll: true });
-        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-        $('lattice-panel').scrollIntoView({ behavior, block: 'nearest' });
-      }); top.append(inspect);
-    }
-    card.append(top);
-    if (operation === 'gcd') {
-      renderGcdStep(card, step, state.teaching[i], i, total);
-    } else {
-      renderFactorStep(card, step, result, i);
+        $('lattice-panel').scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+      card.append(inspect);
     }
     const opened = state.openStepDetails[i];
     if (opened) [...card.querySelectorAll('details')].forEach((d,index)=>{ d.open = opened[index] || false; });
     list.append(card);
   }
-  if (operation === 'gcd' && state.shown > 0) {
-    renderLattice(result.steps[state.selected], state.selected);
+  renderSelectedLattice();
+  $('walkthrough-end').textContent = state.showAll || state.selected === total-1
+    ? 'End of the calculation. You can return to any step, try another input, or continue to Learn & Understand.'
+    : `Continue with “Next step” to read step ${state.selected+2}, or choose “Show all steps” to read the complete calculation.`;
+  $('next-step-bottom').hidden = state.showAll || state.selected === total-1;
+  $('previous-step-bottom').hidden = state.showAll || state.selected === 0;
+  $('step-position-bottom').textContent = state.showAll ? '' : `Step ${state.selected+1} of ${total}`;
+}
+function renderSelectedLattice() {
+  const stage = state.stages[state.selected];
+  if (state.last?.operation === 'gcd' && Number.isInteger(stage?.divisionIndex)) {
+    renderLattice(state.last.result.steps[stage.divisionIndex], stage.divisionIndex);
   } else {
     $('lattice-panel').hidden = true;
     $('lattice-disclosure').hidden = true;
@@ -367,9 +341,11 @@ function renderLattice(step, index) {
   renderQuotientDiagram({host: $('lattice-drawing'), title: $('lattice-title'),
     equation: $('lattice-equation'), explanation: $('lattice-explanation'),
     mode: $('lattice-view').value, step, index});
+  $('lattice-title').textContent = `Rounding diagram · walkthrough step ${state.selected+1} (division ${index+1})`;
+  $('lattice-disclosure').querySelector('summary').textContent = `Optional picture for step ${state.selected+1}: why this quotient is close enough`;
 }
 function transcript() {
-  return state.last ? teachingTranscript(state.last) : '';
+  return state.last ? walkthroughTranscript(state.last.operation, state.last.result, state.stages) : '';
 }
 async function copyTranscript() {
   const text = transcript();
@@ -401,7 +377,7 @@ function beforePrint() {
   state.printSnapshot = { shown: state.shown, selected: state.selected, showAll: state.showAll,
     openStepDetails: Object.fromEntries(Object.entries(state.openStepDetails).map(([key,flags])=>[key,[...flags]])),
     otherDetails: [...$('result-panel').querySelectorAll('details')].filter(d => !d.closest('#trace-list')).map(d => [d,d.open]) };
-  state.shown = state.last.result.steps.length; state.showAll = true; state.selected = 0;
+  state.shown = state.stages.length; state.showAll = true; state.selected = 0;
   renderTrace(false);
   for (const d of document.querySelectorAll('#result-panel details')) d.open = true;
 }
@@ -438,46 +414,42 @@ for (const id of ['alpha-re','alpha-im','beta-re','beta-im']) $(id).addEventList
 });
 $('calculator-form').addEventListener('submit', calculate);
 $('cancel-button').addEventListener('click', cancelCalculation);
-$('previous-step').addEventListener('click', () => {
-  if (!state.last || state.selected === 0) return;
-  state.selected--; state.showAll = false; renderTrace();
+function changeStep(index) {
+  if (!state.last) return;
+  state.selected = Math.max(0, Math.min(index, state.stages.length-1));
+  state.shown = Math.max(state.shown, state.selected+1);
+  state.showAll = false;
+  renderTrace();
+}
+$('previous-step').addEventListener('click', () => changeStep(state.selected-1));
+$('next-step').addEventListener('click', () => changeStep(state.selected+1));
+$('previous-step-bottom').addEventListener('click', () => {
+  changeStep(state.selected-1);
+  $('trace-heading').scrollIntoView({behavior:'auto',block:'start'});
 });
-$('next-step').addEventListener('click', () => {
-  if (!state.last || !state.last.result.steps.length) return;
-  if (state.shown) state.selected = Math.min(state.selected+1, state.last.result.steps.length-1);
-  else state.selected = 0;
-  state.shown = Math.max(state.shown, state.selected+1); state.showAll = false; renderTrace();
+$('next-step-bottom').addEventListener('click', () => {
+  changeStep(state.selected+1);
+  $('trace-heading').scrollIntoView({behavior:'auto',block:'start'});
 });
 $('all-steps').addEventListener('click', () => {
-  if (!state.last) return; state.shown = state.last.result.steps.length;
-  state.showAll = true; renderTrace();
+  if (!state.last) return;
+  state.shown = state.stages.length; state.showAll = true; renderTrace();
 });
 $('selected-step-only').addEventListener('click', () => { state.showAll = false; renderTrace(); });
-$('step-select').addEventListener('change', () => {
-  if (!state.last) return;
-  state.selected = Number($('step-select').value);
-  state.shown = Math.max(state.shown, state.selected+1); state.showAll = false; renderTrace();
-});
-$('restart-steps').addEventListener('click', () => { state.shown = 0; state.selected = 0; state.showAll = false; renderTrace(); });
-$('lattice-view').addEventListener('change', () => {
-  if (state.last?.operation === 'gcd' && state.shown > 0)
-    renderLattice(state.last.result.steps[state.selected], state.selected);
-});
+$('step-select').addEventListener('change', () => changeStep(Number($('step-select').value)));
+$('lattice-view').addEventListener('change', renderSelectedLattice);
 let lastLatticeWidth = 0;
 const latticeResizeObserver = new ResizeObserver(entries => {
   const width = entries[0].contentRect.width;
   const widthChanged = width !== lastLatticeWidth;
   lastLatticeWidth = width;
-  if (width > 0 && widthChanged) {
-    if (state.last?.operation === 'gcd' && state.shown > 0)
-      renderLattice(state.last.result.steps[state.selected], state.selected);
-  }
+  if (width > 0 && widthChanged) renderSelectedLattice();
 });
 latticeResizeObserver.observe($('lattice-drawing'));
 $('copy-transcript').addEventListener('click', copyTranscript);
 $('download-transcript').addEventListener('click', () => download(transcript(), 'txt', 'text/plain'));
 $('download-json').addEventListener('click', () => {
-  if (state.last) download(toJSON({ schemaVersion: 1, operation: state.last.operation, integerEncoding: 'All exact integers are decimal strings in this JSON export.', result: state.last.result }), 'json', 'application/json');
+  if (state.last) download(toJSON({ schemaVersion: 2, operation: state.last.operation, integerEncoding: 'All exact integers are decimal strings in this JSON export.', result: state.last.result, walkthrough: state.stages }), 'json', 'application/json');
 });
 $('print-calculation').addEventListener('click', () => { if (state.last) window.print(); });
 window.addEventListener('beforeprint', beforePrint);
