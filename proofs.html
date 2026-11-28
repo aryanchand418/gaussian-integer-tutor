@@ -7,69 +7,36 @@
   <title>Why the algorithms work · Gaussian Integer Tutor</title>
   <link rel="stylesheet" href="./katex.css">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./proofs.css">
   <script type="module" src="./math-bootstrap.js"></script>
-  <style>
-    .proof-page { max-width: 860px; margin: 0 auto; padding: 28px 20px 48px; }
-    .proof-page > section { margin-top: 30px; padding-top: 24px; border-top: 1px solid #bdbdbd; }
-    .proof-page h1 { margin-bottom: 16px; }
-    .proof-page h3 { margin-top: 22px; }
-    .proof-page p, .proof-page li { line-height: 1.65; }
-    .proof-page li { margin-bottom: 9px; }
-    .proof-page ul, .proof-page ol { padding-left: 25px; }
-    .proof-equation { margin: 14px 0; padding: 9px 12px; border-left: 2px solid #999; background: #f6f6f6; overflow-x: auto; overflow-y: hidden; }
-    .proof-equation .katex-display { margin: 0; text-align: left; }
-    .proof-equation .katex-display > .katex { text-align: left; }
-    .proof-page details { border: 1px solid #bdbdbd; margin: 14px 0; }
-    .proof-page details > summary { padding: 11px 13px; }
-    .proof-page .proof-body { padding: 14px; }
-    .proof-page .proof-body > :last-child { margin-bottom: 0; }
-    .proof-page .proof-body h3:first-child { margin-top: 0; }
-    .proof-page .proof-toc { border: 1px solid #bdbdbd; padding: 16px 20px; margin: 20px 0; }
-    .proof-page .proof-toc h2 { font-size: 1.1rem; }
-    .proof-page .proof-toc ol { margin: 8px 0 0; }
-    .proof-page .proof-toc li { margin-bottom: 5px; }
-    .proof-page table { font-size: .95rem; }
-    .proof-page caption { text-align: left; font-weight: bold; margin-bottom: 8px; }
-    .proof-page .table-scroll { margin-top: 16px; }
-    .proof-page .back-link { margin-top: 22px; font-size: .9rem; }
-    .proof-page .source-note { color: #555; font-size: .95rem; }
-    .proof-page code { font-size: .92em; overflow-wrap: anywhere; }
-    .proof-page dt { font-weight: bold; margin: 16px 0 5px; }
-    .proof-page dt:first-child { margin-top: 0; }
-    .proof-page dd { margin: 0 0 12px; line-height: 1.65; }
-    @media (max-width: 540px) { .proof-page { padding: 22px 12px 36px; } .proof-page .proof-body { padding: 12px; } }
-    @media print {
-      .proof-page { max-width: none; padding: 0; }
-      .proof-page > section { margin-top: 18px; padding-top: 14px; }
-      .proof-page details, .proof-page .proof-body { break-inside: auto; }
-      .proof-page h2, .proof-page h3, .proof-page summary { break-after: avoid; }
-      .proof-page .proof-toc, .proof-page .back-link { display: none; }
-    }
-  </style>
+  <script type="module" src="./site-ui.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#proofs">Skip to the proofs</a>
+<body class="proofs-body">
+  <a class="skip-link" href="#proof-content">Skip to the proofs</a>
   <header class="site-header no-print">
     <div class="header-inner">
-      <a class="brand" href="./index.html">Gaussian Integer Tutor</a>
-      <nav aria-label="Main navigation">
+      <a class="brand" href="./index.html" aria-label="Gaussian Integer Tutor, calculator">
+        <span class="brand-mark" aria-hidden="true">a+bi</span>
+        <span class="brand-name"><strong>Gaussian Integer</strong><small>Tutor</small></span>
+      </a>
+      <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
         <a href="./index.html#calculator">Calculator</a>
-        <a href="./index.html#learn">Learning notes</a>
+        <a href="./index.html#learn">Learn</a>
+        <a href="./proofs.html" aria-current="page">Proofs</a>
         <a href="./index.html#practice">Practice</a>
-        <a href="#proof-sources">Sources</a>
+        <a href="./index.html#about">About</a>
       </nav>
     </div>
   </header>
 
-  <main id="proofs" class="proof-page">
-    <h1>Why the algorithms work</h1>
-    <p>These proofs follow the actual arithmetic in the tutor. The original GCD inputs are called \(\alpha\) and \(\beta\); the original factorization input is called \(\alpha\). They stay fixed while the algorithms update their intermediate values. Variables used for a single division are introduced separately.</p>
-    <p>A <strong>Gaussian integer</strong> is \(a + bi\) with integers \(a,b\) and \(i^{2} = -1\). The set of all Gaussian integers is \(\mathbb{Z}[i]\). We use ordinary integer arithmetic, the fact that a nonempty set of nonnegative integers has a least member, and elementary complex multiplication. Longer arguments can be expanded below. Open the arguments you want to include before printing this page.</p>
-
+  <main id="proofs" class="page-shell proof-shell">
+    <div class="proof-layout">
+      <aside class="proof-sidebar" aria-label="Proof contents">
+        <details class="proof-contents" open>
+          <summary>On this page</summary>
     <nav class="proof-toc" aria-label="Contents of the proofs page">
-      <h2>Contents</h2>
       <p><a href="#proof-background">Start here: definitions, notation, and what a correctness proof must establish.</a></p>
-      <ol>
+      <ol role="list">
         <li><a href="#proof-norm">Norm and cancellation</a></li>
         <li><a href="#proof-units">Units and associates</a></li>
         <li><a href="#proof-division">Exact nearest rounding and division</a></li>
@@ -88,6 +55,17 @@
         <li><a href="#proof-exact-arithmetic">Exact calculations and approximate drawings</a></li>
       </ol>
     </nav>
+          <div class="proof-contents-footer"><a href="#proof-sources">Sources and references</a><a href="./index.html#calculator">Back to the calculator</a></div>
+        </details>
+      </aside>
+      <article id="proof-content" class="proof-page proof-article" tabindex="-1" aria-labelledby="proofs-title">
+        <header class="proof-intro">
+          <p class="eyebrow">THE MATHEMATICAL FOUNDATIONS</p>
+<h1 id="proofs-title">Why the algorithms work</h1>
+    <p>These proofs follow the actual arithmetic in the tutor. The original GCD inputs are called \(\alpha\) and \(\beta\); the original factorization input is called \(\alpha\). They stay fixed while the algorithms update their intermediate values. Variables used for a single division are introduced separately.</p>
+    <p>A <strong>Gaussian integer</strong> is \(a + bi\) with integers \(a,b\) and \(i^{2} = -1\). The set of all Gaussian integers is \(\mathbb{Z}[i]\). We use ordinary integer arithmetic, the fact that a nonempty set of nonnegative integers has a least member, and elementary complex multiplication. Longer arguments can be expanded below. Printing this page includes all proofs and expanded explanations.</p>
+        </header>
+
 
     <section id="proof-background" aria-labelledby="background-heading">
       <h2 id="background-heading">Background: the objects and the language of the proofs</h2>
@@ -338,7 +316,7 @@ N(\alpha)=\bigl(\text{product of the recorded integer factors}\bigr)\times M.
     <section id="proof-prime-classification" aria-labelledby="classification-heading">
       <h2 id="classification-heading">9. Which rational primes split in \(\mathbb{Z}[i]\)?</h2>
       <p>The following three cases give all Gaussian primes up to associates. Here \(p\) is an ordinary positive prime.</p>
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Gaussian prime candidates; scroll horizontally if necessary">
         <table>
           <caption>Candidate Gaussian primes used by the tutor</caption>
           <thead><tr><th scope="col">Rational prime</th><th scope="col">Factorization in \(\mathbb{Z}[i]\)</th><th scope="col">Canonical candidates tested</th></tr></thead>
@@ -570,6 +548,14 @@ t-i=Ap(t-i)+B(t^2+1).
       <p class="source-note">The examples used inside these proofs illustrate the stated arguments. No additional course exercise numbers or page references are asserted here.</p>
       <p class="back-link"><a href="#proofs">Back to the contents</a> · <a href="./index.html#calculator">Return to the calculator</a></p>
     </section>
+      </article>
+    </div>
   </main>
+  <footer class="site-footer no-print">
+    <div class="page-shell footer-inner">
+      <div><strong>Gaussian Integer Tutor</strong><p>Understand the step. Check the result.</p></div>
+      <nav aria-label="Footer navigation"><a href="./index.html#calculator">Calculator</a><a href="#proof-sources">Sources</a><a href="#proofs">Back to top</a></nav>
+    </div>
+  </footer>
 </body>
 </html>

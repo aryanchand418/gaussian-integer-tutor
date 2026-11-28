@@ -1,0 +1,676 @@
+/* Editorial reading layout. Shared colors, type, header, and footer come
+   from styles.css; all mathematical rendering stays in the local KaTeX layer. */
+
+body.proofs-body {
+  background: var(--page, #f5f7fc);
+  color: var(--ink, #17233b);
+}
+
+.proof-shell {
+  padding-top: 44px;
+  padding-bottom: 72px;
+  scroll-margin-top: 100px;
+}
+
+.proof-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 760px);
+  align-items: start;
+  justify-content: center;
+  gap: 36px;
+}
+
+/* The numbered contents remain a real ordered list. */
+.proof-sidebar {
+  position: sticky;
+  top: 100px;
+  min-width: 0;
+}
+
+.proof-contents {
+  max-height: calc(100vh - 124px);
+  margin: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 16px);
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow, 0 12px 36px rgba(23, 35, 59, .06));
+  scrollbar-width: thin;
+}
+
+.proof-contents > summary {
+  position: relative;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 750;
+  line-height: 1.35;
+  list-style: none;
+}
+
+.proof-contents > summary::-webkit-details-marker,
+.proof-article details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.proof-toc {
+  margin: 0;
+  padding: 16px 12px;
+  border: 0;
+}
+
+.proof-toc > p {
+  margin: 0 0 14px;
+}
+
+.proof-toc a {
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.proof-toc > p > a {
+  display: block;
+  padding: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.proof-toc > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: proof-sections;
+}
+
+.proof-toc > ol > li {
+  margin: 2px 0;
+  padding: 0;
+  counter-increment: proof-sections;
+}
+
+.proof-toc > ol > li > a {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.proof-toc > ol > li > a::before {
+  content: counter(proof-sections);
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+}
+
+.proof-toc > ol > li > ul {
+  margin: 3px 0 9px 20px;
+  padding: 0 0 0 17px;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.proof-toc > ol > li > ul > li {
+  margin: 0;
+}
+
+.proof-toc > ol > li > ul a {
+  display: block;
+  padding: 7px 8px;
+  font-size: .875rem;
+}
+
+.proof-toc a:hover,
+.proof-toc a[aria-current="location"],
+.proof-toc a.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.proof-toc a[aria-current="location"],
+.proof-toc a.is-active {
+  font-weight: 700;
+}
+
+.proof-contents-footer {
+  margin: 0 22px;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.proof-contents-footer a {
+  display: block;
+  padding: 5px 0;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* A single reading column keeps the long proofs comfortable to follow. */
+.proof-article {
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  margin: 0;
+  padding: 42px 44px 44px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow, 0 12px 36px rgba(23, 35, 59, .06));
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.proof-article [id] {
+  scroll-margin-top: 100px;
+}
+
+.proof-intro {
+  margin-bottom: 36px;
+}
+
+.proof-intro > .eyebrow {
+  margin-bottom: 16px;
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  line-height: 1.5;
+}
+
+.proof-article h1 {
+  margin: 0 0 24px;
+  font-family: var(--serif, Georgia, "Times New Roman", serif);
+  font-size: clamp(2.25rem, 3.6vw, 3.125rem);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+
+.proof-intro > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 1.025rem;
+}
+
+.proof-article p {
+  margin: 0 0 16px;
+  line-height: 1.78;
+}
+
+.proof-article > section {
+  margin: 42px 0 0;
+  padding-top: 34px;
+  border-top: 1px solid var(--line);
+}
+
+.proof-article h2 {
+  margin: 0 0 22px;
+  color: var(--ink);
+  font-family: var(--serif, Georgia, "Times New Roman", serif);
+  font-size: 1.8rem;
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+
+.proof-article h3 {
+  margin: 30px 0 16px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.4;
+}
+
+.proof-article h4 {
+  margin: 26px 0 12px;
+  font-size: 1.025rem;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.proof-article ul,
+.proof-article ol {
+  margin: 12px 0 20px;
+  padding-left: 24px;
+}
+
+.proof-article li {
+  margin-bottom: 10px;
+  padding-left: 3px;
+  line-height: 1.7;
+}
+
+.proof-article li::marker {
+  color: var(--muted);
+}
+
+.proof-article strong {
+  color: var(--ink);
+}
+
+.proof-article code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--page);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .875em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.proof-article dl {
+  margin: 0;
+}
+
+.proof-article dt {
+  margin: 24px 0 8px;
+  color: var(--ink);
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.proof-article dt:first-child {
+  margin-top: 0;
+}
+
+.proof-article dd {
+  margin: 0 0 16px;
+  line-height: 1.78;
+}
+
+/* Disclosures remain native controls, with visible keyboard focus. */
+.proof-article details {
+  min-width: 0;
+  margin: 20px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.proof-article details > summary {
+  position: relative;
+  padding: 17px 46px 17px 20px;
+  border-radius: 12px;
+  background: #f8faff;
+  color: var(--ink);
+  font-size: .9375rem;
+  font-weight: 650;
+  line-height: 1.6;
+  list-style: none;
+  cursor: pointer;
+}
+
+.proof-article details > summary::after,
+.proof-contents > summary::after {
+  position: absolute;
+  top: 50%;
+  right: 21px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  content: "";
+  transform: translateY(-65%) rotate(45deg);
+}
+
+.proof-article details[open] > summary,
+.proof-contents[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.proof-article details[open] > summary::after,
+.proof-contents[open] > summary::after {
+  transform: translateY(-20%) rotate(225deg);
+}
+
+.proof-body {
+  min-width: 0;
+  padding: 20px 22px;
+}
+
+.proof-body > :first-child {
+  margin-top: 0;
+}
+
+.proof-body > :last-child {
+  margin-bottom: 0;
+}
+
+.proof-article summary:focus-visible,
+.proof-contents summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.proof-article section section {
+  margin: 36px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.proof-article section section > h3:first-child {
+  margin-top: 0;
+}
+
+.proof-article .proof-statement {
+  margin: 22px 0;
+  padding: 22px;
+  border: 1px solid #d5e0ff;
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.proof-statement > :last-child {
+  margin-bottom: 0;
+}
+
+.proof-article .proof-equation {
+  min-width: 0;
+  max-width: 100%;
+  margin: 20px 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--accent-soft);
+}
+
+.proof-equation .math-display {
+  margin: 0;
+}
+
+.proof-equation .katex-display,
+.proof-equation .katex-display > .katex {
+  text-align: left;
+}
+
+.proof-article .math-inline,
+.proof-article .math-display {
+  max-width: 100%;
+}
+
+/* Tables scroll within the reading column on small screens. */
+.proof-article .table-scroll {
+  max-width: 100%;
+  margin: 22px 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.proof-article table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .925rem;
+  line-height: 1.6;
+}
+
+.proof-article caption {
+  padding: 14px 16px;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.proof-article th,
+.proof-article td {
+  padding: 13px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.proof-article thead th {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: .8125rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.proof-article thead th:first-child {
+  width: 28%;
+}
+
+.proof-article th[scope="row"] {
+  background: #fafbfe;
+  font-weight: 600;
+  text-align: left;
+}
+
+.proof-article .source-note {
+  margin: 24px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.7;
+}
+
+.proof-article .back-link {
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: .875rem;
+}
+
+@media (min-width: 1000px) {
+  .proof-contents > summary {
+    cursor: default;
+  }
+  .proof-contents > summary::after {
+    display: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .proof-shell {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+  .proof-layout {
+    display: block;
+  }
+  .proof-sidebar {
+    position: static;
+    max-width: 760px;
+    margin: 0 auto 24px;
+  }
+  .proof-contents {
+    max-height: none;
+    overflow: visible;
+  }
+  .proof-contents > summary {
+    padding: 18px 48px 18px 22px;
+    border-bottom: 0;
+    cursor: pointer;
+  }
+  .proof-toc {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .proof-article {
+    margin: 0 auto;
+    padding: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .proof-shell {
+    padding-top: 20px;
+    padding-bottom: 44px;
+  }
+  .proof-sidebar {
+    margin-bottom: 18px;
+  }
+  .proof-article {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+  .proof-intro {
+    margin-bottom: 28px;
+  }
+  .proof-article h1 {
+    margin-bottom: 20px;
+    font-size: 2.125rem;
+    line-height: 1.15;
+  }
+  .proof-intro > p:not(.eyebrow) {
+    font-size: 1rem;
+  }
+  .proof-article > section {
+    margin-top: 34px;
+    padding-top: 28px;
+  }
+  .proof-article h2 {
+    font-size: 1.5rem;
+  }
+  .proof-article h3 {
+    font-size: 1.175rem;
+  }
+  .proof-article details > summary {
+    padding: 15px 42px 15px 16px;
+  }
+  .proof-body {
+    padding: 18px 15px;
+  }
+  .proof-article .proof-statement {
+    padding: 18px 16px;
+  }
+  .proof-article .proof-equation {
+    padding: 12px 10px;
+  }
+  .proof-article .source-note {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .proof-article {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+/* site-ui.js opens proof disclosures for printing and restores their states. */
+@media print {
+  body.proofs-body {
+    background: white;
+    color: black;
+  }
+  .proof-sidebar,
+  .proof-intro > .eyebrow,
+  .proof-article .back-link {
+    display: none !important;
+  }
+  .proof-shell,
+  .proof-layout {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .proof-article {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: white;
+    box-shadow: none;
+    font-size: 10.5pt;
+  }
+  .proof-article p,
+  .proof-article li,
+  .proof-article dd {
+    line-height: 1.55;
+  }
+  .proof-article h1 {
+    font-size: 24pt;
+  }
+  .proof-article h2 {
+    font-size: 16pt;
+  }
+  .proof-article h3 {
+    font-size: 13pt;
+  }
+  .proof-article h4 {
+    font-size: 11pt;
+  }
+  .proof-article h2,
+  .proof-article h3,
+  .proof-article h4,
+  .proof-article summary {
+    break-after: avoid;
+  }
+  .proof-article > section,
+  .proof-article section section {
+    margin-top: 22px;
+    padding-top: 18px;
+  }
+  .proof-article details,
+  .proof-body {
+    break-inside: auto;
+  }
+  .proof-article details {
+    border-radius: 0;
+    background: white;
+  }
+  .proof-article details > summary {
+    padding: 9px 12px;
+    background: white;
+    font-size: 10.5pt;
+  }
+  .proof-article details > summary::after {
+    display: none;
+  }
+  .proof-body {
+    padding: 12px;
+  }
+  .proof-article .proof-statement,
+  .proof-article .proof-equation {
+    background: white;
+    break-inside: avoid;
+  }
+  .proof-article .proof-equation,
+  .proof-article .table-scroll {
+    overflow: visible;
+  }
+  .proof-article table {
+    min-width: 0;
+    font-size: 9pt;
+  }
+  .proof-article caption,
+  .proof-article thead th,
+  .proof-article .source-note {
+    font-size: 9pt;
+  }
+  .proof-article .source-note,
+  .proof-article th,
+  .proof-article td {
+    background: white;
+  }
+  .proof-article th,
+  .proof-article td {
+    padding: 8px;
+  }
+}

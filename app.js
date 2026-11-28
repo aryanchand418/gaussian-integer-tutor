@@ -87,6 +87,7 @@ function resetResult() {
   $('lattice-panel').hidden = true;
   $('copy-fallback').hidden = true;
   $('export-status').textContent = '';
+  $('result-stale').hidden = true;
 }
 function setMode(mode) {
   if (state.pending) cancelCalculation();
@@ -154,6 +155,14 @@ function makeWorker() {
       state.selected = 0;
       renderResult();
       setStatus('Calculation complete. The exact checks passed.');
+      state.renderedInputs = ['alpha-re','alpha-im', ...(operation === 'gcd' ? ['beta-re','beta-im'] : [])]
+        .map(id => $(id).value.trim()).join('|');
+      $('result-title').focus({ preventScroll: true });
+      const resultTop = $('result-panel').getBoundingClientRect().top;
+      const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+      if (resultTop < headerBottom + 16 || resultTop > window.innerHeight * .65) {
+        $('result-panel').scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
     } catch (error) {
       resetResult();
       showError(`The calculation could not be verified: ${error.message}`);
@@ -222,13 +231,21 @@ function renderResult() {
   $('prime-panel').replaceChildren();
   $('copy-fallback').hidden = true;
   $('export-status').textContent = '';
-  $('result-title').textContent = operation === 'gcd' ? 'A GCD you can verify.' : 'The prime factors, with the unit.';
+  $('result-title').textContent = operation === 'gcd' ? 'Greatest common divisor' : 'Prime factorization';
+  $('certificate-disclosure').open = false;
+  $('overview-disclosure').open = false;
+  $('certificate-summary').textContent = operation === 'gcd' ? 'Verify the GCD and Bézout identity' : 'Verify the factorization';
+  $('overview-summary').textContent = operation === 'gcd' ? 'How the Bézout coefficients are found' : 'How the Gaussian prime candidates are chosen';
+  $('overview-hint').textContent = operation === 'gcd' ? 'Update rule and complete coefficient table' : 'Norm factorization, prime tests, and exact divisibility';
   const summary = node('div', undefined, 'summary-box');
   if (operation === 'gcd') {
     state.teaching = gcdTeaching(result);
     paragraph($('result-summary'), `Inputs: ${M(`\\alpha = ${T(result.alpha)}`)}; ${M(`\\beta = ${T(result.beta)}`)}`, 'help equation');
     paragraph(summary, result.bothZero ? 'Explicit both-zero convention' : 'Canonical greatest common divisor', 'summary-label');
     paragraph(summary, D(`d = ${T(result.gcd)}`), 'summary-answer');
+    const coefficientLine = paragraph(summary, `${M(`s = ${T(result.s)}`)}; ${M(`t = ${T(result.t)}`)}`, 'summary-coefficients');
+    coefficientLine.setAttribute('aria-label', 'Bézout coefficients for the original inputs');
+    paragraph(summary, `These coefficients satisfy ${M('s\\alpha+t\\beta=d')}. Open the verification below to check the identity.`, 'summary-note');
     $('result-summary').append(summary);
     const cert = $('certificate-panel');
     cert.append(node('h3', 'Bézout identity: the final answer'));
@@ -371,7 +388,7 @@ function beforePrint() {
   saveStepDisclosureState();
   state.printSnapshot = { shown: state.shown, selected: state.selected, showAll: state.showAll,
     openStepDetails: Object.fromEntries(Object.entries(state.openStepDetails).map(([key,flags])=>[key,[...flags]])),
-    otherDetails: [...$('certificate-panel').querySelectorAll('details'), ...$('prime-panel').querySelectorAll('details')].map(d => [d,d.open]) };
+    otherDetails: [...$('result-panel').querySelectorAll('details')].filter(d => !d.closest('#trace-list')).map(d => [d,d.open]) };
   state.shown = state.last.result.steps.length; state.showAll = true; state.selected = 0;
   renderTrace(false);
   for (const d of document.querySelectorAll('#result-panel details')) d.open = true;
@@ -401,6 +418,11 @@ $('load-example').addEventListener('click', () => {
 for (const button of document.querySelectorAll('[data-mode]')) button.addEventListener('click', () => setMode(button.dataset.mode));
 for (const id of ['alpha-re','alpha-im','beta-re','beta-im']) $(id).addEventListener('input', () => {
   $(id).removeAttribute('aria-invalid'); $(`${id}-error`).hidden = true; updatePreview();
+  if (state.last) {
+    const current = ['alpha-re','alpha-im', ...(state.mode === 'gcd' ? ['beta-re','beta-im'] : [])]
+      .map(key => $(key).value.trim()).join('|');
+    $('result-stale').hidden = current === state.renderedInputs;
+  }
 });
 $('calculator-form').addEventListener('submit', calculate);
 $('cancel-button').addEventListener('click', cancelCalculation);
