@@ -4,9 +4,12 @@ import {
   checkDivision, checkBezout, reconstruct, toJSON, MAX_FACTOR_COMPONENT
 } from './gaussian.js';
 import { mountPractice } from './practice.js';
+import { gcdTeaching } from './teaching.js';
+import { renderGcdNormalization, renderBezoutOverview, renderGcdStep, renderFactorOverview,
+  renderFactorStep, renderQuotientDiagram, teachingTranscript } from './teaching-ui.js';
 
 const $ = id => document.getElementById(id);
-const state = { mode: 'gcd', worker: null, pending: null, sequence: 0, last: null, shown: 0, selected: 0, printSnapshot: null };
+const state = { mode: 'gcd', worker: null, pending: null, sequence: 0, last: null, shown: 0, selected: 0, showAll: false, openStepDetails: {}, teaching: null, printSnapshot: null };
 
 // EDIT EXAMPLE LABELS / COORDINATES HERE. Coordinates remain strings, not Numbers.
 const examples = [
@@ -61,7 +64,7 @@ function updatePreview() {
     if (state.mode === 'gcd') {
       const b = G(parseInteger($('beta-re').value), parseInteger($('beta-im').value));
       $('input-preview').textContent = `α = ${format(a)}; β = ${format(b)}`;
-    } else $('input-preview').textContent = `z = ${format(a)}`;
+    } else $('input-preview').textContent = `α = ${format(a)}`;
   } catch { $('input-preview').textContent = 'Enter valid integer coordinates to preview your input.'; }
 }
 function setBusy(busy) {
@@ -73,8 +76,12 @@ function setBusy(busy) {
 }
 function resetResult() {
   state.last = null;
+  state.teaching = null;
   state.shown = 0;
   state.selected = 0;
+  state.showAll = false;
+  state.openStepDetails = {};
+  $('trace-list').replaceChildren();
   $('result-content').hidden = true;
   $('empty-result').hidden = false;
   $('lattice-panel').hidden = true;
@@ -90,7 +97,9 @@ function setMode(mode) {
     button.setAttribute('aria-pressed', String(active));
   }
   $('beta-fieldset').hidden = mode === 'factor';
-  $('alpha-legend').textContent = mode === 'gcd' ? 'First number · α = a + bi' : 'Number to factor · z = a + bi';
+  $('gcd-notation').hidden = mode !== 'gcd';
+  $('factor-notation').hidden = mode !== 'factor';
+  $('alpha-legend').textContent = mode === 'gcd' ? 'First number · α = a + bi' : 'Number to factor · α = a + bi';
   $('mode-description').textContent = mode === 'gcd'
     ? 'Enter two Gaussian integers. Find a greatest common divisor and coefficients that certify it.'
     : 'Enter one nonzero Gaussian integer. Find its prime factors, leading unit, and exact division steps.';
@@ -227,12 +236,14 @@ function renderResult() {
   $('result-title').textContent = operation === 'gcd' ? 'A GCD you can verify.' : 'The prime factors, with the unit.';
   const summary = node('div', undefined, 'summary-box');
   if (operation === 'gcd') {
+    state.teaching = gcdTeaching(result);
     paragraph($('result-summary'), `Inputs: α = ${format(result.alpha)}; β = ${format(result.beta)}`, 'help equation');
     paragraph(summary, result.bothZero ? 'Explicit both-zero convention' : 'Canonical greatest common divisor', 'summary-label');
     paragraph(summary, `d = ${format(result.gcd)}`, 'summary-answer');
     $('result-summary').append(summary);
     const cert = $('certificate-panel');
-    cert.append(node('h3', 'Bézout certificate'));
+    cert.append(node('h3', 'Bézout identity: the final answer'));
+    paragraph(cert, 'The coefficients s and t below multiply the fixed original inputs α and β. The coefficient table and each division step explain how they were obtained.');
     paragraph(cert, `s = ${format(result.s)}; t = ${format(result.t)}`, 'equation');
     paragraph(cert, `${bracket(result.s)}${bracket(result.alpha)} + ${bracket(result.t)}${bracket(result.beta)} = ${format(result.gcd)}`, 'equation');
     paragraph(cert, 'The linear combination equals d exactly.', 'check-line');
@@ -240,10 +251,12 @@ function renderResult() {
       paragraph(cert, 'Both inputs are zero. We display gcd(0, 0) = 0, with 1·0 + 0·0 = 0. No division by zero is performed.', 'help');
     } else {
       paragraph(cert, `α/d = ${format(divExact(result.alpha, result.gcd))}; β/d = ${format(divExact(result.beta, result.gcd))}. Both quotients lie in ℤ[i].`, 'check-line');
-      paragraph(cert, `Raw GCD ${bracket(result.rawGcd)} × normalization unit ${bracket(result.normalizationUnit)} = ${format(result.gcd)}. Both Bézout coefficients were multiplied by the same unit.`, 'help');
+
     }
+    renderGcdNormalization(cert, result);
+    renderBezoutOverview($('prime-panel'), result);
   } else {
-    paragraph($('result-summary'), `Input: z = ${format(result.input)}`, 'help equation');
+    paragraph($('result-summary'), `Original input: α = ${format(result.input)}`, 'help equation');
     paragraph(summary, 'Exact prime factorization', 'summary-label');
     const answer = node('p', undefined, 'summary-answer'); renderFactorExpression(answer, result); summary.append(answer);
     $('result-summary').append(summary);
@@ -254,64 +267,62 @@ function renderResult() {
     paragraph(cert, `Leading unit: ${format(result.unit)}. Its norm is ${norm(result.unit)}.`, 'check-line');
     const productOfNorms = result.factors.reduce((v, {prime, exponent}) => v * norm(prime) ** exponent, norm(result.unit));
     if (productOfNorms !== result.norm) throw new Error('The norm product failed.');
-    paragraph(cert, `Product of factor norms = ${productOfNorms} = N(z). Norm agreement supports the exact product check above.`, 'check-line');
+    paragraph(cert, `Product of factor norms = ${productOfNorms} = N(α). Norm agreement supports the exact product check above.`, 'check-line');
     if (!result.factors.length) paragraph(cert, 'The input is a unit, so there are no prime factors to remove. An empty product is 1; the leading unit retains the input.', 'help');
     renderPrimeCases(result);
   }
+  const stepSelect = $('step-select');
+  stepSelect.replaceChildren();
+  result.steps.forEach((step,index) => {
+    const option = node('option', `${operation === 'gcd' ? 'Division' : 'Factor removal'} ${index+1}`);
+    option.value = String(index); stepSelect.append(option);
+  });
+  $('step-selector').hidden = result.steps.length === 0;
   renderTrace();
 }
 function renderPrimeCases(result) {
-  const panel = $('prime-panel');
-  panel.className = 'prime-section';
-  panel.append(node('h3', 'Start from the ordinary integer norm'));
-  paragraph(panel, `N(z) = ${result.norm} = ${normFactorExpression(result.normFactors)}`, 'equation');
-  if (!result.primeCases.length) return;
-  const scroll = node('div', undefined, 'table-scroll'); scroll.tabIndex = 0; scroll.setAttribute('aria-label', 'Rational prime cases, scroll horizontally if needed');
-  const table = node('table');
-  const caption = node('caption', 'Prime cases and Gaussian candidates'); caption.className = 'sr-only'; table.append(caption);
-  const head = node('thead'), row = node('tr');
-  for (const title of ['Rational prime','Behavior','Gaussian candidates']) { const th = node('th', title); th.scope = 'col'; row.append(th); }
-  head.append(row); table.append(head);
-  const body = node('tbody');
-  for (const part of result.primeCases) {
-    const tr = node('tr');
-    tr.append(node('td', `${part.rationalPrime} (norm exponent ${part.normExponent})`));
-    tr.append(node('td', part.kind === 'ramified' ? '2 ramifies' : part.kind === 'inert' ? 'p ≡ 3 mod 4: stays prime' : 'p ≡ 1 mod 4: splits'));
-    const td = node('td');
-    for (const prime of part.candidates) {
-      const actual = result.factors.find(entry => eq(entry.prime, prime));
-      td.append(node('div', `${format(prime)} → exponent ${actual ? actual.exponent : 0n}`));
-    }
-    tr.append(td); body.append(tr);
-  }
-  table.append(body); scroll.append(table); panel.append(scroll);
-  paragraph(panel, 'Both conjugate candidates are checked when a prime splits. Exponent 0 means that candidate did not divide the input. The norm exponent alone does not determine the two Gaussian exponents.', 'help');
+  renderFactorOverview($('prime-panel'), result);
 }
-function renderTrace() {
+function saveStepDisclosureState() {
+  for (const card of $('trace-list').querySelectorAll('[data-step-index]'))
+    state.openStepDetails[card.dataset.stepIndex] = [...card.querySelectorAll('details')].map(d => d.open);
+}
+function renderTrace(remember = true) {
   if (!state.last) return;
+  if (remember) saveStepDisclosureState();
   const { operation, result } = state.last;
   const total = result.steps.length;
   state.shown = Math.max(0, Math.min(state.shown, total));
   $('trace-title').textContent = operation === 'gcd' ? 'Follow the Euclidean divisions' : 'Follow the exact prime divisions';
-  $('trace-progress').textContent = total ? `${state.shown} of ${total} ${total === 1 ? 'step' : 'steps'} shown. Exports always include every step.` : 'No division steps are needed for this input.';
-  $('next-step').disabled = state.shown >= total;
-  $('all-steps').disabled = state.shown >= total;
+  if (total) state.selected = Math.max(0, Math.min(state.selected, total-1));
+  $('trace-progress').textContent = !total ? 'No division steps are needed for this input.'
+    : state.shown === 0 ? `${total} steps available. Choose Next step to begin.`
+    : state.showAll ? `All ${total} steps shown.${operation === 'gcd' ? ` The lattice follows selected step ${state.selected+1}.` : ''}`
+    : `Step ${state.selected+1} of ${total}. Open any explanation below for the full arithmetic, strategy, and justification.`;
+  $('previous-step').disabled = !total || !state.shown || state.selected === 0;
+  $('next-step').disabled = !total || (state.shown > 0 && state.selected >= total-1);
+  $('all-steps').disabled = !total || state.showAll;
+  $('selected-step-only').hidden = !state.showAll;
   $('restart-steps').disabled = state.shown === 0;
+  $('step-select').value = String(state.selected);
+  document.querySelector('label[for="step-select"]').textContent = operation === 'gcd' ? 'Choose a division step' : 'Choose a factor-removal step';
   const list = $('trace-list'); list.replaceChildren();
   if (!total) {
     paragraph(list, operation === 'gcd'
-      ? (result.bothZero ? 'There is no nonzero divisor. The both-zero convention is stated above.' : 'The second input is zero. Normalize the first input and retain its Bézout coefficient.')
+      ? (result.bothZero ? 'There is no nonzero divisor. The both-zero convention is stated above.' : 'The second input β is zero, so the first input α is already a GCD, with raw coefficients s = 1 and t = 0. The normalization explanation above shows how its chosen unit changes the displayed GCD and coefficients.')
       : 'There are no prime factors to divide out of a unit.', 'help');
-  } else if (!state.shown) paragraph(list, 'Choose “Reveal next step” to start, or “Show all” to read the complete trace.', 'help');
-  for (let i = 0; i < state.shown; i++) {
+  } else if (!state.shown) paragraph(list, 'Choose “Next step” to start, or “Show all” to read the complete trace.', 'help');
+  const visibleIndices = !state.shown ? [] : state.showAll ? result.steps.map((_,i)=>i) : [state.selected];
+  for (const i of visibleIndices) {
     const step = result.steps[i];
     const card = node('article', undefined, 'step-card');
+    card.dataset.stepIndex = String(i);
     if (operation === 'gcd' && i === state.selected) card.classList.add('selected');
     const top = node('div', undefined, 'step-top');
     top.append(node('span', `Step ${i + 1}`, 'step-index'));
     if (operation === 'gcd') {
-      const inspect = node('button', 'View lattice', 'btn btn-quiet btn-small'); inspect.type = 'button';
-      inspect.setAttribute('aria-label', `View the quotient lattice for division step ${i + 1}`);
+      const inspect = node('button', 'Explain this quotient on the lattice', 'btn btn-quiet btn-small'); inspect.type = 'button';
+      inspect.setAttribute('aria-label', `Explain this quotient on the lattice, division step ${i + 1}`);
       inspect.addEventListener('click', () => {
         state.selected = i; renderTrace();
         $('lattice-title').focus({ preventScroll: true });
@@ -321,96 +332,26 @@ function renderTrace() {
     }
     card.append(top);
     if (operation === 'gcd') {
-      paragraph(card, `${bracket(step.dividend)} = ${bracket(step.quotient)}${bracket(step.divisor)} + ${bracket(step.remainder)}`, 'equation');
-      paragraph(card, `Choose q = ${format(step.quotient)}; then r = ${format(step.remainder)}.`, 'help');
-      paragraph(card, `N(r) = ${norm(step.remainder)} < ${norm(step.divisor)} = N(w).`, 'check-line');
-      paragraph(card, `Remainder certificate: ${bracket(step.s)}α + ${bracket(step.t)}β = ${format(step.remainder)}.`, 'help equation');
-      if (isZero(step.remainder)) paragraph(card, 'The remainder is zero. The divisor in this row is the last nonzero remainder, so it is the raw GCD.', 'help');
+      renderGcdStep(card, step, state.teaching[i], i, total);
     } else {
-      paragraph(card, `${bracket(step.dividend)} = ${bracket(step.prime)}${bracket(step.quotient)}`, 'equation');
-      paragraph(card, `Divide exactly by ${format(step.prime)}. Remaining quotient: ${format(step.quotient)}.`, 'help');
-      paragraph(card, `${norm(step.dividend)} = ${norm(step.prime)} × ${norm(step.quotient)} (norms).`, 'check-line');
-      if (i === total - 1) paragraph(card, `The remaining quotient is the unit ${format(result.unit)}. Nothing further can be factored into Gaussian primes.`, 'help');
+      renderFactorStep(card, step, result, i);
     }
+    const opened = state.openStepDetails[i];
+    if (opened) [...card.querySelectorAll('details')].forEach((d,index)=>{ d.open = opened[index] || false; });
     list.append(card);
   }
   if (operation === 'gcd' && state.shown > 0) {
-    if (state.selected >= state.shown) state.selected = state.shown - 1;
     renderLattice(result.steps[state.selected], state.selected);
   } else $('lattice-panel').hidden = true;
 }
-function rational(numerator, denominator) {
-  let a = abs(numerator), b = denominator;
-  while (b) [a,b] = [b, a % b];
-  const divisor = a || 1n;
-  const top = numerator / divisor, bottom = denominator / divisor;
-  return bottom === 1n ? top.toString() : `${top}/${bottom}`;
-}
-function svgNode(tag, attrs = {}, text) {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [key,value] of Object.entries(attrs)) element.setAttribute(key, String(value));
-  if (text !== undefined) element.textContent = text;
-  return element;
-}
 function renderLattice(step, index) {
-  const host = $('lattice-drawing'); host.replaceChildren();
   $('lattice-panel').hidden = false;
-  $('lattice-title').textContent = `Why this quotient? · Step ${index + 1}`;
-  const xText = rational(step.A, step.D), yText = rational(step.B, step.D);
-  $('lattice-equation').textContent = `z/w has real coordinate ${xText} and imaginary coordinate ${yText}. Chosen q = ${format(step.quotient)}.`;
-  // ONLY the bounded offsets are approximated for the drawing. Never use these Numbers in arithmetic.
-  const dxN = step.A - step.quotient.re * step.D;
-  const dyN = step.B - step.quotient.im * step.D;
-  const dx = Number((1_000_000n * dxN) / step.D) / 1_000_000;
-  const dy = Number((1_000_000n * dyN) / step.D) / 1_000_000;
-  const svg = svgNode('svg', { viewBox: '0 0 440 316', role: 'img', 'aria-labelledby': 'lattice-svg-title lattice-svg-desc' });
-  svg.append(svgNode('title', { id: 'lattice-svg-title' }, 'Nearest Gaussian lattice point for this division'));
-  svg.append(svgNode('desc', { id: 'lattice-svg-desc' }, `The grid is centered at q = ${format(step.quotient)}. The exact real offset is ${rational(dxN,step.D)} and the imaginary offset is ${rational(dyN,step.D)}. Both have absolute value at most one half.`));
-  const cx = 220, cy = 146, unit = 60;
-  svg.append(svgNode('rect', { x: cx - unit/2, y: cy - unit/2, width: unit, height: unit, fill: '#e2f0eb', stroke: '#8db7a9', 'stroke-dasharray': '4 4' }));
-  for (let offset = -2; offset <= 2; offset++) {
-    const x = cx + offset*unit, y = cy + offset*unit;
-    svg.append(svgNode('line', { x1: x, y1: cy-2*unit, x2: x, y2: cy+2*unit, stroke: offset ? '#d9e4e7' : '#9db6c0', 'stroke-width': offset ? 1 : 1.4 }));
-    svg.append(svgNode('line', { x1: cx-2*unit, y1: y, x2: cx+2*unit, y2: y, stroke: offset ? '#d9e4e7' : '#9db6c0', 'stroke-width': offset ? 1 : 1.4 }));
-    svg.append(svgNode('text', { x, y: cy+2*unit+17, fill:'#627c89', 'font-size':10, 'text-anchor':'middle' }, offset.toString()));
-    if (offset) svg.append(svgNode('text', { x:cx-2*unit-10, y:cy-offset*unit+3, fill:'#627c89', 'font-size':10, 'text-anchor':'end' }, offset.toString()));
-    for (let j = -2; j <= 2; j++) svg.append(svgNode('circle', { cx: x, cy:cy+j*unit, r:2.6, fill:'#90a8b3' }));
-  }
-  const px = cx+dx*unit, py = cy-dy*unit;
-  svg.append(svgNode('line', { x1:cx,y1:cy,x2:px,y2:py,stroke:'#b46c4f','stroke-width':2,'stroke-dasharray':'3 3' }));
-  svg.append(svgNode('circle', { cx,cy,r:5,fill:'#126e72' }));
-  svg.append(svgNode('circle', { cx:px,cy:py,r:7,fill:'none',stroke:'#a85235','stroke-width':2.5 }));
-  const exact = dxN===0n && dyN===0n;
-  svg.append(svgNode('text', { x:cx-12,y:cy+18,fill:'#126e72','font-size':12,'text-anchor':'end','font-weight':700 }, exact ? 'q = z/w' : 'q'));
-  if (!exact) svg.append(svgNode('text', { x:px+11,y:py-10,fill:'#9d462a','font-size':12,'font-weight':700 }, 'z/w'));
-  svg.append(svgNode('text', { x:cx+2*unit+9,y:cy+4,fill:'#627c89','font-size':10 }, 'real'));
-  svg.append(svgNode('text', { x:cx+8,y:15,fill:'#627c89','font-size':10 }, 'imaginary'));
-  svg.append(svgNode('text', { x:cx,y:308,fill:'#627c89','font-size':10,'text-anchor':'middle' }, 'Offsets relative to q · each grid spacing is 1'));
-  host.append(svg);
-  $('lattice-explanation').textContent = `Exact offsets from q: real ${rational(dxN,step.D)}, imaginary ${rational(dyN,step.D)}. Each has absolute value at most 1/2, so N(r) ≤ N(w)/2 < N(w). The drawing uses a bounded approximation; every calculation and label above uses exact integers and fractions.`;
+  renderQuotientDiagram({host: $('lattice-drawing'), title: $('lattice-title'),
+    equation: $('lattice-equation'), explanation: $('lattice-explanation'),
+    mode: $('lattice-view').value, step, index});
 }
 function transcript() {
-  if (!state.last) return '';
-  const { operation, result } = state.last;
-  const lines = ['GAUSSIAN INTEGER TUTOR', 'Exact calculation transcript', ''];
-  if (operation === 'gcd') {
-    lines.push(`Operation: extended Euclidean algorithm`, `alpha = ${format(result.alpha)}`, `beta = ${format(result.beta)}`, '', `Canonical GCD: ${format(result.gcd)}`, `s = ${format(result.s)}`, `t = ${format(result.t)}`, `${bracket(result.s)}${bracket(result.alpha)} + ${bracket(result.t)}${bracket(result.beta)} = ${format(result.gcd)}`, '');
-    if (result.bothZero) lines.push('Both-zero convention: gcd(0,0)=0. The displayed certificate is valid; no division by zero is performed.');
-    else lines.push(`alpha/d = ${format(divExact(result.alpha,result.gcd))}`, `beta/d = ${format(divExact(result.beta,result.gcd))}`, `Raw GCD: ${format(result.rawGcd)}; normalization unit: ${format(result.normalizationUnit)}`, 'Both Bezout coefficients are multiplied by the normalization unit.');
-    lines.push('', 'COMPLETE DIVISION TRACE');
-    if (!result.steps.length) lines.push('No division steps are needed.');
-    result.steps.forEach((step,i) => lines.push('', `Step ${i+1}: ${bracket(step.dividend)} = ${bracket(step.quotient)}${bracket(step.divisor)} + ${bracket(step.remainder)}`, `Exact complex quotient coordinates: ${rational(step.A,step.D)}, ${rational(step.B,step.D)}`, `N(remainder) = ${norm(step.remainder)} < ${norm(step.divisor)} = N(divisor)`, `Remainder certificate: ${bracket(step.s)}alpha + ${bracket(step.t)}beta = ${format(step.remainder)}`));
-    lines.push('', 'CHECKS: Every division identity and strict norm inequality holds. The final Bezout identity and common divisibility hold (with the stated both-zero convention).');
-  } else {
-    lines.push('Operation: Gaussian prime factorization', `z = ${format(result.input)}`, `N(z) = ${result.norm} = ${normFactorExpression(result.normFactors)}`, '', `${format(result.input)} = ${factorExpression(result)}`, `Leading unit: ${format(result.unit)}`, '', 'RATIONAL PRIME CASES');
-    if (!result.primeCases.length) lines.push('The input is a unit. No prime cases or divisions are needed.');
-    for (const part of result.primeCases) lines.push(`${part.rationalPrime}: ${part.kind}; exponent in norm ${part.normExponent}; candidates ${part.candidates.map(format).join(', ')}`);
-    lines.push('', 'COMPLETE EXACT-DIVISION TRACE');
-    result.steps.forEach((step,i) => lines.push(`Step ${i+1}: ${bracket(step.dividend)} = ${bracket(step.prime)}${bracket(step.quotient)}; norms ${norm(step.dividend)} = ${norm(step.prime)} * ${norm(step.quotient)}`));
-    lines.push('', `CHECK: Reconstructed exactly ${format(reconstruct(result))}. The remaining factor is the unit ${format(result.unit)}.`);
-  }
-  lines.push('', 'CONVENTIONS', 'Canonical associates have positive real part and nonnegative imaginary part.', 'Worked Euclidean division rounds exact half-integer ties toward positive infinity.', 'Other valid Euclidean quotients, associate GCDs, and Bezout coefficients can also be correct.', '', 'Examples and mathematical background: supplied abstract algebra Lectures 15, 20, and 21; HW7; Quiz4; Midterm2prep.', 'Website starter prepared with ChatGPT assistance. All arithmetic runs in the browser.');
-  return lines.join('\n');
+  return state.last ? teachingTranscript(state.last) : '';
 }
 async function copyTranscript() {
   const text = transcript();
@@ -438,15 +379,21 @@ function download(content, extension, mime) {
 }
 function beforePrint() {
   if (!state.last || state.printSnapshot) return;
-  state.printSnapshot = { shown: state.shown, selected: state.selected };
-  state.shown = state.last.result.steps.length;
-  state.selected = 0;
-  renderTrace();
+  saveStepDisclosureState();
+  state.printSnapshot = { shown: state.shown, selected: state.selected, showAll: state.showAll,
+    openStepDetails: Object.fromEntries(Object.entries(state.openStepDetails).map(([key,flags])=>[key,[...flags]])),
+    otherDetails: [...$('certificate-panel').querySelectorAll('details'), ...$('prime-panel').querySelectorAll('details')].map(d => [d,d.open]) };
+  state.shown = state.last.result.steps.length; state.showAll = true; state.selected = 0;
+  renderTrace(false);
+  for (const d of document.querySelectorAll('#result-panel details')) d.open = true;
 }
 function afterPrint() {
   if (!state.printSnapshot) return;
-  state.shown = state.printSnapshot.shown; state.selected = state.printSnapshot.selected;
-  state.printSnapshot = null; renderTrace();
+  const snapshot = state.printSnapshot; state.printSnapshot = null;
+  state.shown = snapshot.shown; state.selected = snapshot.selected; state.showAll = snapshot.showAll;
+  state.openStepDetails = snapshot.openStepDetails;
+  renderTrace(false);
+  snapshot.otherDetails.forEach(([d,open])=>{d.open = open;});
 }
 
 for (const [index, example] of examples.entries()) {
@@ -468,9 +415,41 @@ for (const id of ['alpha-re','alpha-im','beta-re','beta-im']) $(id).addEventList
 });
 $('calculator-form').addEventListener('submit', calculate);
 $('cancel-button').addEventListener('click', cancelCalculation);
-$('next-step').addEventListener('click', () => { if (!state.last) return; state.selected = state.shown; state.shown++; renderTrace(); });
-$('all-steps').addEventListener('click', () => { if (!state.last) return; state.shown = state.last.result.steps.length; if (state.selected >= state.shown) state.selected = 0; renderTrace(); });
-$('restart-steps').addEventListener('click', () => { state.shown = 0; state.selected = 0; renderTrace(); });
+$('previous-step').addEventListener('click', () => {
+  if (!state.last || state.selected === 0) return;
+  state.selected--; state.showAll = false; renderTrace();
+});
+$('next-step').addEventListener('click', () => {
+  if (!state.last || !state.last.result.steps.length) return;
+  if (state.shown) state.selected = Math.min(state.selected+1, state.last.result.steps.length-1);
+  else state.selected = 0;
+  state.shown = Math.max(state.shown, state.selected+1); state.showAll = false; renderTrace();
+});
+$('all-steps').addEventListener('click', () => {
+  if (!state.last) return; state.shown = state.last.result.steps.length;
+  state.showAll = true; renderTrace();
+});
+$('selected-step-only').addEventListener('click', () => { state.showAll = false; renderTrace(); });
+$('step-select').addEventListener('change', () => {
+  if (!state.last) return;
+  state.selected = Number($('step-select').value);
+  state.shown = Math.max(state.shown, state.selected+1); state.showAll = false; renderTrace();
+});
+$('restart-steps').addEventListener('click', () => { state.shown = 0; state.selected = 0; state.showAll = false; renderTrace(); });
+$('lattice-view').addEventListener('change', () => {
+  if (state.last?.operation === 'gcd' && state.shown > 0)
+    renderLattice(state.last.result.steps[state.selected], state.selected);
+});
+let lastLatticeWidth = 0;
+const latticeResizeObserver = new ResizeObserver(entries => {
+  const width = entries[0].contentRect.width;
+  if (width > 0 && width !== lastLatticeWidth) {
+    lastLatticeWidth = width;
+    if (state.last?.operation === 'gcd' && state.shown > 0)
+      renderLattice(state.last.result.steps[state.selected], state.selected);
+  }
+});
+latticeResizeObserver.observe($('lattice-drawing'));
 $('copy-transcript').addEventListener('click', copyTranscript);
 $('download-transcript').addEventListener('click', () => download(transcript(), 'txt', 'text/plain'));
 $('download-json').addEventListener('click', () => {
