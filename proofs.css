@@ -1,4 +1,49 @@
 /* Detailed reference, using the same simple type and restrained colors as the tutor. */
+/* A short return bar remains reachable throughout this long reference. */
+.reference-tools {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 8%);
+}
+.reference-tools-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 20px;
+}
+.reference-return-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--control-strong-border);
+  background: var(--control-selected);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: bold;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+.reference-return-button:hover {
+  background: var(--control-selected-hover);
+  color: var(--ink);
+  text-decoration: underline;
+}
+.reference-tools-hint { color: var(--muted); font-size: .9375rem; }
+.reference-return-help { color: var(--muted); }
+/* Fragment navigation and keyboard focus leave clearance below the return bar. */
+#proofs, .proof-page [id], .proof-page :is(a, summary, button, input, select, textarea) {
+  scroll-margin-top: 5.5rem;
+}
 .proof-page { max-width: 920px; margin: 0 auto; padding: 28px 20px 48px; }
 .proof-page h1 { margin-bottom: 16px; }
 .proof-page p, .proof-page li, .proof-page dd { line-height: 1.65; }
@@ -52,6 +97,8 @@
 .proof-page code { font-size: .92em; overflow-wrap: anywhere; }
 .site-header a[aria-current="page"] { font-weight: bold; }
 @media (max-width: 600px) {
+  .reference-tools-inner { padding-left: 12px; padding-right: 12px; }
+  .reference-tools-hint { display: none; }
   .proof-page { padding: 22px 12px 36px; }
   .reference-key, .contents-groups { grid-template-columns: minmax(0,1fr); }
   .proof-page .proof-toc { padding: 14px; }
@@ -62,6 +109,7 @@
   .reference-part-heading h2 { font-size: 1.3rem; }
 }
 @media print {
+  .reference-tools, .reference-return-help { display: none !important; }
   .proof-page { max-width: none; padding: 0; }
   .reference-part { margin-top: 24px; }
   .reference-part-heading { break-after: avoid; }
