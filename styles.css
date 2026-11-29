@@ -529,3 +529,66 @@ details.learning-disclosure { padding: 0; border: 1px solid var(--line); margin:
 .walkthrough-stage[data-stage-kind$="-setup"], .walkthrough-stage[data-stage-kind="gcd-initialize"] { border-left-color: var(--calculation-rule); }
 .walkthrough-stage[data-stage-kind$="-verify"] { border-left-color: var(--proof-border); }
 .proof-page .contents-groups > section { margin: 0; }
+
+/* Reading and navigation refinements. The mathematical detail stays visible. */
+.site-title { margin: 0; font: inherit; line-height: 1.3; }
+.example-picker { min-width: 0; }
+section.example-picker {
+  margin: 0 0 20px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+section.example-picker h3 { margin-bottom: 8px; font-size: 1rem; }
+section.example-picker .example-body { padding: 0; }
+section.example-picker select { display: block; width: 100%; margin-bottom: 10px; }
+section.example-picker .help { margin: 10px 0 0; }
+.calculator-conventions { margin: 20px 0 0; border: 1px solid var(--line); background: var(--card); }
+.calculator-conventions > summary { padding: 12px 14px; font-weight: bold; }
+.conventions-body { padding: 0 14px 14px; }
+.conventions-body h4 { margin: 16px 0 8px; }
+.conventions-body ul { margin: 8px 0; padding-left: 24px; }
+.conventions-body li { margin-bottom: 8px; }
+.conventions-body > :last-child { margin-bottom: 0; }
+.reference-return { margin: 16px 0; }
+.reference-return a { display: inline-block; padding: 10px 14px; border: 1px solid var(--control-border); background: var(--surface-subtle); font-weight: bold; }
+.step-quick-nav {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  margin: 14px 0;
+  background: var(--card);
+  border: 1px solid var(--control-border);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 10%);
+}
+.step-quick-nav p { margin: 0; }
+.step-quick-nav .button-row { flex-wrap: nowrap; }
+.step-subsections { margin: 12px 0 18px; padding: 12px; border: 1px solid var(--line); background: var(--surface-subtle); }
+.step-subsections p { margin: 0 0 8px; font-weight: bold; }
+.step-subsections ul, .step-subsections ol { margin: 0; padding-left: 22px; }
+.step-subsections li { margin: 6px 0; }
+.step-subsections a { line-height: 1.5; }
+.walkthrough-stage [id], .walkthrough-stage[id] { scroll-margin-top: 110px; }
+.resume-note { margin: 12px 0; padding: 10px 12px; background: var(--surface-subtle); border-left: 3px solid var(--calculation-rule); }
+.feedback:empty { padding: 0; margin: 0; border: 0; }
+.practice-choice { grid-column: 1 / -1; }
+@media (max-width: 540px) {
+  .step-quick-nav { top: 0; padding: 8px; gap: 6px; }
+  .step-quick-nav .btn { padding: 7px 9px; }
+  .step-quick-nav > :first-child { font-size: .875rem; }
+  .step-subsections { padding: 10px; }
+  .conventions-body { padding: 0 12px 12px; }
+  section.example-picker { padding: 12px; }
+}
+@media (max-height: 480px) {
+  .step-quick-nav { position: static; }
+}
+@media print {
+  .step-quick-nav, .step-subsections, .reference-return, .resume-note { display: none !important; }
+}

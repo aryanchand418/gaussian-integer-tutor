@@ -12,9 +12,16 @@ import { renderWalkthroughStage } from './walkthrough-ui.js';
 import { MAX_SUBTRACTIONS, verifySubtractionResult } from './subtraction.js';
 import { buildSubtractionWalkthrough, subtractionTranscript } from './subtraction-teaching.js';
 import { renderSubtractionStage } from './subtraction-ui.js';
+import { INPUT_IDS, normalizeComputation, inputsMatchComputation, readCalculationSession, saveCalculationSession } from './calculation-session.js';
 
 const $ = id => document.getElementById(id);
-const state = { mode: 'gcd', gcdMethod: 'division', worker: null, pending: null, sequence: 0, last: null, shown: 0, selected: 0, showAll: false, openStepDetails: {}, teaching: null, stages: [], printSnapshot: null };
+const state = { lastRequest: null, restoreSnapshot: null, resumeAnchor: '', mode: 'gcd', gcdMethod: 'division', worker: null, pending: null, sequence: 0, last: null, shown: 0, selected: 0, showAll: false, openStepDetails: {}, teaching: null, stages: [], printSnapshot: null };
+
+let persistenceReady = false;
+const sessionKey = `gaussian-tutor:${new URL('.', import.meta.url).pathname}:calculation:v1`;
+let sessionStorageForCalculator = null;
+try { sessionStorageForCalculator = window.sessionStorage; } catch { /* Storage is optional. */ }
+const previousSession = readCalculationSession(sessionStorageForCalculator, sessionKey);
 
 // EDIT EXAMPLE LABELS / COORDINATES HERE. Coordinates remain strings, not Numbers.
 const examples = [
@@ -41,6 +48,47 @@ function node(tag, text, className) {
   return element;
 }
 function paragraph(parent, text, className) { const p = node('p', text, className); parent.append(p); return p; }
+function currentInputs() { return Object.fromEntries(INPUT_IDS.map(id => [id, $(id).value])); }
+function updateStaleWarning() {
+  $('result-stale').hidden = !state.last || inputsMatchComputation(currentInputs(), state.lastRequest);
+}
+function rememberCalculation() {
+  if (!persistenceReady || state.printSnapshot) return;
+  saveStepDisclosureState();
+  const restoring = state.restoreSnapshot;
+  saveCalculationSession(sessionStorageForCalculator, sessionKey, {
+    version: 1, mode: state.mode, gcdMethod: state.gcdMethod, inputs: currentInputs(),
+    computation: state.lastRequest ?? restoring?.computation ?? state.pending,
+    exampleIndex: Number($('example-select').value),
+    view: restoring?.view ?? {
+      selected: state.selected, showAll: state.showAll, openStepDetails: state.openStepDetails,
+      latticeView: $('lattice-view').value, latticeOpen: $('lattice-disclosure').open,
+      notationOpen: $('notation-guide').open,
+      conventionsOpen: Boolean($('calculator-conventions')?.open),
+      exportOpen: Boolean(document.querySelector('.export-panel')?.open), resumeAnchor: state.resumeAnchor
+    }
+  });
+}
+function restoreOpenPanels(view) {
+  $('notation-guide').open = view.notationOpen;
+  if ($('calculator-conventions')) $('calculator-conventions').open = view.conventionsOpen;
+  const exportPanel = document.querySelector('.export-panel');
+  if (exportPanel) exportPanel.open = view.exportOpen;
+  $('lattice-view').value = view.latticeView;
+  $('lattice-disclosure').open = view.latticeOpen && !$('lattice-disclosure').hidden;
+  renderSelectedLattice();
+}
+function resumeReadingPosition() {
+  if (!state.last) return;
+  // The second frame runs after the general fragment navigation helper.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const target = $(state.resumeAnchor) ?? $(`walkthrough-step-${state.selected+1}`) ?? $('trace-heading');
+    const focusTarget = target.matches('h3,h4,h5,h6') ? target : target.querySelector('h3,h4,h5,h6') ?? target;
+    focusTarget.tabIndex = -1;
+    focusTarget.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }));
+}
 function setStatus(message, busy = false) {
   $('calculation-status').textContent = message;
   $('calculation-status').classList.toggle('busy', busy);
@@ -83,6 +131,9 @@ function setBusy(busy) {
 }
 function resetResult() {
   state.last = null;
+  state.lastRequest = null;
+  state.resumeAnchor = '';
+  if ($('step-quick-nav')) $('step-quick-nav').hidden = true;
   state.teaching = null;
   state.stages = [];
   state.shown = 0;
@@ -131,6 +182,7 @@ function setMode(mode) {
     : `Factorization: ${M('|a|')} and ${M('|b|')} must each be at most 1,000,000.`);
   $('calculate-button').textContent = mode === 'gcd' ? 'Find GCD' : 'Factor this number';
   clearErrors(); resetResult(); setBusy(false); updatePreview(); setStatus('Ready when you are.');
+  rememberCalculation();
 }
 function setGcdMethod(method) {
   if (!['division','subtraction'].includes(method)) return;
@@ -170,43 +222,58 @@ function makeWorker() {
   const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (worker !== state.worker || !state.pending || data.id !== state.pending.id) return;
-    const operation = state.pending.operation;
-    const method = state.pending.method;
+    const completedRequest = state.pending;
+    const operation = completedRequest.operation;
+    const method = completedRequest.method;
+    const restoration = state.restoreSnapshot;
+    state.restoreSnapshot = null;
     state.pending = null;
     setBusy(false);
     if (!data.ok) {
       showError(data.message || 'The calculation could not be completed.');
       $('division-retry').hidden = data.code !== 'SUBTRACTION_LIMIT';
       setStatus(data.code === 'SUBTRACTION_LIMIT' ? 'The lecture method reached its teaching limit. Choose division to calculate these inputs.' : 'Calculation stopped. Please check the input.');
+      rememberCalculation();
       return;
     }
     try {
       verifyResult(operation, data.result, method);
       state.last = { operation, method, result: data.result };
+      state.lastRequest = normalizeComputation(completedRequest);
       state.stages = method === 'subtraction' ? buildSubtractionWalkthrough(data.result) : buildWalkthrough(operation, data.result);
       state.shown = 1;
-      state.selected = 0;
+      state.selected = restoration?.view.selected ?? 0;
+      state.showAll = restoration?.view.showAll ?? false;
+      state.openStepDetails = restoration?.view.openStepDetails ?? {};
+      state.resumeAnchor = restoration?.view.resumeAnchor ?? '';
       renderResult();
-      setStatus('Calculation complete. The exact checks passed.');
-      state.renderedInputs = ['alpha-re','alpha-im', ...(operation === 'gcd' ? ['beta-re','beta-im'] : [])]
-        .map(id => $(id).value.trim()).join('|');
-      $('result-title').focus({ preventScroll: true });
-      const resultTop = $('result-panel').getBoundingClientRect().top;
-      if (resultTop < 16 || resultTop > window.innerHeight * .65) {
-        $('result-panel').scrollIntoView({ behavior: 'auto', block: 'start' });
+      if (restoration) restoreOpenPanels(restoration.view);
+      updateStaleWarning();
+      setStatus(restoration ? 'Your calculation and reading position are restored. The exact checks passed again.' : 'Calculation complete. The exact checks passed.');
+      rememberCalculation();
+      if (restoration) {
+        if (location.hash === '#resume-calculation' || /^#walkthrough-step-/.test(location.hash)) resumeReadingPosition();
+      } else {
+        $('result-title').focus({ preventScroll: true });
+        const resultTop = $('result-panel').getBoundingClientRect().top;
+        if (resultTop < 16 || resultTop > window.innerHeight * .65) {
+          $('result-panel').scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
       }
     } catch (error) {
       resetResult();
       showError(`The calculation could not be verified: ${error.message}`);
       setStatus('No verified answer was displayed.');
+      rememberCalculation();
     }
   };
   worker.onerror = () => {
     if (worker !== state.worker) return;
-    worker.terminate(); state.worker = null; state.pending = null;
+    worker.terminate(); state.worker = null; state.pending = null; state.restoreSnapshot = null;
     setBusy(false);
     showError('The calculation worker could not load or finish. Check that worker.js, gaussian.js, and subtraction.js are beside app.js, and open the page through HTTP or HTTPS. See README.txt for local preview instructions.');
     setStatus('Worker error. You can try the calculation again.');
+    rememberCalculation();
   };
   return worker;
 }
@@ -215,26 +282,30 @@ function calculate(event) {
   if (state.pending) return;
   clearErrors();
   const request = readRequest();
-  if (!request) return;
+  if (!request) { rememberCalculation(); return; }
   resetResult();
+  state.restoreSnapshot = null;
   try {
     if (!state.worker) state.worker = makeWorker();
     state.pending = request;
     setBusy(true); setStatus('Calculating with exact integers…', true);
     state.worker.postMessage(request);
+    rememberCalculation();
   } catch (error) {
     state.pending = null;
     if (state.worker) state.worker.terminate();
     state.worker = null; setBusy(false);
     showError(`Could not start the calculation: ${error.message}`);
     setStatus('Calculation did not start.');
+    rememberCalculation();
   }
 }
 function cancelCalculation() {
   if (state.worker) state.worker.terminate();
-  state.worker = null; state.pending = null; ++state.sequence;
+  state.worker = null; state.pending = null; state.restoreSnapshot = null; ++state.sequence;
   setBusy(false); setStatus('Calculation canceled. Enter another input whenever you are ready.');
   $('calculate-button').focus();
+  rememberCalculation();
 }
 function verifyResult(operation, result, method) {
   if (operation === 'gcd') {
@@ -336,6 +407,7 @@ function renderTrace(remember = true) {
     card.append(top);
     if (subtractive) renderSubtractionStage(card, stage, { result, stages: state.stages, index: i });
     else renderWalkthroughStage(card, stage, { operation, result, stages: state.stages, index: i, teaching: state.teaching });
+    addStepOutline(card, i);
     if (operation === 'gcd' && Number.isInteger(stage.divisionIndex)) {
       const inspect = node('button', 'View this rounding on the lattice', 'btn btn-secondary btn-small no-print'); inspect.type = 'button';
       inspect.setAttribute('aria-label', `View rounding for walkthrough step ${i + 1} on the lattice`);
@@ -349,6 +421,9 @@ function renderTrace(remember = true) {
         $('lattice-disclosure').open = true;
         $('lattice-title').focus({ preventScroll: true });
         $('lattice-panel').scrollIntoView({ behavior: 'auto', block: 'start' });
+        state.resumeAnchor = 'lattice-panel';
+        updateQuickNavigation();
+        rememberCalculation();
       });
       card.append(inspect);
     }
@@ -363,6 +438,79 @@ function renderTrace(remember = true) {
   $('next-step-bottom').hidden = state.showAll || state.selected === total-1;
   $('previous-step-bottom').hidden = state.showAll || state.selected === 0;
   $('step-position-bottom').textContent = state.showAll ? '' : `Step ${state.selected+1} of ${total}`;
+  updateQuickNavigation();
+  rememberCalculation();
+}
+function createQuickNavigation() {
+  const bar = node('nav', undefined, 'step-quick-nav no-print');
+  bar.id = 'step-quick-nav'; bar.hidden = true;
+  bar.setAttribute('aria-label', 'Reading position and step navigation');
+  const label = node('span', '', 'step-quick-position'); label.id = 'step-quick-position';
+  const controls = node('div', undefined, 'button-row');
+  for (const [id, text, direction] of [['step-quick-previous', 'Previous step', -1], ['step-quick-next', 'Next step', 1]]) {
+    const button = node('button', text, 'btn btn-secondary btn-small');
+    button.id = id; button.type = 'button'; button.setAttribute('aria-controls', 'trace-list');
+    button.setAttribute('aria-label', `${text} in reading bar`);
+    button.addEventListener('click', () => moveReadingPosition(state.selected + direction));
+    controls.append(button);
+  }
+  bar.append(label, controls); $('trace-list').before(bar);
+}
+function updateQuickNavigation() {
+  const bar = $('step-quick-nav');
+  if (!bar) return;
+  bar.hidden = !state.last;
+  if (!state.last) return;
+  $('step-quick-position').textContent = `Step ${state.selected+1} of ${state.stages.length}${state.showAll ? ' · all steps shown' : ''}`;
+  $('step-quick-previous').disabled = state.selected === 0;
+  $('step-quick-next').disabled = state.selected === state.stages.length-1;
+}
+function selectStageWithoutReplacing(index) {
+  state.selected = Math.max(0, Math.min(index, state.stages.length-1));
+  $('step-select').value = String(state.selected);
+  $('previous-step').disabled = state.selected === 0;
+  $('next-step').disabled = state.selected === state.stages.length-1;
+  $('trace-list').querySelectorAll('[data-step-index]').forEach(card =>
+    card.classList.toggle('selected', Number(card.dataset.stepIndex) === state.selected));
+  updateQuickNavigation();
+  renderSelectedLattice();
+}
+function moveReadingPosition(index) {
+  if (!state.last) return;
+  if (state.showAll) selectStageWithoutReplacing(index);
+  else changeStep(index);
+  state.resumeAnchor = `walkthrough-step-${state.selected+1}`;
+  rememberCalculation();
+  resumeReadingPosition();
+}
+function addStepOutline(card, index) {
+  const parts = [...card.querySelectorAll(':scope > .walkthrough-substep')];
+  if (parts.length < 3) return;
+  const navigation = node('nav', undefined, 'step-subsections no-print');
+  navigation.setAttribute('aria-label', `Within walkthrough step ${index+1}`);
+  navigation.append(node('strong', 'Within this step:'));
+  const links = node('ol');
+  for (let i=0; i<parts.length; i++) {
+    const heading = parts[i].querySelector('h4,h5,h6');
+    if (!heading) continue;
+    heading.id = `walkthrough-step-${index+1}-part-${i+1}`;
+    heading.tabIndex = -1;
+    const link = node('a', heading.textContent.replace(/^\d+\.\s*/, ''));
+    link.href = `#${heading.id}`;
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      // Scrolling inside an expanded calculation must not close its other stages.
+      selectStageWithoutReplacing(index);
+      state.resumeAnchor = heading.id;
+      try { history.replaceState(null, '', `#${heading.id}`); } catch { /* Fragment changes are optional. */ }
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start', behavior: 'auto' });
+      rememberCalculation();
+    });
+    const item = node('li'); item.append(link); links.append(item);
+  }
+  navigation.append(links);
+  parts[0].before(navigation);
 }
 function renderSelectedLattice() {
   const stage = state.stages[state.selected];
@@ -440,8 +588,8 @@ $('load-example').addEventListener('click', () => {
   if (example.b) { $('beta-re').value = example.b[0]; $('beta-im').value = example.b[1]; }
   setRichText($('example-note'), example.note);
   updatePreview();
-  setStatus(`Example loaded. Choose “${$('calculate-button').textContent}” to run it.`);
-  $('calculate-button').focus();
+  rememberCalculation();
+  $('calculator-form').requestSubmit();
 });
 for (const button of document.querySelectorAll('[data-mode]')) button.addEventListener('click', () => setMode(button.dataset.mode));
 $('gcd-method').addEventListener('change', () => setGcdMethod($('gcd-method').value));
@@ -451,11 +599,8 @@ $('division-retry').addEventListener('click', () => {
 });
 for (const id of ['alpha-re','alpha-im','beta-re','beta-im']) $(id).addEventListener('input', () => {
   $(id).removeAttribute('aria-invalid'); $(`${id}-error`).hidden = true; updatePreview();
-  if (state.last) {
-    const current = ['alpha-re','alpha-im', ...(state.mode === 'gcd' ? ['beta-re','beta-im'] : [])]
-      .map(key => $(key).value.trim()).join('|');
-    $('result-stale').hidden = current === state.renderedInputs;
-  }
+  updateStaleWarning();
+  rememberCalculation();
 });
 $('calculator-form').addEventListener('submit', calculate);
 $('cancel-button').addEventListener('click', cancelCalculation);
@@ -464,6 +609,7 @@ function changeStep(index) {
   state.selected = Math.max(0, Math.min(index, state.stages.length-1));
   state.shown = Math.max(state.shown, state.selected+1);
   state.showAll = false;
+  state.resumeAnchor = `walkthrough-step-${state.selected+1}`;
   renderTrace();
 }
 $('previous-step').addEventListener('click', () => changeStep(state.selected-1));
@@ -482,7 +628,7 @@ $('all-steps').addEventListener('click', () => {
 });
 $('selected-step-only').addEventListener('click', () => { state.showAll = false; renderTrace(); });
 $('step-select').addEventListener('change', () => changeStep(Number($('step-select').value)));
-$('lattice-view').addEventListener('change', renderSelectedLattice);
+$('lattice-view').addEventListener('change', () => { renderSelectedLattice(); rememberCalculation(); });
 let lastLatticeWidth = 0;
 const latticeResizeObserver = new ResizeObserver(entries => {
   const width = entries[0].contentRect.width;
@@ -500,10 +646,68 @@ $('print-calculation').addEventListener('click', () => { if (state.last) window.
 window.addEventListener('beforeprint', beforePrint);
 window.addEventListener('afterprint', afterPrint);
 window.addEventListener('pagehide', () => {
+  rememberCalculation();
   if (state.worker) state.worker.terminate();
   state.worker = null; ++state.sequence;
+  state.restoreSnapshot = null;
   if (state.pending) { state.pending = null; setBusy(false); setStatus('Calculation canceled while leaving the page.'); }
 });
 mountPractice($('practice-root'));
-setMode('gcd');
+createQuickNavigation();
+if (previousSession) {
+  state.gcdMethod = previousSession.gcdMethod;
+  setMode(previousSession.mode);
+  for (const id of INPUT_IDS) $(id).value = previousSession.inputs[id];
+  if (previousSession.exampleIndex < examples.length) {
+    $('example-select').value = String(previousSession.exampleIndex);
+    setRichText($('example-note'), examples[previousSession.exampleIndex].note);
+  }
+  updatePreview();
+  restoreOpenPanels(previousSession.view);
+  persistenceReady = true;
+  if (previousSession.computation) {
+    state.restoreSnapshot = previousSession;
+    const request = { ...previousSession.computation, id: ++state.sequence };
+    try {
+      state.worker = makeWorker(); state.pending = request;
+      setBusy(true); setStatus('Reopening your calculation and checking it again…', true);
+      state.worker.postMessage(request);
+    } catch {
+      state.restoreSnapshot = null; state.pending = null;
+      if (state.worker) state.worker.terminate();
+      state.worker = null; setBusy(false);
+      setStatus('Your inputs are restored. Choose the calculation button to try again.');
+    }
+  } else setStatus('Your previous inputs are restored.');
+} else {
+  setMode('gcd');
+  persistenceReady = true;
+}
+rememberCalculation();
 $('boot-message').hidden = true;
+
+// A proof visit should resume the stage from which its link was opened.
+// Save on ordinary changes as well, so refresh and the browser Back button work.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+  const url = new URL(link.href, location.href);
+  if (url.origin !== location.origin || !url.pathname.endsWith('/proofs.html')) return;
+  const card = link.closest('[data-step-index]');
+  if (card && state.last) {
+    state.selected = Number(card.dataset.stepIndex);
+    state.resumeAnchor = link.closest('.walkthrough-substep')?.querySelector('h5[id],h4[id]')?.id ?? card.id;
+    updateQuickNavigation();
+  }
+  rememberCalculation();
+}, true);
+document.addEventListener('toggle', event => {
+  if (event.target instanceof HTMLDetailsElement && event.target.closest('#calculator')) rememberCalculation();
+}, true);
+$('example-select').addEventListener('change', rememberCalculation);
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#resume-calculation') resumeReadingPosition();
+});
+window.addEventListener('load', () => {
+  if (location.hash === '#resume-calculation') resumeReadingPosition();
+});

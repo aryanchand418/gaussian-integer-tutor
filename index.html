@@ -22,7 +22,7 @@
       <div class="header-top">
       <a class="brand" href="#top" aria-label="Gaussian Integer Tutor, top of page">
         <span class="brand-mark" aria-hidden="true">a<span>+</span>bi</span>
-        <span>Gaussian Integer Tutor</span>
+        <h1 class="site-title">Gaussian Integer Tutor</h1>
       </a>
       <div class="theme-controls" data-theme-controls hidden>
         <span class="theme-label" id="theme-label">Theme</span>
@@ -43,7 +43,7 @@
         <a href="#learn">Learn &amp; Understand</a>
         <a href="./proofs.html">Definitions &amp; Proofs</a>
         <a href="#practice">Practice</a>
-        <a href="#about">About (incl. Conventions &amp; limits)</a>
+        <a href="#about">About</a>
       </nav>
     </div>
   </header>
@@ -90,6 +90,15 @@
             <button id="mode-gcd" type="button" class="mode-button active" aria-pressed="true" data-mode="gcd">GCD &amp; Bézout</button>
             <button id="mode-factor" type="button" class="mode-button" aria-pressed="false" data-mode="factor">Factorization</button>
           </div>
+          <section class="example-picker" aria-labelledby="example-picker-heading">
+            <h3 id="example-picker-heading">Start with an example</h3>
+            <div class="example-body">
+              <label for="example-select">Choose a worked example</label>
+              <select id="example-select"></select>
+              <button id="load-example" type="button" class="btn btn-secondary btn-small">Run this example</button>
+              <p id="example-note" class="help">The example selects its algorithm, fills the inputs, and runs the calculation. You can also enter your own numbers below.</p>
+            </div>
+          </section>
           <form id="calculator-form" novalidate>
             <p id="mode-description" class="help">Enter two Gaussian integers. Find a greatest common divisor and coefficients that certify it.</p>
             <div id="gcd-method-picker" class="gcd-method-picker">
@@ -126,22 +135,39 @@
             <div id="calculation-error" class="callout error" tabindex="-1" hidden></div>
             <button id="division-retry" type="button" class="btn btn-secondary" hidden>Use division &amp; rounding instead</button>
           </form>
-          <details class="example-picker">
-            <summary>Try a worked example</summary>
-            <div class="example-body">
-            <label for="example-select">Choose an example</label>
-            <select id="example-select"></select>
-            <button id="load-example" type="button" class="btn btn-secondary btn-small">Load example</button>
-            <p id="example-note" class="help">Choose an example, then calculate to see its explanation.</p>
+          <details id="calculator-conventions" class="calculator-conventions">
+            <summary>Conventions &amp; limits</summary>
+            <div class="conventions-body">
+              <h3>Input limits</h3>
+              <ul>
+                <li><strong>Input format:</strong> enter signed decimal integers in the separate coordinate boxes. Use <code>-</code> for a negative sign; enter <code>0</code> for a zero coordinate. Do not enter decimals or expressions such as <code>2+3i</code> in one box.</li>
+                <li><strong>GCD:</strong> at most 100 decimal digits per coordinate.</li>
+                <li><strong>Lecture unit subtraction:</strong> at most 200 displayed subtractions. If more are needed, the tutor stops without presenting a partial row as an answer and offers division and rounding.</li>
+                <li><strong>Factorization:</strong> each coordinate must have absolute value at most \(1{,}000{,}000\).</li>
+              </ul>
+              <p>These are limits of the website. They do not restrict the mathematical theorems. The limit relevant to your selected algorithm also appears beside the input form.</p>
+              <h3>Mathematical conventions</h3>
+              <ul>
+                <li><strong>Rounding:</strong> round the real and imaginary coordinates separately to their nearest integers. At an exact halfway tie, this tutor chooses the larger integer; for example, \(\tfrac12\) rounds to \(1\), while \(-\tfrac12\) rounds to \(0\). Either nearest integer at a tie gives a valid Euclidean division.</li>
+                <li><strong>Displayed GCD:</strong> for a nonzero GCD, use the unique unit multiple whose real part is positive and imaginary part is nonnegative. Multiply both Bézout coefficients by the same unit so that \(s\alpha+t\beta=d\) still holds.</li>
+                <li><strong>Subtraction choices:</strong> reduce row \(A\) when the two row norms are equal. Among candidate subtractions of equal minimum norm, use the first unit in the order \(1,i,-1,-i\).</li>
+                <li><strong>Both GCD inputs zero:</strong> display \(\gcd(0,0)=0\) with Bézout coefficients \((s,t)=(1,0)\).</li>
+                <li><strong>Zero and factorization:</strong> zero has no factorization as a unit times Gaussian primes, so the factorization calculator requires a nonzero input.</li>
+                <li><strong>Units and factorization:</strong> a unit has no prime factors. The product of an empty list of primes is \(1\), and the original unit is retained.</li>
+                <li><strong>Displayed prime factors:</strong> choose the associate with positive real part and nonnegative imaginary part, retaining the leading unit so that the complete product equals the original input.</li>
+              </ul>
+              <p><a href="./proofs.html#proof-rounding">Rounding rule and proof</a> · <a href="./proofs.html#proof-normalization">Normalization proof</a> · <a href="./proofs.html#proof-boundaries">Zero, units, and input limits</a></p>
             </div>
           </details>
+
         </aside>
 
         <div id="result-panel" class="result-panel card" role="region" aria-label="Worked calculation">
+          <span id="resume-calculation" class="resume-target" tabindex="-1"></span>
           <div id="empty-result" class="empty-result">
             <span class="empty-symbol" aria-hidden="true">\(\mathbb{Z}[i]\)</span>
             <h3>Your worked solution will appear here.</h3>
-            <p>Enter coordinates above, or load a course example. The tutor checks its answer using exact arithmetic.</p>
+            <p>Enter coordinates above, or run a worked example. The tutor checks its answer using exact arithmetic.</p>
             <p class="help">A Gaussian integer is \(a+bi\), where \(a\) and \(b\) are integers and \(i^2=-1\).</p>
           </div>
           <div id="result-content" hidden>
@@ -294,18 +320,14 @@
         <p class="path-label">ALGORITHM 2</p>
         <h3 id="learn-factorization-heading">Factorization</h3>
         <p>The input is one nonzero Gaussian integer \(\alpha\). The goal is to write it as a unit times Gaussian prime factors. The current unfactored part, written \(\rho\) in the reference, changes as factors are removed; \(\alpha\) remains fixed.</p>
-        <ol class="learning-sequence">
-          <li><h4>Calculate the norm.</h4><p>For \(\alpha=a+bi\), compute \(N(\alpha)=a^2+b^2\). Norm \(1\) means the input is already a unit and has no prime factors. Zero has no factorization into Gaussian primes.</p></li>
-          <li><h4>Factor that norm as an ordinary positive integer.</h4><p>Use ordinary integer factorization. For example, \(N(-9+2i)=85=5\cdot17\). These ordinary primes tell us which Gaussian primes can occur; they are the starting list from which candidates are built.</p></li>
-          <li><h4>Construct the Gaussian candidates for the next ordinary prime.</h4><p>Take one ordinary prime \(p\) from the norm factorization and apply its case:</p><ul><li>If \(p=2\), test \(1+i\), since \(2=-i(1+i)^2\).</li><li>If \(p\equiv1\pmod4\), find positive integers \(u,v\) with \(p=u^2+v^2\), then use \(u+vi\) and \(u-vi\). The tutor normalizes them to unit multiples with positive real part and nonnegative imaginary part, and tests both.</li><li>If \(p\equiv3\pmod4\), test \(p\) itself: it remains Gaussian prime.</li></ul><p>The classification theorem below proves that these candidates are Gaussian primes. Candidate construction and testing are then repeated for the remaining ordinary primes, in order.</p></li>
-          <li><h4>Test a candidate by exact division and remove every copy.</h4><p>Divide the current unfactored part by the candidate. A factor is present exactly when <em>both</em> quotient coordinates are integers. Record a successful division, replace the current part by that quotient, and test the same prime again. The first failed test ends its multiplicity; continue to the next candidate.</p><div class="content-strategy"><p class="type-label">Strategy · Exact divisibility</p><p>Factorization uses the exact quotient. Rounding belongs to Euclidean division; a rounded quotient does not show that a candidate is a factor. Being Gaussian prime and dividing this particular input are two separate facts to check.</p></div></li>
-          <li><h4>Keep the unit that remains and collect equal factors.</h4><p>After every candidate has been exhausted, the remaining part has norm \(1\) and is one of \(1,-1,i,-i\). This unit is part of the answer. Group repeated equal Gaussian primes into powers. Using canonical associates for the primes can change the leading unit, so it must be retained.</p></li>
-          <li><h4>Multiply back to the original input.</h4><p>Multiply the unit and all prime powers exactly. The product must equal \(\alpha\). Check the product of the norms as well; matching norms alone is not enough to identify a complex number.</p></li>
-        </ol>
+        <div class="content-definition">
+          <p class="type-label">Definitions · Gaussian primes and ordinary primes</p>
+        <p>A <strong>Gaussian prime</strong> is a nonzero nonunit that cannot be written as a product of two nonunits in \(\mathbb{Z}[i]\). This factorization definition is equivalent to the prime divisibility property, as proved on the <a href="./proofs.html#proof-prime-property">proofs page</a>. An <strong>ordinary prime</strong> means a positive prime integer, such as \(2,3,5,7,11\).</p>
+        </div>
       <article id="gaussian-prime-theorem" class="content-theorem learning-theorem" aria-labelledby="gaussian-prime-theorem-heading">
         <p class="type-label">Theorem · Factorization</p>
         <h4 id="gaussian-prime-theorem-heading">Complete classification of Gaussian primes</h4>
-        <p>A <strong>Gaussian prime</strong> is a nonzero nonunit that cannot be written as a product of two nonunits in \(\mathbb{Z}[i]\). This factorization definition is equivalent to the prime divisibility property, as proved on the <a href="./proofs.html#proof-prime-property">proofs page</a>. An <strong>ordinary prime</strong> means a positive prime integer, such as \(2,3,5,7,11\).</p>
+
         <p><strong>Theorem.</strong> Let \(a,b\in\mathbb{Z}\). The Gaussian integer \(a+bi\) is prime <strong>if and only if</strong> exactly one of the following two cases applies:</p>
         <ol>
           <li><strong>Off the axes:</strong> both \(a\ne0\) and \(b\ne0\), and the norm \(N(a+bi)=a^2+b^2\) is an ordinary prime.</li>
@@ -316,6 +338,17 @@
         <p><strong>How this helps factorization.</strong> Apply the theorem to decide whether a proposed factor is prime. Then check separately that it divides the current unfactored part: the exact complex quotient must have two integer coordinates. A prime norm certifies primality, but does not by itself establish divisibility into your input.</p>
         <p class="proof-link"><a href="./proofs.html#proof-coordinate-classification">Read the full theorem and proof of both directions</a> · <a href="./proofs.html#coordinate-examples">See worked prime and nonprime examples</a></p>
       </article>
+        <h4 id="factorization-procedure-heading">Factorization procedure, in order</h4>
+        <p>The theorem identifies which numbers are Gaussian primes. The exact divisions in the procedure determine which of those primes divide your particular input.</p>
+        <ol class="learning-sequence">
+          <li><h4>Calculate the norm.</h4><p>For \(\alpha=a+bi\), compute \(N(\alpha)=a^2+b^2\). Norm \(1\) means the input is already a unit and has no prime factors. Zero has no factorization into Gaussian primes.</p></li>
+          <li><h4>Factor that norm as an ordinary positive integer.</h4><p>Use ordinary integer factorization. For example, \(N(-9+2i)=85=5\cdot17\). These ordinary primes tell us which Gaussian primes can occur; they are the starting list from which candidates are built.</p></li>
+          <li><h4>Construct the Gaussian candidates for the next ordinary prime.</h4><p>Take one ordinary prime \(p\) from the norm factorization and apply its case:</p><ul><li>If \(p=2\), test \(1+i\), since \(2=-i(1+i)^2\).</li><li>If \(p\equiv1\pmod4\), find positive integers \(u,v\) with \(p=u^2+v^2\), then use \(u+vi\) and \(u-vi\). The tutor normalizes them to unit multiples with positive real part and nonnegative imaginary part, and tests both.</li><li>If \(p\equiv3\pmod4\), test \(p\) itself: it remains Gaussian prime.</li></ul><p>The classification theorem above proves that these candidates are Gaussian primes. Candidate construction and testing are then repeated for the remaining ordinary primes, in order.</p></li>
+          <li><h4>Test a candidate by exact division and remove every copy.</h4><p>Divide the current unfactored part by the candidate. A factor is present exactly when <em>both</em> quotient coordinates are integers. Record a successful division, replace the current part by that quotient, and test the same prime again. The first failed test ends its multiplicity; continue to the next candidate.</p><div class="content-strategy"><p class="type-label">Strategy · Exact divisibility</p><p>Factorization uses the exact quotient. Rounding belongs to Euclidean division; a rounded quotient does not show that a candidate is a factor. Being Gaussian prime and dividing this particular input are two separate facts to check.</p></div></li>
+          <li><h4>Keep the unit that remains and collect equal factors.</h4><p>After every candidate has been exhausted, the remaining part has norm \(1\) and is one of \(1,-1,i,-i\). This unit is part of the answer. Group repeated equal Gaussian primes into powers. Using canonical associates for the primes can change the leading unit, so it must be retained.</p></li>
+          <li><h4>Multiply back to the original input.</h4><p>Multiply the unit and all prime powers exactly. The product must equal \(\alpha\). Check the product of the norms as well; matching norms alone is not enough to identify a complex number.</p></li>
+        </ol>
+
         <p class="proof-link"><a href="./proofs.html#proof-prime-classification">Why the candidate cases are exhaustive</a> · <a href="./proofs.html#proof-sum-search">Why the sum-of-squares search works</a> · <a href="./proofs.html#proof-factorization">Factorization correctness proof</a> · <a href="./proofs.html#proof-uniqueness">Uniqueness proof</a></p>
         <p class="back-link"><a href="#learn">Back to the learning paths</a> · <a href="#calculator">Try the calculator</a></p>
       </section>
@@ -334,14 +367,16 @@
     <h2 id="practice-heading">Practice problems</h2>
   </div>
   <p>
-    Practice computing norms, performing Euclidean division, and finding
-    GCDs with Bézout coefficients. Enter your answer and click
+    Practice norms, Euclidean division, GCD and Bézout certificates,
+    Gaussian primality, candidate testing, and complete prime factorizations.
+    Enter your answer and click
     <strong>Check answer</strong>. If you get stuck, click
     <strong>Hint</strong> for guidance or
     <strong>Show solution</strong> for a worked solution.
   </p>
 </div>
       <p class="help">In norm and division practice, \(z\) and \(w\) are local names defined by the question. They are separate from the main calculator’s original \(\alpha\) and \(\beta\). Each certificate question states its own \(\alpha\) and \(\beta\) as well.</p>
+      <p class="help">Choose the practice skill here independently of the main calculator. Changing the calculator’s GCD method does not change these questions. The new primality, candidate-testing, and factorization questions are self-made practice examples.</p>
       <div id="practice-root" class="card practice-shell"><p>Practice loads with the calculator.</p></div>
     </section>
 
@@ -352,7 +387,7 @@
         <p>Course examples follow the supplied abstract algebra materials: Lectures 15, 20, and 21, Homework 7, Quiz 4, and the Midterm 2 preparation sheet.</p>
         
       </div>
-      <div class="about-conventions"><h3>Conventions &amp; limits</h3><ul><li>Signed decimal integer coordinates; at most 100 digits for GCD.</li><li>Lecture unit-subtraction mode shows at most 200 subtractions. Longer runs stop without an answer and offer the division method.</li><li>Factorization: each coordinate has absolute value at most \(1{,}000{,}000\).</li><li>\(\gcd(0,0)=0\) is an explicit display convention.</li><li>Zero has no factorization into Gaussian primes.</li><li>A unit has an empty prime product, with the unit retained.</li><li>Practice covers norms, Euclidean division, and Bézout certificates. The calculator’s method selector does not change these practice questions.</li></ul></div>
+
     </section>
   </main>
   <footer class="site-footer"><div class="page-shell"><span>Gaussian Integer Tutor</span><span>Understand each step. Check the result.</span></div></footer>

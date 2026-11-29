@@ -1,6 +1,10 @@
 /** Guided practice. All mathematics is exact; this module uses no network or storage. */
 import { G, norm, format, parseInteger, divRem, divExact, egcd, checkDivision, checkBezout } from './gaussian.js';
 import { setRichText, inlineMath as M, displayMath as D, texGaussian as T, texFraction as F, texParen as P } from './math.js';
+import { FACTOR_PRACTICE_QUESTIONS, FACTOR_MODE_NAMES, isFactorPractice,
+  evaluateFactorPracticeAnswer, factorPracticePrompt, factorPracticeHints,
+  factorPracticeSolution, factorPracticeSolutionMath, factorPracticeFields,
+  factorPracticeGuidance } from './factor-practice.js';
 const question = (mode, values) => Object.freeze({ mode, ...values });
 export const PRACTICE_QUESTIONS = Object.freeze({
   norm: Object.freeze([
@@ -21,13 +25,15 @@ export const PRACTICE_QUESTIONS = Object.freeze({
     question('certificate', { alpha: G(7n, 5n), beta: G(3n, 2n) }),
     question('certificate', { alpha: G(0n), beta: G(5n, -5n) }),
     question('certificate', { alpha: G(1n), beta: G(2n, 3n) })
-  ])
+  ]),
+  ...FACTOR_PRACTICE_QUESTIONS
 });
-const MODE_NAMES = { norm: 'Norms', division: 'Euclidean division', certificate: 'GCD and Bézout certificates' };
+const MODE_NAMES = { norm: 'Norms', division: 'Euclidean division', certificate: 'GCD and Bézout certificates', ...FACTOR_MODE_NAMES };
 const FIELDS = { norm: ['answer'], division: ['qRe', 'qIm', 'rRe', 'rIm'], certificate: ['dRe', 'dIm', 'sRe', 'sIm', 'tRe', 'tIm'] };
 
 /** Pure parser and feedback decisions shared by the interface and its tests. */
 export function evaluatePracticeAnswer(current, rawAnswers) {
+  if (isFactorPractice(current)) return evaluateFactorPracticeAnswer(current,rawAnswers);
   const keys = FIELDS[current.mode];
   if (!keys) throw new TypeError('Unknown practice mode.');
   const values = {}, errors = [];
@@ -64,6 +70,7 @@ export function evaluatePracticeAnswer(current, rawAnswers) {
 }
 
 export function practiceSolution(current) {
+  if (isFactorPractice(current)) return factorPracticeSolution(current);
   if (current.mode === 'norm') {
     const { z } = current;
     return [`N(${format(z)}) = (${z.re})² + (${z.im})² = ${z.re * z.re} + ${z.im * z.im} = ${norm(z)}.`,
@@ -87,6 +94,7 @@ export function practiceSolution(current) {
 }
 /** Typeset versions are separate so the plain-text solution API stays readable. */
 export function practiceSolutionMath(current) {
+  if (isFactorPractice(current)) return factorPracticeSolutionMath(current);
   if (current.mode === 'norm') {
     const { z } = current;
     return [D(`\\begin{aligned}N${P(z)} &= (${z.re})^2 + (${z.im})^2\\\\&= ${z.re*z.re}+${z.im*z.im}\\\\&= ${norm(z)}.\\end{aligned}`),
@@ -110,11 +118,13 @@ export function practiceSolutionMath(current) {
   ];
 }
 export function practicePrompt(current) {
+  if (isFactorPractice(current)) return factorPracticePrompt(current);
   if (current.mode === 'norm') return `Find ${M('N(z)')} for ${M(`z=${T(current.z)}`)}.`;
   if (current.mode === 'division') return `Let ${M(`z=${T(current.z)}`)} and ${M(`w=${T(current.w)}`)}. Find Gaussian integers ${M('q')} and ${M('r')} with ${M('z=qw+r')} and ${M('N(r)<N(w)')}.`;
   return `Let ${M(`\\alpha=${T(current.alpha)}`)} and ${M(`\\beta=${T(current.beta)}`)}. Give a GCD ${M('d')} and Gaussian integers ${M('s,t')} such that ${M('d=s\\alpha+t\\beta')}.`;
 }
 export function practiceHints(current) {
+  if (isFactorPractice(current)) return factorPracticeHints(current);
   if (current.mode === 'norm') return [
     `For ${M('z=a+b\\mathrm{i}')}, the norm is ${M('N(z)=a^2+b^2')}. Squaring a negative coordinate makes its contribution nonnegative.`,
     `Use ${M(`a=${current.z.re}`)} and ${M(`b=${current.z.im}`)}. Compute ${M(`(${current.z.re})^2`)} and ${M(`(${current.z.im})^2`)}, then add.`
@@ -132,6 +142,7 @@ export function practiceHints(current) {
   ];
 }
 export function practiceFeedbackMath(current, result) {
+  if (isFactorPractice(current)) return result.mathMessage ?? result.message;
   const messages = {
     division: {
       valid: `Correct. Your quotient and remainder satisfy both ${M('z=qw+r')} and ${M('N(r)<N(w)')}. Any pair meeting both conditions is accepted.`,
@@ -160,7 +171,7 @@ function element(tag, text, className) {
 export function mountPractice(rootElement) {
   rootElement.replaceChildren();
   let mode = 'norm';
-  const positions = { norm: 0, division: 0, certificate: 0 };
+  const positions = Object.fromEntries(Object.keys(MODE_NAMES).map(mode=>[mode,0]));
   const controls = element('div', undefined, 'form-grid');
   const modeField = element('div', undefined, 'field');
   const modeLabel = element('label', 'Choose a practice skill');
@@ -178,10 +189,13 @@ export function mountPractice(rootElement) {
 
   function renderQuestion(focusHeading = false) {
     const current = PRACTICE_QUESTIONS[mode][positions[mode]];
+    setRichText(guidance,isFactorPractice(current) ? factorPracticeGuidance(current)
+      : 'Enter signed whole numbers only, with at most 100 digits per coordinate. Enter 0 for a zero coordinate. Questions cycle through a fixed set of five in each skill.');
     const title = element('h3', `${MODE_NAMES[mode]} · Question ${positions[mode] + 1} of ${PRACTICE_QUESTIONS[mode].length}`);
     title.id = 'practice-question-title'; title.tabIndex = -1;
     const questionPanel = element('div', undefined, 'practice-question'); questionPanel.append(title);
     questionPanel.append(element('p', practicePrompt(current), 'equation'));
+    if(current.source) questionPanel.append(element('p', `Source: ${current.source}.`, 'help practice-source'));
     const form = element('form', undefined, 'practice-answer'); form.noValidate = true;
     form.setAttribute('aria-labelledby', title.id);
     const inputs = new Map(), errorNodes = new Map();
@@ -198,13 +212,40 @@ export function mountPractice(rootElement) {
       field.append(fieldLabel, input, error); target.append(field);
       inputs.set(key, input); errorNodes.set(key, error);
     }
-    function addGaussian(prefix, label) {
+    function addGaussian(prefix, label, symbol = prefix) {
       const group = element('fieldset'); group.append(element('legend', label));
       const pair = element('div', undefined, 'input-pair');
-      addField(pair, `${prefix}Re`, `${prefix} real part`); addField(pair, `${prefix}Im`, `${prefix} imaginary part`);
+      addField(pair, `${prefix}Re`, `${M(symbol)} real part`); addField(pair, `${prefix}Im`, `${M(symbol)} imaginary part`);
+      const name = prefix.startsWith('f') ? `prime factor ${prefix.slice(1)}` : prefix;
+      inputs.get(`${prefix}Re`).setAttribute('aria-label',`Real part of ${name}`);
+      inputs.get(`${prefix}Im`).setAttribute('aria-label',`Imaginary part of ${name}`);
       group.append(pair); grid.append(group);
+      return group;
     }
-    if (mode === 'norm') addField(grid, 'answer', `Your answer for ${M('N(z)')}`, true);
+    function addChoice(key,label,options) {
+      const field=element('div',undefined,'field practice-choice'),id=`practice-${key}`;
+      const fieldLabel=element('label',label); fieldLabel.htmlFor=id;
+      const input=element('select'); input.id=id;input.name=key;
+      const empty=element('option','Choose an answer');empty.value='';input.append(empty);
+      for(const item of options) {const option=element('option',item.label);option.value=item.value;input.append(option);}
+      const error=element('span','','field-error');error.id=`${id}-error`;
+      input.setAttribute('aria-describedby',`practice-input-help ${error.id}`);
+      field.append(fieldLabel,input,error);grid.append(field);inputs.set(key,input);errorNodes.set(key,error);
+    }
+    if(isFactorPractice(current)) {
+      for(const spec of factorPracticeFields(current)) {
+        if(spec.kind==='choice') addChoice(spec.key,spec.label,spec.options);
+        else {
+          const group=addGaussian(spec.prefix,spec.label,spec.symbol);
+          if(spec.when) {
+            const control=inputs.get(spec.when.key);
+            const update=()=>{group.hidden=control.value!==spec.when.value;};
+            control.addEventListener('change',update);update();
+          }
+        }
+      }
+    }
+    else if (mode === 'norm') addField(grid, 'answer', `Your answer for ${M('N(z)')}`, true);
     else if (mode === 'division') { addGaussian('q', `Quotient ${M('q')}`); addGaussian('r', `Remainder ${M('r')}`); }
     else { addGaussian('d', `Proposed GCD ${M('d')}`); addGaussian('s', `Coefficient ${M('s')} of ${M('\\alpha')}`); addGaussian('t', `Coefficient ${M('t')} of ${M('\\beta')}`); }
     const actions = element('div', undefined, 'practice-actions');

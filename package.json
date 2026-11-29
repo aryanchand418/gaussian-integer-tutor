@@ -1,9 +1,9 @@
 {
   "name": "gaussian-integer-tutor",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test gaussian.test.mjs practice.test.mjs teaching.test.mjs math.test.mjs walkthrough.test.mjs subtraction.test.mjs subtraction-teaching.test.mjs worker.test.mjs theme.test.mjs"
+    "test": "node --test gaussian.test.mjs practice.test.mjs teaching.test.mjs math.test.mjs walkthrough.test.mjs subtraction.test.mjs subtraction-teaching.test.mjs worker.test.mjs theme.test.mjs calculation-session.test.mjs"
   }
 }
